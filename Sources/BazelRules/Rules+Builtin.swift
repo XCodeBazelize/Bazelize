@@ -5,11 +5,22 @@ import Starlark
 
 extension Rules {
     public enum Builtin {
-        public enum Call { }
+        /// Factories for rules Bazel defines itself, so there is no `load`.
+        ///
+        /// Each function returns a `Starlark.Statement.Call` whose `load` is
+        /// `nil`; the rendered file calls the rule directly:
+        ///
+        /// ```starlark
+        /// alias(
+        ///     name = "Foo",
+        ///     actual = ":Bar",
+        /// )
+        /// ```
+        public enum Rule { }
     }
 }
 
-extension Rules.Builtin.Call {
+extension Rules.Builtin.Rule {
     public static func config_setting(
         name: String,
         values: [String: String]? = nil,

@@ -58,7 +58,7 @@ extension Bazel {
             for file in unique(staticLibraries) {
                 guard let path = file.path, !path.isEmpty else { continue }
                 builder.call(
-                    Rules.Cc.Call.cc_import(
+                    Rules.Cc.Rule.cc_import(
                         name: Path(path).lastComponentWithoutExtension,
                         static_library: .named(Path(path).lastComponent),
                         visibility: .public))
@@ -67,7 +67,7 @@ extension Bazel {
             for file in unique(dynamicLibraries) {
                 guard let path = file.path, !path.isEmpty else { continue }
                 builder.call(
-                    Rules.Cc.Call.cc_import(
+                    Rules.Cc.Rule.cc_import(
                         name: Path(path).lastComponentWithoutExtension,
                         shared_library: .named(Path(path).lastComponent),
                         visibility: .public))
@@ -81,7 +81,7 @@ extension Bazel {
                 guard let path = file.path, !path.isEmpty else { continue }
                 let name = Path(path).lastComponentWithoutExtension
                 builder.call(
-                    Rules.Apple.General.Call.apple_dynamic_xcframework_import(
+                    Rules.Apple.General.Rule.apple_dynamic_xcframework_import(
                         name: name,
                         xcframework_imports: Starlark.glob([
                             "\(Path(path).lastComponent)/**",
@@ -97,7 +97,7 @@ extension Bazel {
                 guard let path = file.path, !path.isEmpty else { continue }
                 let name = Path(path).lastComponentWithoutExtension
                 builder.call(
-                    Rules.Apple.General.Call.apple_dynamic_framework_import(
+                    Rules.Apple.General.Rule.apple_dynamic_framework_import(
                         name: name,
                         framework_imports: Starlark.glob([
                             "\(Path(path).lastComponent)/**",

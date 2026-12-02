@@ -37,7 +37,7 @@ final class PluginXcodeProj: PluginBuiltin {
         guard !labels.isEmpty else { return }
 
         builder.call(
-            Rules.XcodeProj.Call.xcodeproj(
+            Rules.XcodeProj.Rule.xcodeproj(
                 name: "xcodeproj",
                 project_name: kit.project.name,
                 tags: ["manual"],

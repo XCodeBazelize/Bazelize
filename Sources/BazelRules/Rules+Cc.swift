@@ -5,19 +5,35 @@ import Starlark
 
 extension Rules {
     public enum Cc: String, LoadableRule {
+        /// Imports prebuilt C/C++ libraries.
         case cc_import
+        /// Compiles C/C++ sources into a library.
         case cc_library
 
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@rules_cc//cc:defs.bzl"
         }
     }
 }
 
-// MARK: - Rules.Cc.Call
+// MARK: - Rules.Cc.Rule
 
 extension Rules.Cc {
-    public enum Call {
+    /// Factories for rules from `@rules_cc//cc:defs.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@rules_cc//cc:defs.bzl", "cc_library")
+    ///
+    /// cc_library(
+    ///     name = "Foo",
+    ///     srcs = ["Foo.c"],
+    ///     hdrs = ["Foo.h"],
+    /// )
+    /// ```
+    public enum Rule {
         public static func cc_import(
             name: String,
             shared_library: Starlark.Label? = nil,

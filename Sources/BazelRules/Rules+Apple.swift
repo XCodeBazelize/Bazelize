@@ -16,145 +16,225 @@ extension Rules {
         // MARK: - Platform Rules
 
         public enum IOS: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:ios.bzl"
             }
 
+            /// Builds an iOS application bundle.
             case ios_application
+            /// Builds an iOS App Clip bundle.
             case ios_app_clip
+            /// Builds an iOS application extension.
             case ios_extension
+            /// Builds an iOS iMessage application.
             case ios_imessage_application
+            /// Builds an iOS iMessage extension.
             case ios_imessage_extension
+            /// Builds an iOS sticker pack extension.
             case ios_sticker_pack_extension
+            /// Builds and bundles an iOS dynamic framework.
             case ios_framework
+            /// Builds and bundles an iOS static framework.
             case ios_static_framework
+            /// Builds and bundles an iOS dynamic framework that Xcode can consume.
             case ios_dynamic_framework
 
+            /// Builds and runs an iOS UI test bundle.
             case ios_ui_test
+            /// Generates a test suite that runs an iOS UI test bundle on each of several runners.
             case ios_ui_test_suite
+            /// Builds and runs an iOS unit test bundle.
             case ios_unit_test
+            /// Generates a test suite that runs an iOS unit test bundle on each of several runners.
             case ios_unit_test_suite
+            /// Verifies that the given targets build for iOS.
             case ios_build_test
         }
 
         public enum MacOS: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:macos.bzl"
             }
 
+            /// Builds a macOS application bundle.
             case macos_application
+            /// Builds a macOS loadable bundle.
             case macos_bundle
+            /// Builds a macOS command line executable.
             case macos_command_line_application
+            /// Builds a macOS application extension.
             case macos_extension
+            /// Builds and bundles a macOS framework.
             case macos_framework
+            /// Builds and bundles a macOS static framework.
             case macos_static_framework
+            /// Builds and bundles a macOS dynamic framework that Xcode can consume.
             case macos_dynamic_framework
 
+            /// Builds and runs a macOS UI test bundle.
             case macos_ui_test
+            /// Builds and runs a macOS unit test bundle.
             case macos_unit_test
+            /// Verifies that the given targets build for macOS.
             case macos_build_test
 
+            /// Builds a macOS dynamic library.
             case macos_dylib
+            /// Builds a macOS kernel extension.
             case macos_kernel_extension
+            /// Builds a macOS Quick Look plugin.
             case macos_quick_look_plugin
+            /// Builds a macOS Spotlight importer.
             case macos_spotlight_importer
+            /// Builds a macOS XPC service.
             case macos_xpc_service
         }
 
         public enum TVOS: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:tvos.bzl"
             }
 
+            /// Builds a tvOS application bundle.
             case tvos_application
+            /// Builds a tvOS application extension.
             case tvos_extension
+            /// Builds and bundles a tvOS static framework.
             case tvos_static_framework
+            /// Builds and bundles a tvOS dynamic framework that Xcode can consume.
             case tvos_dynamic_framework
+            /// Builds and runs a tvOS UI test bundle.
             case tvos_ui_test
+            /// Builds and runs a tvOS unit test bundle.
             case tvos_unit_test
+            /// Verifies that the given targets build for tvOS.
             case tvos_build_test
         }
 
         public enum WatchOS: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:watchos.bzl"
             }
 
+            /// Builds a watchOS application bundle.
             case watchos_application
+            /// Builds a watchOS application extension.
             case watchos_extension
+            /// Builds and bundles a watchOS static framework.
             case watchos_static_framework
+            /// Builds and bundles a watchOS dynamic framework that Xcode can consume.
             case watchos_dynamic_framework
+            /// Builds and runs a watchOS UI test bundle.
             case watchos_ui_test
+            /// Builds and runs a watchOS unit test bundle.
             case watchos_unit_test
+            /// Verifies that the given targets build for watchOS.
             case watchos_build_test
         }
 
         public enum VisionOS: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:visionos.bzl"
             }
 
+            /// Builds and runs a visionOS unit test bundle.
             case visionos_unit_test
         }
 
         // MARK: - Shared Apple Rules
 
         public enum General: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:apple.bzl"
             }
 
+            /// Imports a prebuilt Apple dynamic framework.
             case apple_dynamic_framework_import
+            /// Imports a prebuilt Apple dynamic XCFramework.
             case apple_dynamic_xcframework_import
+            /// Imports a prebuilt Apple static framework.
             case apple_static_framework_import
+            /// Builds a static library for an Apple platform from its dependencies.
             case apple_static_library
+            /// Builds a static XCFramework from its dependencies.
             case apple_static_xcframework
+            /// Imports a prebuilt Apple static XCFramework.
             case apple_static_xcframework_import
+            /// Builds a binary that holds the slices of several architectures.
             case apple_universal_binary
+            /// Builds an XCFramework from its dependencies.
             case apple_xcframework
+            /// Finds a provisioning profile installed on the local machine.
             case local_provisioning_profile
+            /// Repository rule that collects the local provisioning profiles.
             case provisioning_profile_repository
+            /// Module extension that exposes the local provisioning profile repository.
             case provisioning_profile_repository_extension
         }
 
         public enum Resources: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:resources.bzl"
             }
 
+            /// Imports a prebuilt `.bundle` of resources.
             case apple_bundle_import
+            /// Generates source code from `.intentdefinition` files.
             case apple_intent_library
+            /// Generates source code from a Core Data model.
             case apple_core_data_model
+            /// Generates source code from a Core ML model.
             case apple_core_ml_library
+            /// Builds a resource bundle.
             case apple_resource_bundle
+            /// Groups resources so they can be shared by several targets.
             case apple_resource_group
+            /// Generates Swift source code from a Core ML model.
             case swift_apple_core_ml_library
+            /// Generates Swift source code from `.intentdefinition` files.
             case swift_intent_library
         }
 
         public enum Versioning: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:versioning.bzl"
             }
 
+            /// Defines the version numbers a bundle takes.
             case apple_bundle_version
         }
 
         public enum Packaging: String, LoadableRule {
-            public var module: String {
+            public var bzl: Starlark.Label {
                 "@build_bazel_rules_apple//apple:packaging.bzl"
             }
 
+            /// Packages a built application as an `.xcarchive`.
             case xcarchive
+            /// Builds the `.xctrunner` application that runs UI tests on a device.
             case xctrunner
         }
     }
 }
 
-// MARK: - Rules.Apple.IOS.Call
+// MARK: - Rules.Apple.IOS.Rule
 
 extension Rules.Apple.IOS {
-    public enum Call {
+    /// Factories for iOS rules from `ios.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:ios.bzl", "ios_application")
+    ///
+    /// ios_application(
+    ///     name = "App",
+    ///     bundle_id = "com.example.app",
+    ///     minimum_os_version = "18.0",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `ios_application` target.
         public static func ios_application(
             name: String,
@@ -557,10 +637,24 @@ extension Rules.Apple.IOS {
     }
 }
 
-// MARK: - Rules.Apple.MacOS.Call
+// MARK: - Rules.Apple.MacOS.Rule
 
 extension Rules.Apple.MacOS {
-    public enum Call {
+    /// Factories for macOS rules from `macos.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:macos.bzl", "macos_application")
+    ///
+    /// macos_application(
+    ///     name = "App",
+    ///     bundle_id = "com.example.app",
+    ///     minimum_os_version = "15.0",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds a `macos_application` target.
         public static func macos_application(
             name: String,
@@ -989,10 +1083,24 @@ extension Rules.Apple.MacOS {
     }
 }
 
-// MARK: - Rules.Apple.TVOS.Call
+// MARK: - Rules.Apple.TVOS.Rule
 
 extension Rules.Apple.TVOS {
-    public enum Call {
+    /// Factories for tvOS rules from `tvos.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:tvos.bzl", "tvos_application")
+    ///
+    /// tvos_application(
+    ///     name = "App",
+    ///     bundle_id = "com.example.app",
+    ///     minimum_os_version = "18.0",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds a `tvos_application` target.
         public static func tvos_application(
             name: String,
@@ -1165,10 +1273,24 @@ extension Rules.Apple.TVOS {
     }
 }
 
-// MARK: - Rules.Apple.WatchOS.Call
+// MARK: - Rules.Apple.WatchOS.Rule
 
 extension Rules.Apple.WatchOS {
-    public enum Call {
+    /// Factories for watchOS rules from `watchos.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:watchos.bzl", "watchos_application")
+    ///
+    /// watchos_application(
+    ///     name = "Watch",
+    ///     bundle_id = "com.example.app.watchkitapp",
+    ///     minimum_os_version = "11.0",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds a `watchos_application` target.
         ///
         /// With `deps` it is a single-target watch app whose extensions go in
@@ -1353,10 +1475,23 @@ extension Rules.Apple.WatchOS {
     }
 }
 
-// MARK: - Rules.Apple.VisionOS.Call
+// MARK: - Rules.Apple.VisionOS.Rule
 
 extension Rules.Apple.VisionOS {
-    public enum Call {
+    /// Factories for visionOS rules from `visionos.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:visionos.bzl", "visionos_unit_test")
+    ///
+    /// visionos_unit_test(
+    ///     name = "Tests",
+    ///     minimum_os_version = "2.0",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds a `visionos_unit_test` target.
         public static func visionos_unit_test(
             name: String,
@@ -1389,10 +1524,23 @@ extension Rules.Apple.VisionOS {
     }
 }
 
-// MARK: - Rules.Apple.General.Call
+// MARK: - Rules.Apple.General.Rule
 
 extension Rules.Apple.General {
-    public enum Call {
+    /// Factories for platform-independent Apple rules from `apple.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:apple.bzl", "apple_dynamic_framework_import")
+    ///
+    /// apple_dynamic_framework_import(
+    ///     name = "Foo",
+    ///     framework_imports = glob(["Foo.framework/**"]),
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `apple_dynamic_framework_import` target.
         public static func apple_dynamic_framework_import(
             name: String,
@@ -1602,10 +1750,23 @@ extension Rules.Apple.General {
     }
 }
 
-// MARK: - Rules.Apple.Resources.Call
+// MARK: - Rules.Apple.Resources.Rule
 
 extension Rules.Apple.Resources {
-    public enum Call {
+    /// Factories for Apple resource rules from `resources.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:resources.bzl", "apple_bundle_import")
+    ///
+    /// apple_bundle_import(
+    ///     name = "Foo",
+    ///     bundle_imports = glob(["Foo.bundle/**"]),
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `apple_bundle_import` target.
         public static func apple_bundle_import(
             name: String,
@@ -1801,10 +1962,23 @@ extension Rules.Apple.Resources {
     }
 }
 
-// MARK: - Rules.Apple.Versioning.Call
+// MARK: - Rules.Apple.Versioning.Rule
 
 extension Rules.Apple.Versioning {
-    public enum Call {
+    /// Factories for Apple versioning rules from `versioning.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:versioning.bzl", "apple_bundle_version")
+    ///
+    /// apple_bundle_version(
+    ///     name = "Version",
+    ///     build_version = "1.0",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `apple_bundle_version` target.
         public static func apple_bundle_version(
             name: String,
@@ -1823,10 +1997,23 @@ extension Rules.Apple.Versioning {
     }
 }
 
-// MARK: - Rules.Apple.Packaging.Call
+// MARK: - Rules.Apple.Packaging.Rule
 
 extension Rules.Apple.Packaging {
-    public enum Call {
+    /// Factories for Apple packaging rules from `packaging.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:packaging.bzl", "xcarchive")
+    ///
+    /// xcarchive(
+    ///     name = "Archive",
+    ///     target = ":App",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `xcarchive` target.
         public static func xcarchive(
             name: String,

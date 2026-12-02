@@ -13,40 +13,62 @@ import Starlark
 /// https://github.com/bazelbuild/bazel-skylib/blob/main/docs/common_settings_doc.md
 extension Rules {
     public enum Config: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@bazel_skylib//rules:common_settings.bzl"
         }
 
         // MARK: - Bool
 
+        /// A boolean build setting that can be set on the command line.
         case bool_flag
+        /// A boolean build setting that cannot be set on the command line.
         case bool_setting
 
         // MARK: - Int
 
+        /// An integer build setting that can be set on the command line.
         case int_flag
+        /// An integer build setting that cannot be set on the command line.
         case int_setting
 
         // MARK: - String
 
+        /// A string build setting that can be set on the command line.
         case string_flag
+        /// A string build setting that cannot be set on the command line.
         case string_setting
 
         // MARK: - String List
 
+        /// A string list build setting that can be set on the command line.
         case string_list_flag
+        /// A string list build setting that cannot be set on the command line.
         case string_list_setting
 
         // MARK: - Provider
 
+        /// The provider that exposes the value of a build setting.
         case BuildSettingInfo
     }
 }
 
-// MARK: - Rules.Config.Call
+// MARK: - Rules.Config.Rule
 
 extension Rules.Config {
-    public enum Call {
+    /// Factories for build-setting rules from `common_settings.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+    ///
+    /// string_flag(
+    ///     name = "mode",
+    ///     build_setting_default = "debug",
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds a `bool_flag` target.
         ///
         /// Reference: [bazel-skylib `bool_flag`](https://android.googlesource.com/platform/external/bazel-skylib/+/HEAD/docs/common_settings_doc.md#bool_flag)

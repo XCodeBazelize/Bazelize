@@ -22,7 +22,7 @@ extension Target {
 
     func generateCommandLineApplicationCode(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_command_line_application(
+            Rules.Apple.MacOS.Rule.macos_command_line_application(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
@@ -41,7 +41,7 @@ extension Target {
 
     private func buildWatch(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.WatchOS.Call.watchos_application(
+            Rules.Apple.WatchOS.Rule.watchos_application(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
@@ -76,7 +76,7 @@ extension Target {
         }
         let watchApplication = embeddedWatchApplication(project: kit.project, kit)
         builder.call(
-            Rules.Apple.IOS.Call.ios_application(
+            Rules.Apple.IOS.Rule.ios_application(
                 name: name,
                 app_icons: icons?.appIcons,
                 primary_app_icon: icons?.primaryAppIcon,
@@ -112,7 +112,7 @@ extension Target {
 
     private func buildMac(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_application(
+            Rules.Apple.MacOS.Rule.macos_application(
                 name: name,
                 additional_contents: additionalContents(project: kit.project),
                 app_icons: appIcons(project: kit.project),
@@ -142,7 +142,7 @@ extension Target {
 
     private func buildTV(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.TVOS.Call.tvos_application(
+            Rules.Apple.TVOS.Rule.tvos_application(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
@@ -171,7 +171,7 @@ extension Target {
     /// `AppClips`.
     func generateAppClip(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.IOS.Call.ios_app_clip(
+            Rules.Apple.IOS.Rule.ios_app_clip(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
@@ -212,7 +212,7 @@ extension Target {
         }
 
         builder.call(
-            Rules.Apple.IOS.Call.ios_imessage_application(
+            Rules.Apple.IOS.Rule.ios_imessage_application(
                 name: name,
                 app_icons: appIcons(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),
@@ -250,7 +250,7 @@ extension Target {
         }
 
         builder.call(
-            Rules.Apple.WatchOS.Call.watchos_application(
+            Rules.Apple.WatchOS.Rule.watchos_application(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 extension: .named("//Targets/\(only):\(only)"),

@@ -1,25 +1,29 @@
 import Foundation
 
 extension Starlark.Statement {
+    /// `load(bzl, symbols...)`, for example
+    /// `load("@rules_cc//cc:defs.bzl", "cc_library")`.
     public struct Load: Text {
-        public let module: String
+        /// The label of the `.bzl` file the symbols are loaded from, the first
+        /// argument of `load(...)`.
+        public let bzl: Starlark.Label
         public let symbols: [Starlark.Statement.LoadSymbol]
 
         public var statemenet: Starlark.Statement {
             .load(self)
         }
 
-        public init(module: String, symbols: [Starlark.Statement.LoadSymbol] = []) {
-            self.module = module
+        public init(bzl: Starlark.Label, symbols: [Starlark.Statement.LoadSymbol] = []) {
+            self.bzl = bzl
             self.symbols = symbols
         }
 
         public var text: String {
             let renderedSymbols = symbols.map(\.text).joined(separator: ", ")
             if renderedSymbols.isEmpty {
-                return #"load("\#(module)")"#
+                return "load(\(bzl.text))"
             }
-            return #"load("\#(module)", \#(renderedSymbols))"#
+            return "load(\(bzl.text), \(renderedSymbols))"
         }
     }
 
@@ -52,9 +56,9 @@ extension Starlark.Statement.LoadSymbol: ExpressibleByStringLiteral {
 // MARK: - Starlark.Statement.Load + Comparable
 
 extension Starlark.Statement.Load: Comparable {
-    /// buildifier's order, not the string's: a module with a repository leads,
+    /// buildifier's order, not the string's: a bzl with a repository leads,
     /// a relative one trails.
     public static func < (lhs: Self, rhs: Self) -> Bool {
-        Starlark.Format.loadPrecedes(lhs.module, rhs.module)
+        Starlark.Format.loadPrecedes(lhs.bzl.value, rhs.bzl.value)
     }
 }

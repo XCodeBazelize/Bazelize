@@ -24,7 +24,7 @@ extension Target {
         guard generatesAssetSymbols else { return }
 
         builder.call(
-            Rules.Workspace.Call.asset_symbols(
+            Rules.Workspace.Rule.asset_symbols(
                 name: Self.assetSymbolsTarget,
                 catalogs: Starlark.glob(assets.map { "\($0)/**" }),
                 bundle_id: assetSymbolsBundleID,

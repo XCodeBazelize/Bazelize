@@ -15,6 +15,7 @@ extension Rules {
     public enum Swift: String, LoadableRule {
         // MARK: - Swift Rules
 
+        /// Compiles Swift sources into a module.
         case swift_library
         /// `swift_binary(name, copts, deps, linkopts, module_name, srcs, stamp, swiftc_inputs)`.
         case swift_binary
@@ -49,7 +50,7 @@ extension Rules {
         /// `swift_proto_library(name, deps, visibility)`.
         case swift_proto_library
 
-        public var module: String {
+        public var bzl: Starlark.Label {
             switch self {
             case .swift_library:
                 "@build_bazel_rules_swift//swift:swift_library.bzl"
@@ -82,10 +83,23 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Swift.Call
+// MARK: - Rules.Swift.Rule
 
 extension Rules.Swift {
-    public enum Call {
+    /// Factories for rules from `rules_swift`, each from its own `.bzl` file.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
+    ///
+    /// swift_library(
+    ///     name = "Foo",
+    ///     srcs = ["Foo.swift"],
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds a `swift_library` target.
         ///
         /// Reference: [rules_swift `swift_library`](https://github.com/bazelbuild/rules_swift/blob/main/doc/rules.md#swift_library)

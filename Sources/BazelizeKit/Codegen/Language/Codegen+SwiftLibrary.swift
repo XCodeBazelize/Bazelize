@@ -16,7 +16,7 @@ extension Target {
             }
 
         builder.call(
-            Rules.Swift.Call.swift_library(
+            Rules.Swift.Rule.swift_library(
                 name: "\(name)_swift",
                 copts: swiftCopts(project: kit.project)?.starlark,
                 module_name: codegenModuleName,
@@ -50,7 +50,7 @@ extension Target {
                 visibility: .private))
 
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: "\(name)_library",
                 actual: .named("\(name)_swift"),
                 tags: manual,

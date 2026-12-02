@@ -132,7 +132,7 @@ extension SwiftPM.Generator {
             groups.append(group)
 
             builder.call(
-                Rules.Apple.Resources.Call.apple_resource_group(
+                Rules.Apple.Resources.Rule.apple_resource_group(
                     name: group,
                     resources: self.files(matching: patterns, allowEmpty: true)))
         }
@@ -144,7 +144,7 @@ extension SwiftPM.Generator {
             groups.append(group)
 
             builder.call(
-                Rules.Apple.Resources.Call.apple_resource_group(
+                Rules.Apple.Resources.Rule.apple_resource_group(
                     name: group,
                     strip_structured_resources_prefixes: [prefixToStrip],
                     structured_resources: self.files(matching: patterns)))

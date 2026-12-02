@@ -22,7 +22,7 @@ final class PluginSwift: PluginBuiltin {
             repo_name: "build_bazel_rules_swift")
         if dep == .v4_2_2 {
             builder.call(
-                Rules.Builtin.Call.single_version_override(
+                Rules.Builtin.Rule.single_version_override(
                     module_name: "rules_swift",
                     version: dep.rawValue,
                     patches: ["//tools/rules_swift:framework_module_maps.patch"],

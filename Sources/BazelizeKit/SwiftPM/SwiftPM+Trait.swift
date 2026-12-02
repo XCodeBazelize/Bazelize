@@ -239,12 +239,12 @@ extension SwiftPM.Generator {
         if !flags.isEmpty {
             for flag in flags {
                 builder.call(
-                    Rules.Config.Call.bool_flag(
+                    Rules.Config.Rule.bool_flag(
                         name: flag.name,
                         build_setting_default: flag.isDefault,
                         visibility: .public))
                 builder.call(
-                    Rules.Builtin.Call.config_setting(
+                    Rules.Builtin.Rule.config_setting(
                         name: "\(flag.name)_on",
                         flag_values: [":\(flag.name)": "true"]))
             }
@@ -252,10 +252,10 @@ extension SwiftPM.Generator {
 
         if !unsupportedPlatforms.isEmpty {
             builder.call(
-                Rules.Builtin.Call.constraint_setting(
+                Rules.Builtin.Rule.constraint_setting(
                     name: "swiftpm_unsupported_platform_setting"))
             builder.call(
-                Rules.Builtin.Call.constraint_value(
+                Rules.Builtin.Rule.constraint_value(
                     name: "swiftpm_unsupported_platform",
                     constraint_setting: ":swiftpm_unsupported_platform_setting",
                     visibility: .public))
@@ -263,17 +263,17 @@ extension SwiftPM.Generator {
 
         if configurationConditions.contains("debug") {
             builder.call(
-                Rules.Builtin.Call.config_setting(
+                Rules.Builtin.Rule.config_setting(
                     name: "swiftpm_debug_dbg",
                     values: ["compilation_mode": "dbg"]))
             builder.call(
-                Rules.Builtin.Call.config_setting(
+                Rules.Builtin.Rule.config_setting(
                     name: "swiftpm_debug_fastbuild",
                     values: ["compilation_mode": "fastbuild"]))
         }
         if configurationConditions.contains("release") {
             builder.call(
-                Rules.Builtin.Call.config_setting(
+                Rules.Builtin.Rule.config_setting(
                     name: "swiftpm_release",
                     values: ["compilation_mode": "opt"]))
         }
@@ -286,25 +286,25 @@ extension SwiftPM.Generator {
 
         if configurationConditions.contains("debug") {
             builder.call(
-                Rules.Selects.Call.config_setting_group(
+                Rules.Selects.Rule.config_setting_group(
                     name: "swiftpm_debug",
                     match_any: [":swiftpm_debug_dbg", ":swiftpm_debug_fastbuild"]))
         }
         for group in traitGroups.keys.sorted() {
             builder.call(
-                Rules.Selects.Call.config_setting_group(
+                Rules.Selects.Rule.config_setting_group(
                     name: group,
                     match_any: (traitGroups[group] ?? []).map { ":\($0)" }))
         }
         for group in platformGroups.keys.sorted() {
             builder.call(
-                Rules.Selects.Call.config_setting_group(
+                Rules.Selects.Rule.config_setting_group(
                     name: group,
                     match_any: platformGroups[group] ?? []))
         }
         for group in conditionGroups.keys.sorted() {
             builder.call(
-                Rules.Selects.Call.config_setting_group(
+                Rules.Selects.Rule.config_setting_group(
                     name: group,
                     match_all: conditionGroups[group] ?? []))
         }

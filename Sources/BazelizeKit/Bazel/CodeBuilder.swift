@@ -13,14 +13,14 @@ import Util
 // MARK: - CodeBuilder
 
 public final class CodeBuilder {
-    private var loads: [String: Set<Starlark.Statement.LoadSymbol>] = [:]
+    private var loads: [Starlark.Label: Set<Starlark.Statement.LoadSymbol>] = [:]
     private var statements: [Starlark.Statement] = []
 }
 
 extension CodeBuilder {
     func bazel_dep(name: String, version: String, repo_name: String? = nil) {
         call(
-            Rules.Builtin.Call.bazel_dep(
+            Rules.Builtin.Rule.bazel_dep(
                 name: name,
                 version: version,
                 repo_name: repo_name))
@@ -29,7 +29,7 @@ extension CodeBuilder {
 
 extension CodeBuilder {
     private func load(_ statementLoad: Starlark.Statement.Load) {
-        loads[statementLoad.module, default: []].formUnion(statementLoad.symbols)
+        loads[statementLoad.bzl, default: []].formUnion(statementLoad.symbols)
     }
 }
 
@@ -53,9 +53,9 @@ extension CodeBuilder {
 extension CodeBuilder {
     func build() -> String {
         let loadsStatement = loads
-            .map { module, symbols in
+            .map { bzl, symbols in
                 Starlark.Statement.Load(
-                    module: module,
+                    bzl: bzl,
                     symbols: symbols.sorted {
                         ($0.local ?? $0.exported, $0.exported) < ($1.local ?? $1.exported, $1.exported)
                     })

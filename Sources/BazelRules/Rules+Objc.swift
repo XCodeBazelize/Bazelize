@@ -13,28 +13,48 @@ import Starlark
 /// https://bazel.build/reference/be/objective-c
 extension Rules {
     public enum Objc: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@rules_cc//cc:defs.bzl"
         }
 
         // MARK: - Objective-C Rules
 
+        /// Compiles Objective-C sources into a library.
         case objc_library
+        /// Imports prebuilt Objective-C archives.
         case objc_import
+        /// Translates Java sources to Objective-C.
         case j2objc_library
 
         // MARK: - Xcode Configuration
 
+        /// Lists the Xcode versions available to the build.
         case available_xcodes
+        /// Selects the Xcode version a build uses.
         case xcode_config
+        /// Describes one Xcode version and its aliases.
         case xcode_version
     }
 }
 
-// MARK: - Rules.Objc.Call
+// MARK: - Rules.Objc.Rule
 
 extension Rules.Objc {
-    public enum Call {
+    /// Factories for Objective-C rules from `@rules_cc//cc:defs.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@rules_cc//cc:defs.bzl", "objc_library")
+    ///
+    /// objc_library(
+    ///     name = "Foo",
+    ///     srcs = ["Foo.m"],
+    ///     hdrs = ["Foo.h"],
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `objc_library` target.
         ///
         /// Reference: [Bazel `objc_library`](https://bazel.build/reference/be/objective-c#objc_library)

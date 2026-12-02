@@ -102,7 +102,7 @@ extension SwiftPM.Generator {
             let aliased = Self.moduleName(alias)
 
             builder.call(
-                Rules.Swift.Call.mixed_language_library(
+                Rules.Swift.Rule.mixed_language_library(
                     name: library.map { isAlias ? Self.aliasRuleName(of: $0, as: alias) : $0 }
                         ?? (isAlias
                             ? Self.aliasRuleName(of: target.name, as: alias)

@@ -24,7 +24,7 @@ extension Target {
 
     func generateStaticFrameworkCode(_ builder: CodeBuilder, _: Kit) {
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: name,
                 actual: .named("\(name)_library"),
                 visibility: .public))

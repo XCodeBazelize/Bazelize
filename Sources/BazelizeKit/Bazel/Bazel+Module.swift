@@ -35,7 +35,7 @@ extension Bazel {
 
         private func setup() {
             builder.call(
-                Rules.Builtin.Call.module(
+                Rules.Builtin.Rule.module(
                     name: "example",
                     version: "0.0.1"))
             builder.bazel_dep(

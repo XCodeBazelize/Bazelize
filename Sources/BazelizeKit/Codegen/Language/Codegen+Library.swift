@@ -59,7 +59,7 @@ extension Target {
             }
 
         builder.call(
-            Rules.Swift.Call.mixed_language_library(
+            Rules.Swift.Rule.mixed_language_library(
                 name: "\(name)_mixed",
                 clang_copts: Self.tokenized([
                     "-fblocks",
@@ -115,7 +115,7 @@ extension Target {
                 visibility: .private))
 
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: "\(name)_library",
                 actual: .named("\(name)_mixed"),
                 tags: manual,

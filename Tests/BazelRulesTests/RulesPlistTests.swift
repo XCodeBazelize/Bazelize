@@ -4,15 +4,15 @@ import Testing
 
 struct RulesPlistTests {
     @Test
-    func testPlistModule() {
+    func testPlistBzl() {
         #expect(
-            Rules.Plist.plist_fragment.module
+            Rules.Plist.plist_fragment.bzl
                 == "@Plist//build-system/ios-utils:plist_fragment.bzl")
     }
 
     @Test
     func testPlistFragmentTypedCall() {
-        let call = Rules.Plist.Call.plist_fragment(
+        let call = Rules.Plist.Rule.plist_fragment(
             name: "InfoPlist",
             ext: "plist",
             template: .custom("""

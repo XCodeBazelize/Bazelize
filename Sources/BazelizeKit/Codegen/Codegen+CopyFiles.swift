@@ -39,7 +39,7 @@ extension Target {
         guard !sources.isEmpty else { return }
 
         builder.call(
-            Rules.Apple.Resources.Call.apple_resource_group(
+            Rules.Apple.Resources.Rule.apple_resource_group(
                 name: Self.copyFilesRoot,
                 strip_structured_resources_prefixes: [prefix],
                 structured_resources: .build {
@@ -67,7 +67,7 @@ extension Target {
             }
 
             builder.call(
-                Rules.Builtin.Call.genrule(
+                Rules.Builtin.Rule.genrule(
                     name: group.subdirectory.copyFilesRuleName,
                     srcs: .build {
                         sources
@@ -86,7 +86,7 @@ extension Target {
             guard let rename = copied.rename else { continue }
 
             builder.call(
-                Rules.Builtin.Call.genrule(
+                Rules.Builtin.Rule.genrule(
                     name: rename.rule,
                     srcs: .build {
                         [rename.product]

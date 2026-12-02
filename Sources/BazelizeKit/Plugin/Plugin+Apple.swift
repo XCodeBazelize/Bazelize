@@ -22,7 +22,7 @@ final class PluginApple: PluginBuiltin {
             repo_name: "build_bazel_rules_apple")
         if dep == .v5_4_0 {
             builder.call(
-                Rules.Builtin.Call.single_version_override(
+                Rules.Builtin.Rule.single_version_override(
                     module_name: "rules_apple",
                     version: dep.rawValue,
                     patches: ["//\(Self.mixedAppIconsPatchDirectory):mixed_app_icons.patch"],

@@ -12,18 +12,32 @@ import Starlark
 
 extension Rules {
     public enum XcodeProj: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@rules_xcodeproj//xcodeproj:defs.bzl"
         }
 
+        /// Generates an Xcode project from Bazel targets.
         case xcodeproj
     }
 }
 
-// MARK: - Rules.XcodeProj.Call
+// MARK: - Rules.XcodeProj.Rule
 
 extension Rules.XcodeProj {
-    public enum Call {
+    /// Factories for rules from `@rules_xcodeproj//xcodeproj:defs.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@rules_xcodeproj//xcodeproj:defs.bzl", "xcodeproj")
+    ///
+    /// xcodeproj(
+    ///     name = "App",
+    ///     top_level_targets = [":App"],
+    /// )
+    /// ```
+    public enum Rule {
         /// Builds an `xcodeproj` target.
         public static func xcodeproj(
             name: String,

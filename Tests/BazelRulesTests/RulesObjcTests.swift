@@ -4,15 +4,15 @@ import Testing
 
 struct RulesObjcTests {
     @Test
-    func testObjcModule() {
+    func testObjcBzl() {
         #expect(
-            Rules.Objc.objc_library.module
+            Rules.Objc.objc_library.bzl
                 == "@rules_cc//cc:defs.bzl")
     }
 
     @Test
     func testObjcLibraryTypedCall() {
-        let call = Rules.Objc.Call.objc_library(
+        let call = Rules.Objc.Rule.objc_library(
             name: "CoreObjC",
             srcs: ["A.m"],
             hdrs: ["A.h"],
@@ -46,7 +46,7 @@ struct RulesObjcTests {
 
     @Test
     func testAvailableXcodesTypedCall() {
-        let call = Rules.Objc.Call.available_xcodes(
+        let call = Rules.Objc.Rule.available_xcodes(
             name: "xcodes",
             default: ":xcode_16",
             versions: [":xcode_16", ":xcode_15"])
@@ -67,7 +67,7 @@ struct RulesObjcTests {
 
     @Test
     func testXcodeVersionTypedCall() {
-        let call = Rules.Objc.Call.xcode_version(
+        let call = Rules.Objc.Rule.xcode_version(
             name: "xcode_16",
             version: "16.0",
             aliases: ["16", "16.0"],
@@ -90,7 +90,7 @@ struct RulesObjcTests {
 
     @Test
     func testXcodeConfigTypedCall() {
-        let call = Rules.Objc.Call.xcode_config(
+        let call = Rules.Objc.Rule.xcode_config(
             name: "versions",
             default: ":xcode_16",
             versions: [":xcode_16"])
@@ -110,7 +110,7 @@ struct RulesObjcTests {
 
     @Test
     func testJ2ObjCLibraryTypedCall() {
-        let call = Rules.Objc.Call.j2objc_library(
+        let call = Rules.Objc.Rule.j2objc_library(
             name: "ModelJava",
             deps: ["//java/model:model"],
             entry_classes: ["com.example.Model"])

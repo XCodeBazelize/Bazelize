@@ -29,7 +29,7 @@ extension Target {
     /// an app extension — Intents, a widget — a watch app carries.
     private func buildWatch(_ builder: CodeBuilder, _ kit: Kit, applicationExtension: Bool) {
         builder.call(
-            Rules.Apple.WatchOS.Call.watchos_extension(
+            Rules.Apple.WatchOS.Rule.watchos_extension(
                 name: name,
                 application_extension: applicationExtension ? true : nil,
                 bundle_id: bundleIdentifier(project: kit.project),
@@ -59,7 +59,7 @@ extension Target {
     /// application's `PlugIns` or carried by an iMessage app.
     func generateIMessageExtension(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.IOS.Call.ios_imessage_extension(
+            Rules.Apple.IOS.Rule.ios_imessage_extension(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
@@ -90,7 +90,7 @@ extension Target {
     func generateStickerPack(_ builder: CodeBuilder, _ kit: Kit) {
         let catalogs = (assets + stickerAssets).map { "\($0)/**" }
         builder.call(
-            Rules.Apple.IOS.Call.ios_sticker_pack_extension(
+            Rules.Apple.IOS.Rule.ios_sticker_pack_extension(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 entitlements: entitlementsLabel(project: kit.project),
@@ -114,7 +114,7 @@ extension Target {
     /// application's copy phase puts it in.
     func generateXPCService(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_xpc_service(
+            Rules.Apple.MacOS.Rule.macos_xpc_service(
                 name: name,
                 additional_contents: additionalContents(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),
@@ -141,7 +141,7 @@ extension Target {
 
     private func buildMac(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_extension(
+            Rules.Apple.MacOS.Rule.macos_extension(
                 name: name,
                 additional_contents: additionalContents(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),
@@ -171,7 +171,7 @@ extension Target {
         //        families = ["iphone", "ipad"],
         //        provisioning_profile = ":ShareExtension.mobileprovision",  # 若需要簽名
         builder.call(
-            Rules.Apple.IOS.Call.ios_extension(
+            Rules.Apple.IOS.Rule.ios_extension(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
@@ -199,7 +199,7 @@ extension Target {
 
     private func buildTV(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.TVOS.Call.tvos_extension(
+            Rules.Apple.TVOS.Rule.tvos_extension(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {

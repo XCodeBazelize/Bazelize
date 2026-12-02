@@ -59,7 +59,7 @@ extension SwiftPM.Generator {
         builder: CodeBuilder)
     {
         builder.call(
-            Rules.Swift.Call.swift_binary(
+            Rules.Swift.Rule.swift_binary(
                 name: name ?? ruleName(of: target.name, in: package),
                 copts: [
                     "-I", Self.pluginAPIInclude,
@@ -145,7 +145,7 @@ extension SwiftPM.Generator {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path.string)
 
         builder.call(
-            Rules.Shell.Call.sh_binary(
+            Rules.Shell.Rule.sh_binary(
                 name: commandName,
                 srcs: [script],
                 data: [
@@ -213,7 +213,7 @@ extension SwiftPM.Generator {
         try packagesDirectory.root.mkpath()
         let group = CodeBuilder()
         group.call(
-            Rules.Builtin.Call.filegroup(
+            Rules.Builtin.Rule.filegroup(
                 name: "plugins",
                 srcs: .build { binaries.map { Starlark.Label.named($0.label) } },
                 visibility: .public))
@@ -296,7 +296,7 @@ extension SwiftPM.Generator {
                 [.posixPermissions: 0o755],
                 ofItemAtPath: script.string)
             builder.call(
-                Rules.Shell.Call.sh_binary(
+                Rules.Shell.Rule.sh_binary(
                     name: name,
                     srcs: ["\(name).sh"]))
         }

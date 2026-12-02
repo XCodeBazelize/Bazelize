@@ -24,7 +24,7 @@ extension Target {
 
     private func generateMacOSBundle(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_bundle(
+            Rules.Apple.MacOS.Rule.macos_bundle(
                 name: name,
                 additional_contents: additionalContents(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),

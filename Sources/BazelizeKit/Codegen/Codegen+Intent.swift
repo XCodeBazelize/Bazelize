@@ -27,7 +27,7 @@ extension Target {
 
         for definition in intentDefinitions {
             builder.call(
-                Rules.Apple.Resources.Call.apple_intent_library(
+                Rules.Apple.Resources.Rule.apple_intent_library(
                     name: Self.intentTargetName(for: definition),
                     src: .named(definition),
                     language: "Swift",

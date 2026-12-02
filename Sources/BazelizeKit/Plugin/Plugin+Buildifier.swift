@@ -14,7 +14,7 @@ final class PluginBuildifier: PluginBuiltin {
     override func build(_ builder: CodeBuilder) {
         for command in Command.allCases {
             builder.call(
-                Rules.Shell.Call.sh_binary(
+                Rules.Shell.Rule.sh_binary(
                     name: command.rawValue,
                     srcs: [command.file]))
         }

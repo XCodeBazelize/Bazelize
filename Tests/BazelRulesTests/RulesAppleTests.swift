@@ -4,15 +4,15 @@ import Testing
 
 struct RulesAppleTests {
     @Test
-    func testIOSModule() {
+    func testIOSBzl() {
         #expect(
-            Rules.Apple.IOS.ios_application.module
+            Rules.Apple.IOS.ios_application.bzl
                 == "@build_bazel_rules_apple//apple:ios.bzl")
     }
 
     @Test
     func testIOSApplicationTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_application(
+        let call = Rules.Apple.IOS.Rule.ios_application(
             name: "App",
             bundle_id: "com.example.app",
             deps: [":App_library"],
@@ -54,7 +54,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSUnitTestTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_unit_test(
+        let call = Rules.Apple.IOS.Rule.ios_unit_test(
             name: "AppTests",
             deps: [":AppTests_library"],
             minimum_os_version: "18.0",
@@ -86,7 +86,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSUITestTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_ui_test(
+        let call = Rules.Apple.IOS.Rule.ios_ui_test(
             name: "AppUITests",
             deps: [":AppUITests_library"],
             minimum_os_version: "18.0",
@@ -112,7 +112,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSCommandLineApplicationTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_command_line_application(
+        let call = Rules.Apple.MacOS.Rule.macos_command_line_application(
             name: "CLI",
             bundle_id: "com.example.cli",
             deps: [":CLI_library"],
@@ -138,7 +138,7 @@ struct RulesAppleTests {
 
     @Test
     func testTVOSUnitTestTypedCall() {
-        let call = Rules.Apple.TVOS.Call.tvos_unit_test(
+        let call = Rules.Apple.TVOS.Rule.tvos_unit_test(
             name: "TVTests",
             deps: [":TVTests_library"],
             minimum_os_version: "18.0",
@@ -170,7 +170,7 @@ struct RulesAppleTests {
 
     @Test
     func testWatchOSUnitTestTypedCall() {
-        let call = Rules.Apple.WatchOS.Call.watchos_unit_test(
+        let call = Rules.Apple.WatchOS.Rule.watchos_unit_test(
             name: "WatchTests",
             deps: [":WatchTests_library"],
             minimum_os_version: "11.0",
@@ -202,7 +202,7 @@ struct RulesAppleTests {
 
     @Test
     func testVisionOSUnitTestTypedCall() {
-        let call = Rules.Apple.VisionOS.Call.visionos_unit_test(
+        let call = Rules.Apple.VisionOS.Rule.visionos_unit_test(
             name: "VisionTests",
             deps: [":VisionTests_library"],
             minimum_os_version: "2.0",
@@ -234,7 +234,7 @@ struct RulesAppleTests {
 
     @Test
     func testWatchOSApplicationTypedCall() {
-        let call = Rules.Apple.WatchOS.Call.watchos_application(
+        let call = Rules.Apple.WatchOS.Rule.watchos_application(
             name: "WatchApp",
             bundle_id: "com.example.watch",
             deps: [":WatchApp_library"],
@@ -256,7 +256,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleStaticLibraryTypedCall() {
-        let call = Rules.Apple.General.Call.apple_static_library(
+        let call = Rules.Apple.General.Rule.apple_static_library(
             name: "StaticLib",
             deps: [":Core"],
             platform_type: "ios",
@@ -280,7 +280,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleDynamicFrameworkImportTypedCall() {
-        let call = Rules.Apple.General.Call.apple_dynamic_framework_import(
+        let call = Rules.Apple.General.Rule.apple_dynamic_framework_import(
             name: "FrameworkImport",
             framework_imports: Starlark.glob(["Vendor/My.framework/**"]),
             visibility: .public)
@@ -302,7 +302,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleDynamicXCFrameworkImportTypedCall() {
-        let call = Rules.Apple.General.Call.apple_dynamic_xcframework_import(
+        let call = Rules.Apple.General.Rule.apple_dynamic_xcframework_import(
             name: "XCFrameworkImport",
             xcframework_imports: Starlark.glob(["Vendor/My.xcframework/**"]),
             visibility: .public)
@@ -324,7 +324,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleStaticFrameworkImportTypedCall() {
-        let call = Rules.Apple.General.Call.apple_static_framework_import(
+        let call = Rules.Apple.General.Rule.apple_static_framework_import(
             name: "FrameworkImport",
             framework_imports: Starlark.glob(["Vendor/My.framework/**"]),
             visibility: .public)
@@ -346,7 +346,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleStaticXCFrameworkImportTypedCall() {
-        let call = Rules.Apple.General.Call.apple_static_xcframework_import(
+        let call = Rules.Apple.General.Rule.apple_static_xcframework_import(
             name: "XCFrameworkImport",
             xcframework_imports: Starlark.glob(["Vendor/My.xcframework/**"]),
             visibility: .public)
@@ -368,7 +368,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleResourceBundleTypedCall() {
-        let call = Rules.Apple.Resources.Call.apple_resource_bundle(
+        let call = Rules.Apple.Resources.Rule.apple_resource_bundle(
             name: "Assets",
             resources: [":Images.xcassets"])
 
@@ -386,7 +386,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleBundleVersionTypedCall() {
-        let call = Rules.Apple.Versioning.Call.apple_bundle_version(
+        let call = Rules.Apple.Versioning.Rule.apple_bundle_version(
             name: "Version",
             build_version: "1",
             short_version_string: "1.0")
@@ -404,7 +404,7 @@ struct RulesAppleTests {
 
     @Test
     func testXCArchiveTypedCall() {
-        let call = Rules.Apple.Packaging.Call.xcarchive(
+        let call = Rules.Apple.Packaging.Rule.xcarchive(
             name: "AppArchive",
             bundle_name: "App",
             target: "//App:App")
@@ -422,7 +422,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSExtensionTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_extension(
+        let call = Rules.Apple.IOS.Rule.ios_extension(
             name: "ShareExt",
             bundle_id: "com.example.share",
             deps: [":ShareExt_library"],
@@ -451,7 +451,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSUnitTestSuiteTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_unit_test_suite(
+        let call = Rules.Apple.IOS.Rule.ios_unit_test_suite(
             name: "UnitSuite",
             minimum_os_version: "18.0",
             runners: [":Runner"])
@@ -471,7 +471,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSBuildTestTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_build_test(
+        let call = Rules.Apple.MacOS.Rule.macos_build_test(
             name: "BuildCheck",
             minimum_os_version: "15.0",
             targets: ["//App:App"])
@@ -491,7 +491,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSIMessageApplicationTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_imessage_application(
+        let call = Rules.Apple.IOS.Rule.ios_imessage_application(
             name: "Stickers",
             bundle_id: "com.example.stickers",
             extension: "//Targets/StickerPack:StickerPack",
@@ -515,7 +515,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSIMessageExtensionTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_imessage_extension(
+        let call = Rules.Apple.IOS.Rule.ios_imessage_extension(
             name: "StickerExt",
             bundle_id: "com.example.stickers.ext",
             deps: [":StickerExt_library"],
@@ -537,7 +537,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSStickerPackExtensionTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_sticker_pack_extension(
+        let call = Rules.Apple.IOS.Rule.ios_sticker_pack_extension(
             name: "Pack",
             bundle_id: "com.example.stickers.pack",
             minimum_os_version: "18.0",
@@ -559,7 +559,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSBundleTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_bundle(
+        let call = Rules.Apple.MacOS.Rule.macos_bundle(
             name: "Plugin",
             bundle_extension: "prefPane",
             bundle_id: "com.example.plugin",
@@ -583,7 +583,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSKernelExtensionTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_kernel_extension(
+        let call = Rules.Apple.MacOS.Rule.macos_kernel_extension(
             name: "Driver",
             bundle_id: "com.example.driver",
             deps: [":Driver_library"],
@@ -605,7 +605,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSQuickLookPluginTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_quick_look_plugin(
+        let call = Rules.Apple.MacOS.Rule.macos_quick_look_plugin(
             name: "Preview",
             additional_contents: ["//Targets/Helper:Helper": "Helpers"],
             bundle_id: "com.example.preview",
@@ -631,7 +631,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSSpotlightImporterTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_spotlight_importer(
+        let call = Rules.Apple.MacOS.Rule.macos_spotlight_importer(
             name: "Importer",
             bundle_id: "com.example.importer",
             deps: [":Importer_library"],
@@ -653,7 +653,7 @@ struct RulesAppleTests {
 
     @Test
     func testIOSAppClipTypedCall() {
-        let call = Rules.Apple.IOS.Call.ios_app_clip(
+        let call = Rules.Apple.IOS.Rule.ios_app_clip(
             name: "Clip",
             bundle_id: "com.example.app.Clip",
             deps: [":Clip_library"],
@@ -675,7 +675,7 @@ struct RulesAppleTests {
 
     @Test
     func testTVOSExtensionTypedCall() {
-        let call = Rules.Apple.TVOS.Call.tvos_extension(
+        let call = Rules.Apple.TVOS.Rule.tvos_extension(
             name: "TopShelf",
             bundle_id: "com.example.tv.TopShelf",
             deps: [":TopShelf_library"],
@@ -697,7 +697,7 @@ struct RulesAppleTests {
 
     @Test
     func testWatchOSExtensionTypedCall() {
-        let call = Rules.Apple.WatchOS.Call.watchos_extension(
+        let call = Rules.Apple.WatchOS.Rule.watchos_extension(
             name: "Complication",
             bundle_id: "com.example.watch.Complication",
             deps: [":Complication_library"],
@@ -719,7 +719,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSDylibTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_dylib(
+        let call = Rules.Apple.MacOS.Rule.macos_dylib(
             name: "libHelper",
             bundle_id: "com.example.helper",
             deps: [":Helper_library"],
@@ -741,7 +741,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSDynamicFrameworkTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_dynamic_framework(
+        let call = Rules.Apple.MacOS.Rule.macos_dynamic_framework(
             name: "Shared",
             bundle_id: "com.example.shared",
             deps: [":Shared_library"],
@@ -763,7 +763,7 @@ struct RulesAppleTests {
 
     @Test
     func testMacOSStaticFrameworkTypedCall() {
-        let call = Rules.Apple.MacOS.Call.macos_static_framework(
+        let call = Rules.Apple.MacOS.Rule.macos_static_framework(
             name: "Core",
             avoid_deps: [":Logging"],
             deps: [":Core_library"],
@@ -787,7 +787,7 @@ struct RulesAppleTests {
 
     @Test
     func testAppleStaticXCFrameworkTypedCall() {
-        let call = Rules.Apple.General.Call.apple_static_xcframework(
+        let call = Rules.Apple.General.Rule.apple_static_xcframework(
             name: "CoreKit",
             deps: [":Core_library"],
             minimum_os_versions: ["ios": "16.0"],
@@ -813,7 +813,7 @@ struct RulesAppleTests {
 
     @Test
     func testLocalProvisioningProfileTypedCall() {
-        let call = Rules.Apple.General.Call.local_provisioning_profile(
+        let call = Rules.Apple.General.Rule.local_provisioning_profile(
             name: "development",
             profile_name: "iOS Team Provisioning Profile: com.example.app",
             teamid: "A1B2C3D4E5")
@@ -831,7 +831,7 @@ struct RulesAppleTests {
 
     @Test
     func testProvisioningProfileRepositoryTypedCall() {
-        let call = Rules.Apple.General.Call.provisioning_profile_repository(
+        let call = Rules.Apple.General.Rule.provisioning_profile_repository(
             name: "local_provisioning_profiles",
             fallback_profiles: "//profiles:fallback")
 
@@ -847,7 +847,7 @@ struct RulesAppleTests {
 
     @Test
     func testProvisioningProfileRepositoryExtensionTypedCall() {
-        let call = Rules.Apple.General.Call.provisioning_profile_repository_extension(
+        let call = Rules.Apple.General.Rule.provisioning_profile_repository_extension(
             name: "local_provisioning_profiles")
 
         #expect(

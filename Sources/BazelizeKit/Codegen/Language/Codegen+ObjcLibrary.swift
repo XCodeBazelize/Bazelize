@@ -18,7 +18,7 @@ extension Target {
         for (index, group) in fileFlags.groups.enumerated() {
             let groupName = "\(name)_objc_flags_\(index)"
             groups.append(":\(groupName)")
-            builder.call(Rules.Objc.Call.objc_library(
+            builder.call(Rules.Objc.Rule.objc_library(
                 name: groupName,
                 srcs: .build {
                     group.sources
@@ -43,7 +43,7 @@ extension Target {
                 weak_sdk_frameworks: weakFrameworksSDK))
         }
         builder.call(
-            Rules.Objc.Call.objc_library(
+            Rules.Objc.Rule.objc_library(
                 name: "\(name)_objc",
                 srcs: .build {
                     fileFlags.sources
@@ -80,7 +80,7 @@ extension Target {
 
         if aliasPublic {
             builder.call(
-                Rules.Builtin.Call.alias(
+                Rules.Builtin.Rule.alias(
                     name: "\(name)_library",
                     actual: .named("\(name)_objc"),
                     tags: manual,
