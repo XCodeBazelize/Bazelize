@@ -13,7 +13,7 @@ import Starlark
 /// https://bazel.build/reference/be/objective-c
 extension Rules {
     public enum Objc: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@rules_cc//cc:defs.bzl"
         }
 
@@ -34,6 +34,20 @@ extension Rules {
 // MARK: - Rules.Objc.Call
 
 extension Rules.Objc {
+    /// Calls an Objective-C rule from `@rules_cc//cc:defs.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@rules_cc//cc:defs.bzl", "objc_library")
+    ///
+    /// objc_library(
+    ///     name = "Foo",
+    ///     srcs = ["Foo.m"],
+    ///     hdrs = ["Foo.h"],
+    /// )
+    /// ```
     public enum Call {
         /// Builds an `objc_library` target.
         ///

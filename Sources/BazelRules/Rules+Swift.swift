@@ -49,7 +49,7 @@ extension Rules {
         /// `swift_proto_library(name, deps, visibility)`.
         case swift_proto_library
 
-        public var module: String {
+        public var bzl: Starlark.Label {
             switch self {
             case .swift_library:
                 "@build_bazel_rules_swift//swift:swift_library.bzl"
@@ -85,6 +85,19 @@ extension Rules {
 // MARK: - Rules.Swift.Call
 
 extension Rules.Swift {
+    /// Calls a rule from `rules_swift`, each from its own `.bzl` file.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
+    ///
+    /// swift_library(
+    ///     name = "Foo",
+    ///     srcs = ["Foo.swift"],
+    /// )
+    /// ```
     public enum Call {
         /// Builds a `swift_library` target.
         ///

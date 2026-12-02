@@ -8,7 +8,7 @@ extension Rules {
         case cc_import
         case cc_library
 
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@rules_cc//cc:defs.bzl"
         }
     }
@@ -17,6 +17,20 @@ extension Rules {
 // MARK: - Rules.Cc.Call
 
 extension Rules.Cc {
+    /// Calls a rule from `@rules_cc//cc:defs.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@rules_cc//cc:defs.bzl", "cc_library")
+    ///
+    /// cc_library(
+    ///     name = "Foo",
+    ///     srcs = ["Foo.c"],
+    ///     hdrs = ["Foo.h"],
+    /// )
+    /// ```
     public enum Call {
         public static func cc_import(
             name: String,

@@ -23,9 +23,15 @@ public protocol CallableRule {
 // MARK: - LoadableRule
 
 public protocol LoadableRule: CallableRule {
-    /// The loaded Starlark module path, for example
-    /// `"@build_bazel_rules_apple//apple:ios.bzl"`.
-    var module: String { get }
+    /// The `.bzl` file this rule is loaded from, the first argument of
+    /// `load(...)`, for example `"@build_bazel_rules_apple//apple:ios.bzl"`.
+    /// The rule itself is the loaded symbol:
+    ///
+    /// ```starlark
+    /// load("@build_bazel_rules_apple//apple:ios.bzl", "ios_application")
+    ///       bzl                                        rule
+    /// ```
+    var bzl: Starlark.Label { get }
 }
 
 extension CallableRule {
@@ -36,7 +42,7 @@ extension CallableRule {
 
 extension LoadableRule {
     public var load: Starlark.Statement.Load? {
-        .init(module: module, symbols: [.init(rule)])
+        .init(bzl: bzl, symbols: [.init(rule)])
     }
 }
 

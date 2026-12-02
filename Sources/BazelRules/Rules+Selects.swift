@@ -13,7 +13,7 @@ import Starlark
 /// https://github.com/bazelbuild/bazel-skylib/blob/main/docs/selects_doc.md
 extension Rules {
     public enum Selects: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@bazel_skylib//lib:selects.bzl"
         }
 
@@ -25,6 +25,20 @@ extension Rules {
 // MARK: - Rules.Selects.Call
 
 extension Rules.Selects {
+    /// Calls a `selects` helper from `@bazel_skylib//lib:selects.bzl`.
+    ///
+    /// The function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of the `selects` struct, so the rendered file loads it once and
+    /// calls a member of it:
+    ///
+    /// ```starlark
+    /// load("@bazel_skylib//lib:selects.bzl", "selects")
+    ///
+    /// selects.config_setting_group(
+    ///     name = "debug_ios",
+    ///     match_all = [":debug", ":ios"],
+    /// )
+    /// ```
     public enum Call {
         /// A `config_setting` that holds when any or all of the given settings do.
         public static func config_setting_group(

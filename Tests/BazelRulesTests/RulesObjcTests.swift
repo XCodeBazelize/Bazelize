@@ -4,9 +4,9 @@ import Testing
 
 struct RulesObjcTests {
     @Test
-    func testObjcModule() {
+    func testObjcBzl() {
         #expect(
-            Rules.Objc.objc_library.module
+            Rules.Objc.objc_library.bzl
                 == "@rules_cc//cc:defs.bzl")
     }
 

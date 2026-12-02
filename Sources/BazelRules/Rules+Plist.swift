@@ -13,7 +13,7 @@ import Starlark
 /// Local plist fragment helper rules.
 extension Rules {
     public enum Plist: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@Plist//build-system/ios-utils:plist_fragment.bzl"
         }
 
@@ -24,6 +24,20 @@ extension Rules {
 // MARK: - Rules.Plist.Call
 
 extension Rules.Plist {
+    /// Calls a rule from `plist_fragment.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@Plist//build-system/ios-utils:plist_fragment.bzl", "plist_fragment")
+    ///
+    /// plist_fragment(
+    ///     name = "Info",
+    ///     extension = "plist",
+    ///     template = "...",
+    /// )
+    /// ```
     public enum Call {
         public static func plist_fragment(
             name: String,

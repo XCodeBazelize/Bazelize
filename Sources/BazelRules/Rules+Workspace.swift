@@ -14,12 +14,12 @@ extension Rules {
     /// Rules no ruleset provides, written into the workspace beside the rules
     /// that use them.
     public enum Workspace: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             switch self {
             case .apple_simulator_test, .asset_symbols:
-                "//tools:\(rawValue).bzl"
+                .init("//tools:\(rawValue).bzl")
             case .swiftpm_resource_bundle:
-                "//Packages:\(rawValue).bzl"
+                .init("//Packages:\(rawValue).bzl")
             }
         }
 
@@ -32,6 +32,20 @@ extension Rules {
 // MARK: - Rules.Workspace.Call
 
 extension Rules.Workspace {
+    /// Calls a generated workspace rule, loaded from the workspace itself.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("//tools:asset_symbols.bzl", "asset_symbols")
+    ///
+    /// asset_symbols(
+    ///     name = "Assets",
+    ///     catalogs = ["Assets.xcassets"],
+    ///     bundle_id = "com.example.app",
+    /// )
+    /// ```
     public enum Call {
         /// Builds an `asset_symbols` target.
         ///

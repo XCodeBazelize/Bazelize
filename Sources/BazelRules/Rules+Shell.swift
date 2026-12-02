@@ -13,7 +13,7 @@ import Starlark
 extension Rules {
     /// https://github.com/bazelbuild/rules_shell
     public enum Shell: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@rules_shell//shell:sh_binary.bzl"
         }
 
@@ -24,6 +24,19 @@ extension Rules {
 // MARK: - Rules.Shell.Call
 
 extension Rules.Shell {
+    /// Calls a rule from `@rules_shell//shell:sh_binary.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+    ///
+    /// sh_binary(
+    ///     name = "run",
+    ///     srcs = ["run.sh"],
+    /// )
+    /// ```
     public enum Call {
         public static func sh_binary(
             name: String,

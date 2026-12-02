@@ -4,9 +4,9 @@ import Testing
 
 struct RulesNativeTests {
     @Test
-    func testNativeModule() {
+    func testNativeBzl() {
         #expect(
-            Rules.Native.native_binary.module
+            Rules.Native.native_binary.bzl
                 == "@bazel_skylib//rules:native_binary.bzl")
     }
 

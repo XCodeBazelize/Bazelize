@@ -13,7 +13,7 @@ import Starlark
 /// https://github.com/bazelbuild/bazel-skylib/blob/main/docs/common_settings_doc.md
 extension Rules {
     public enum Config: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@bazel_skylib//rules:common_settings.bzl"
         }
 
@@ -46,6 +46,19 @@ extension Rules {
 // MARK: - Rules.Config.Call
 
 extension Rules.Config {
+    /// Calls a build-setting rule from `common_settings.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+    ///
+    /// string_flag(
+    ///     name = "mode",
+    ///     build_setting_default = "debug",
+    /// )
+    /// ```
     public enum Call {
         /// Builds a `bool_flag` target.
         ///

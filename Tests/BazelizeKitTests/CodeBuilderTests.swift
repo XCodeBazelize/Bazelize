@@ -16,6 +16,6 @@ struct CodeBuilderTests {
         let output = builder.build()
         let loads = output.split(separator: "\n").filter { $0.hasPrefix("load(") }
 
-        #expect(loads == [#"load("\#(Rules.Swift.swift_library.module)", "swift_library")"#])
+        #expect(loads == [#"load("\#(Rules.Swift.swift_library.bzl.value)", "swift_library")"#])
     }
 }

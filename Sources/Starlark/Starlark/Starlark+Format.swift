@@ -298,7 +298,7 @@ extension Starlark {
 
 // MARK: - LoadLabel
 
-/// A `load` module split the way buildifier's label parser splits it.
+/// A `load` bzl label split the way buildifier's label parser splits it.
 /// A relative label gets a package that sorts after every real one, so
 /// it lands last without a case of its own.
 private struct LoadLabel {

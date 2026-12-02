@@ -12,7 +12,7 @@ extension StarlarkTests {
     func testLoadStatement() {
         let statement: Starlark.Statement = .load(
             .init(
-                module: "@build_bazel_rules_swift//swift:swift.bzl",
+                bzl: "@build_bazel_rules_swift//swift:swift.bzl",
                 symbols: [
                     "swift_library",
                     "swift_binary",

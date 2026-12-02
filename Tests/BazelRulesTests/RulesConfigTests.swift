@@ -4,9 +4,9 @@ import Testing
 
 struct RulesConfigTests {
     @Test
-    func testConfigModule() {
+    func testConfigBzl() {
         #expect(
-            Rules.Config.bool_flag.module
+            Rules.Config.bool_flag.bzl
                 == "@bazel_skylib//rules:common_settings.bzl")
     }
 

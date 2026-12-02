@@ -13,7 +13,7 @@ import Starlark
 extension Rules {
     /// https://github.com/bazelbuild/bazel-skylib/blob/main/docs/native_binary_doc.md
     public enum Native: String, LoadableRule {
-        public var module: String {
+        public var bzl: Starlark.Label {
             "@bazel_skylib//rules:native_binary.bzl"
         }
 
@@ -24,6 +24,20 @@ extension Rules {
 // MARK: - Rules.Native.Call
 
 extension Rules.Native {
+    /// Calls a rule from `native_binary.bzl`.
+    ///
+    /// Each function returns a `Starlark.Statement.Call` that carries the
+    /// `load` of its rule, so the rendered file loads the rule once and calls it:
+    ///
+    /// ```starlark
+    /// load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
+    ///
+    /// native_binary(
+    ///     name = "tool",
+    ///     src = "tool.sh",
+    ///     out = "tool",
+    /// )
+    /// ```
     public enum Call {
         /// Wraps an already-built executable as a runnable target.
         ///

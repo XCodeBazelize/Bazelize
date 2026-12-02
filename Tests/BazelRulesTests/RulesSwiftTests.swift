@@ -4,37 +4,37 @@ import Testing
 
 struct RulesSwiftTests {
     @Test
-    func testSwiftLibraryModule() {
+    func testSwiftLibraryBzl() {
         #expect(
-            Rules.Swift.swift_library.module
+            Rules.Swift.swift_library.bzl
                 == "@build_bazel_rules_swift//swift:swift_library.bzl")
     }
 
     @Test
-    func testSwiftCompilerPluginModule() {
+    func testSwiftCompilerPluginBzl() {
         #expect(
-            Rules.Swift.swift_compiler_plugin.module
+            Rules.Swift.swift_compiler_plugin.bzl
                 == "@build_bazel_rules_swift//swift:swift_compiler_plugin.bzl")
     }
 
     @Test
-    func testSwiftOverlayModule() {
+    func testSwiftOverlayBzl() {
         #expect(
-            Rules.Swift.swift_overlay.module
+            Rules.Swift.swift_overlay.bzl
                 == "@build_bazel_rules_swift//swift:swift_overlay.bzl")
     }
 
     @Test
-    func testSwiftLibraryGroupModule() {
+    func testSwiftLibraryGroupBzl() {
         #expect(
-            Rules.Swift.swift_library_group.module
+            Rules.Swift.swift_library_group.bzl
                 == "@build_bazel_rules_swift//swift:swift_library_group.bzl")
     }
 
     @Test
-    func testMixedLanguageLibraryModule() {
+    func testMixedLanguageLibraryBzl() {
         #expect(
-            Rules.Swift.mixed_language_library.module
+            Rules.Swift.mixed_language_library.bzl
                 == "@build_bazel_rules_swift//mixed_language:mixed_language_library.bzl")
     }
 

@@ -4,9 +4,9 @@ import Testing
 
 struct RulesPlistTests {
     @Test
-    func testPlistModule() {
+    func testPlistBzl() {
         #expect(
-            Rules.Plist.plist_fragment.module
+            Rules.Plist.plist_fragment.bzl
                 == "@Plist//build-system/ios-utils:plist_fragment.bzl")
     }
 

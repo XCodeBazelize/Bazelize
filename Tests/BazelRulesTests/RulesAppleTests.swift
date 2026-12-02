@@ -4,9 +4,9 @@ import Testing
 
 struct RulesAppleTests {
     @Test
-    func testIOSModule() {
+    func testIOSBzl() {
         #expect(
-            Rules.Apple.IOS.ios_application.module
+            Rules.Apple.IOS.ios_application.bzl
                 == "@build_bazel_rules_apple//apple:ios.bzl")
     }
 

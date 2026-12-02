@@ -5,6 +5,17 @@ import Starlark
 
 extension Rules {
     public enum Builtin {
+        /// Calls a rule Bazel defines itself, so there is no `load`.
+        ///
+        /// Each function returns a `Starlark.Statement.Call` whose `load` is
+        /// `nil`; the rendered file calls the rule directly:
+        ///
+        /// ```starlark
+        /// alias(
+        ///     name = "Foo",
+        ///     actual = ":Bar",
+        /// )
+        /// ```
         public enum Call { }
     }
 }
