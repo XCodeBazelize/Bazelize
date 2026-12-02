@@ -17,7 +17,7 @@ extension Target {
 
     private func buildIOSFramework(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.IOS.Call.ios_framework(
+            Rules.Apple.IOS.Rule.ios_framework(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 /// Only the target's own code: a sibling framework is linked through
@@ -45,7 +45,7 @@ extension Target {
 
     private func buildMacFramework(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_framework(
+            Rules.Apple.MacOS.Rule.macos_framework(
                 name: name,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {

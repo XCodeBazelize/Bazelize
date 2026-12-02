@@ -26,7 +26,7 @@ extension Target {
 
     private func generateIOSUITest(_ builder: CodeBuilder, _: Kit) {
         builder.call(
-            Rules.Apple.IOS.Call.ios_ui_test(
+            Rules.Apple.IOS.Rule.ios_ui_test(
                 name: name,
                 deps: .build {
                     ":\(name)_library"
@@ -40,7 +40,7 @@ extension Target {
 
     private func generateMacUITest(_ builder: CodeBuilder, _: Kit) {
         builder.call(
-            Rules.Apple.MacOS.Call.macos_ui_test(
+            Rules.Apple.MacOS.Rule.macos_ui_test(
                 name: name,
                 deps: .build {
                     ":\(name)_library"
@@ -54,7 +54,7 @@ extension Target {
 
     private func generateTVUITest(_ builder: CodeBuilder, _: Kit) {
         builder.call(
-            Rules.Apple.TVOS.Call.tvos_ui_test(
+            Rules.Apple.TVOS.Rule.tvos_ui_test(
                 name: name,
                 deps: .build {
                     ":\(name)_library"
@@ -68,7 +68,7 @@ extension Target {
 
     private func generateWatchUITest(_ builder: CodeBuilder, _: Kit) {
         builder.call(
-            Rules.Apple.WatchOS.Call.watchos_ui_test(
+            Rules.Apple.WatchOS.Rule.watchos_ui_test(
                 name: name,
                 deps: .build {
                     ":\(name)_library"

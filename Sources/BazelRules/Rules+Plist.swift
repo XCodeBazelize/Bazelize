@@ -21,10 +21,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Plist.Call
+// MARK: - Rules.Plist.Rule
 
 extension Rules.Plist {
-    /// Calls a rule from `plist_fragment.bzl`.
+    /// Factories for rules from `plist_fragment.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -38,7 +38,7 @@ extension Rules.Plist {
     ///     template = "...",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         public static func plist_fragment(
             name: String,
             ext: String,

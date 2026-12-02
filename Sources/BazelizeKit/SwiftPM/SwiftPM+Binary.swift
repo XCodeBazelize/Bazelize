@@ -103,7 +103,7 @@ extension SwiftPM.Generator {
             }
 
             builder.call(
-                Rules.Native.Call.native_binary(
+                Rules.Native.Rule.native_binary(
                     name: rule,
                     src: "\(Self.artifactsRoot)/\(target.name)/\(artifact.path.lastComponent)/\(executable)",
                     out: rule,
@@ -113,7 +113,7 @@ extension SwiftPM.Generator {
 
         case .xcframework where isStatic(artifact.path):
             builder.call(
-                Rules.Apple.General.Call.apple_static_xcframework_import(
+                Rules.Apple.General.Rule.apple_static_xcframework_import(
                     name: rule,
                     xcframework_imports: Starlark.glob([contents]),
                     tags: Self.manual,
@@ -121,7 +121,7 @@ extension SwiftPM.Generator {
 
         case .xcframework:
             builder.call(
-                Rules.Apple.General.Call.apple_dynamic_xcframework_import(
+                Rules.Apple.General.Rule.apple_dynamic_xcframework_import(
                     name: rule,
                     xcframework_imports: Starlark.glob([contents]),
                     tags: Self.manual,

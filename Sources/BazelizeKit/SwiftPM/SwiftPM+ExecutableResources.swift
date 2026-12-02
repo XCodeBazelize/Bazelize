@@ -45,7 +45,7 @@ extension SwiftPM.Generator {
     {
         guard case .executable = kind else {
             builder.call(
-                Rules.Apple.Resources.Call.apple_resource_bundle(
+                Rules.Apple.Resources.Rule.apple_resource_bundle(
                     name: rule.name,
                     bundle_name: rule.bundle,
                     infoplists: .build { [Starlark.Label.named(rule.plist)] },
@@ -84,7 +84,7 @@ extension SwiftPM.Generator {
     {
         let archive = "\(rule.name)Archive"
         builder.call(
-            Rules.Apple.MacOS.Call.macos_bundle(
+            Rules.Apple.MacOS.Rule.macos_bundle(
                 name: archive,
                 bundle_extension: "bundle",
                 bundle_id: "org.swift.\(rule.bundle)",
@@ -95,7 +95,7 @@ extension SwiftPM.Generator {
                 tags: Self.manual))
 
         builder.call(
-            Rules.Workspace.Call.swiftpm_resource_bundle(
+            Rules.Workspace.Rule.swiftpm_resource_bundle(
                 name: rule.name,
                 archive: Starlark.Label.named(":\(archive)"),
                 bundle_name: rule.bundle,

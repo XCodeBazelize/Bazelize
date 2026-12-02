@@ -16,7 +16,7 @@ extension Target {
         guard !files.isEmpty else { return }
 
         builder.call(
-            Rules.Builtin.Call.filegroup(
+            Rules.Builtin.Rule.filegroup(
                 name: "Strings",
                 srcs: .build {
                     files

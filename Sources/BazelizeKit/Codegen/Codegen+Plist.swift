@@ -37,7 +37,7 @@ extension Target {
     func generatePlistFile(_ builder: CodeBuilder, _ kit: Kit) {
         guard let plist = plistContent(project: kit.project) else { return }
         builder.call(
-            Rules.Plist.Call.plist_fragment(
+            Rules.Plist.Rule.plist_fragment(
                 name: "plist_file",
                 ext: "plist",
                 template: Starlark.tripleQuoted(plist),
@@ -302,7 +302,7 @@ extension Target {
         guard hasGeneratedPlistEntries else { return }
 
         builder.call(
-            Rules.Plist.Call.plist_fragment(
+            Rules.Plist.Rule.plist_fragment(
                 name: "plist_auto",
                 ext: "plist",
                 template: Starlark.tripleQuoted(selectedSettings.generatedPlist.entries.withNewLine),
@@ -342,7 +342,7 @@ extension Target {
             skipping: infoPlistKeys(project: kit.project))
         if !plist.isEmpty {
             builder.call(
-                Rules.Plist.Call.plist_fragment(
+                Rules.Plist.Rule.plist_fragment(
                     name: "plist_default",
                     ext: "plist",
                     template: Starlark.tripleQuoted(plist.withNewLine),

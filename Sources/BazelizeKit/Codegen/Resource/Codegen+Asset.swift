@@ -22,7 +22,7 @@ extension Target {
         guard !files.isEmpty else { return }
 
         builder.call(
-            Rules.Builtin.Call.filegroup(
+            Rules.Builtin.Rule.filegroup(
                 name: "Assets",
                 srcs: Starlark.glob(files, exclude: appIconExcludes(kit)),
                 visibility: .private))

@@ -29,10 +29,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Workspace.Call
+// MARK: - Rules.Workspace.Rule
 
 extension Rules.Workspace {
-    /// Calls a generated workspace rule, loaded from the workspace itself.
+    /// Factories for generated workspace rules, loaded from the workspace itself.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -46,7 +46,7 @@ extension Rules.Workspace {
     ///     bundle_id = "com.example.app",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `asset_symbols` target.
         ///
         /// `platform` is what the target was read as, and is only reached when the

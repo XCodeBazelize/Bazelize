@@ -49,13 +49,13 @@ extension SwiftPM.Generator {
             root: root)
 
         builder.call(
-            Rules.Swift.Call.swift_interop_hint(
+            Rules.Swift.Rule.swift_interop_hint(
                 name: hint,
                 module_map: interface.map { .named("\($0.root)/module.modulemap") },
                 module_name: module))
 
         builder.call(
-            Rules.Objc.Call.objc_library(
+            Rules.Objc.Rule.objc_library(
                 name: name,
                 aspect_hints: .build { [Starlark.Label.named(":\(hint)")] },
                 srcs: sources(
@@ -141,7 +141,7 @@ extension SwiftPM.Generator {
         let files = relativeFiles(of: target, in: package, prefix: prefix, excluding: false)
 
         builder.call(
-            Rules.Objc.Call.objc_library(
+            Rules.Objc.Rule.objc_library(
                 name: name,
                 srcs: sources(
                     naming: resources?.accessors ?? [],

@@ -25,7 +25,7 @@ extension SwiftPM.Generator {
         builder: CodeBuilder)
     {
         builder.call(
-            Rules.Swift.Call.swift_binary(
+            Rules.Swift.Rule.swift_binary(
                 name: ruleName(of: target.name, in: package),
                 copts: copts(of: target, in: package),
                 data: resources?.labels.nonEmpty.map { labels in
@@ -83,7 +83,7 @@ extension SwiftPM.Generator {
             try link.symlink(source)
 
             builder.call(
-                Rules.Swift.Call.swift_binary(
+                Rules.Swift.Rule.swift_binary(
                     name: name,
                     copts: ["-DSWIFT_PACKAGE", "-Xcc", "-DSWIFT_PACKAGE"],
                     deps: .build { dependencies.map { Starlark.Label.named($0) } },
@@ -108,7 +108,7 @@ extension SwiftPM.Generator {
         guard rule != product.name else { return }
 
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: product.name,
                 actual: .named(":\(rule)"),
                 tags: Self.manual,

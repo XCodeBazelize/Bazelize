@@ -25,7 +25,7 @@ extension Target {
         guard generatesStringSymbols else { return }
 
         builder.call(
-            Rules.Builtin.Call.genrule(
+            Rules.Builtin.Rule.genrule(
                 name: Self.stringSymbolsTarget,
                 srcs: Starlark.paths(symbolicStringCatalogs),
                 outs: symbolicStringCatalogs.map(Self.stringSymbolsFile),

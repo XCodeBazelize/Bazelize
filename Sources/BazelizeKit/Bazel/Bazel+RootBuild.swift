@@ -68,14 +68,14 @@ extension Bazel {
             guard let defaultConfig = configs.first else { return }
 
             builder.call(
-                Rules.Config.Call.string_flag(
+                Rules.Config.Rule.string_flag(
                     name: "mode",
                     build_setting_default: defaultConfig,
                     values: configs))
 
             for config in configs {
                 builder.call(
-                    Rules.Builtin.Call.config_setting(
+                    Rules.Builtin.Rule.config_setting(
                         name: config,
                         flag_values: [":mode": config]))
             }

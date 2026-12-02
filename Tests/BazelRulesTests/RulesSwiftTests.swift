@@ -72,7 +72,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftLibraryTypedCall() {
-        let call = Rules.Swift.Call.swift_library(
+        let call = Rules.Swift.Rule.swift_library(
             name: "Core",
             alwayslink: true,
             copts: ["-whole-module-optimization"],
@@ -134,7 +134,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftLibraryTypedCallWithSelectDefines() {
-        let call = Rules.Swift.Call.swift_library(
+        let call = Rules.Swift.Rule.swift_library(
             name: "Core",
             srcs: ["A.swift"],
             defines: .select(
@@ -164,7 +164,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftBinaryTypedCall() {
-        let call = Rules.Swift.Call.swift_binary(
+        let call = Rules.Swift.Rule.swift_binary(
             name: "CLI",
             copts: ["-DDEBUG"],
             data: [":RuntimeResources"],
@@ -212,7 +212,7 @@ struct RulesSwiftTests {
 
     @Test
     func testMixedLanguageLibraryTypedCallWithSelectDefines() {
-        let call = Rules.Swift.Call.mixed_language_library(
+        let call = Rules.Swift.Rule.mixed_language_library(
             name: "Core",
             alwayslink: true,
             clang_copts: ["-fmodule-name=Core"],
@@ -255,7 +255,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftTestTypedCall() {
-        let call = Rules.Swift.Call.swift_test(
+        let call = Rules.Swift.Rule.swift_test(
             name: "CoreTests",
             args: ["--filter", "CoreTests/testFoo"],
             copts: ["-DDEBUG"],
@@ -311,7 +311,7 @@ struct RulesSwiftTests {
     @Test
     func testSwiftLibraryTypedStatementOmitsNilFields() {
         let statement = Starlark.Statement.call(
-            Rules.Swift.Call.swift_library(
+            Rules.Swift.Rule.swift_library(
                 name: "Core",
                 srcs: ["A.swift"]))
 
@@ -330,7 +330,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftImportTypedCall() {
-        let call = Rules.Swift.Call.swift_import(
+        let call = Rules.Swift.Rule.swift_import(
             name: "Prebuilt",
             archives: ["libPrebuilt.a"],
             module_name: "Prebuilt",
@@ -352,7 +352,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftOverlayTypedCall() {
-        let call = Rules.Swift.Call.swift_overlay(
+        let call = Rules.Swift.Rule.swift_overlay(
             name: "CGreetOverlay",
             overlay_deps: [":CGreet"],
             srcs: ["Overlay.swift"])
@@ -374,7 +374,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftCModuleTypedCall() {
-        let call = Rules.Swift.Call.swift_c_module(
+        let call = Rules.Swift.Rule.swift_c_module(
             name: "CGreet",
             deps: [":CGreet_lib"],
             module_map: "module.modulemap")
@@ -394,7 +394,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftProtoLibraryTypedCall() {
-        let call = Rules.Swift.Call.swift_proto_library(
+        let call = Rules.Swift.Rule.swift_proto_library(
             name: "ModelProto",
             deps: [":model_proto"])
 
@@ -412,7 +412,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftGRPCLibraryTypedCall() {
-        let call = Rules.Swift.Call.swift_grpc_library(
+        let call = Rules.Swift.Rule.swift_grpc_library(
             name: "ServiceGRPC",
             deps: [":Service_proto"],
             srcs: [":service_proto_srcs"])
@@ -434,7 +434,7 @@ struct RulesSwiftTests {
 
     @Test
     func testSwiftFeatureAllowlistTypedCall() {
-        let call = Rules.Swift.Call.swift_feature_allowlist(
+        let call = Rules.Swift.Rule.swift_feature_allowlist(
             name: "UnsafeFlags",
             package_groups: ["//Packages:everyone"])
 
@@ -452,7 +452,7 @@ struct RulesSwiftTests {
 
     @Test
     func testUniversalSwiftCompilerPluginTypedCall() {
-        let call = Rules.Swift.Call.universal_swift_compiler_plugin(
+        let call = Rules.Swift.Rule.universal_swift_compiler_plugin(
             name: "MacrosUniversal",
             plugin: ":Macros")
 

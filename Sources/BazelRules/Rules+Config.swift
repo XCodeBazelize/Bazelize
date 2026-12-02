@@ -43,10 +43,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Config.Call
+// MARK: - Rules.Config.Rule
 
 extension Rules.Config {
-    /// Calls a build-setting rule from `common_settings.bzl`.
+    /// Factories for build-setting rules from `common_settings.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -59,7 +59,7 @@ extension Rules.Config {
     ///     build_setting_default = "debug",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds a `bool_flag` target.
         ///
         /// Reference: [bazel-skylib `bool_flag`](https://android.googlesource.com/platform/external/bazel-skylib/+/HEAD/docs/common_settings_doc.md#bool_flag)

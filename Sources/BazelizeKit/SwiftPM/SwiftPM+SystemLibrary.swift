@@ -50,13 +50,13 @@ extension SwiftPM.Generator {
             at: root)) ?? []
 
         builder.call(
-            Rules.Swift.Call.swift_interop_hint(
+            Rules.Swift.Rule.swift_interop_hint(
                 name: hint,
                 module_map: .named(moduleMap),
                 module_name: Self.moduleName(target.name)))
 
         builder.call(
-            Rules.Cc.Call.cc_library(
+            Rules.Cc.Rule.cc_library(
                 name: name,
                 aspect_hints: .build { [Starlark.Label.named(":\(hint)")] },
                 hdrs: (matching(Self.headerExtensions.map { "\(prefix)/**/*.\($0.rawValue)" }, files)

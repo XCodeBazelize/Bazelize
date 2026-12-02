@@ -20,7 +20,7 @@ extension Target {
         let resources = resourceFiles(project: kit.project)
         if !resources.isEmpty {
             builder.call(
-                Rules.Builtin.Call.filegroup(
+                Rules.Builtin.Rule.filegroup(
                     name: Self.resourceGroupName,
                     srcs: Starlark.paths(resources),
                     visibility: .private))
@@ -30,7 +30,7 @@ extension Target {
         guard !folders.isEmpty else { return }
 
         builder.call(
-            Rules.Apple.Resources.Call.apple_resource_group(
+            Rules.Apple.Resources.Rule.apple_resource_group(
                 name: Self.structuredResourceGroupName,
                 strip_structured_resources_prefixes: Array(Set(folders.map(\.parent))).sorted(),
                 structured_resources: Starlark.paths(folders.map { "\($0.path)/**" }),

@@ -44,7 +44,7 @@ extension SwiftPM.Generator {
             !isMixed(target, in: package)
         {
             builder.call(
-                Rules.Swift.Call.swift_library(
+                Rules.Swift.Rule.swift_library(
                     name: library,
                     always_include_developer_search_paths: true,
                     copts: copts(of: target, in: package),
@@ -88,14 +88,14 @@ extension SwiftPM.Generator {
         }
 
         builder.call(
-            Rules.Apple.MacOS.Call.macos_unit_test(
+            Rules.Apple.MacOS.Rule.macos_unit_test(
                 name: name,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .macOS),
                 target_compatible_with: ["@platforms//os:macos"],
                 visibility: .public))
         builder.call(
-            Rules.Apple.IOS.Call.ios_unit_test(
+            Rules.Apple.IOS.Rule.ios_unit_test(
                 name: "\(name)_ios_simulator",
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .iOS),
@@ -112,7 +112,7 @@ extension SwiftPM.Generator {
         ]
         let iOSDeviceRule = "\(name)_ios_device_bundle_rule"
         builder.call(
-            Rules.Apple.IOS.Call.ios_unit_test(
+            Rules.Apple.IOS.Rule.ios_unit_test(
                 name: iOSDeviceRule,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .iOS),
@@ -120,7 +120,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: iOSDeviceConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: "\(name)_ios_device_bundle",
                 actual: .named(":\(iOSDeviceRule).__internal__.__test_bundle"),
                 tags: Self.manual,
@@ -132,7 +132,7 @@ extension SwiftPM.Generator {
         ]
         let tvOSBundle = "\(name)_tvos_simulator_bundle"
         builder.call(
-            Rules.Apple.TVOS.Call.tvos_unit_test(
+            Rules.Apple.TVOS.Rule.tvos_unit_test(
                 name: tvOSBundle,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .tvOS),
@@ -140,7 +140,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: tvOSConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Workspace.Call.apple_simulator_test(
+            Rules.Workspace.Rule.apple_simulator_test(
                 name: "\(name)_tvos_simulator",
                 bundle: .named(":\(tvOSBundle).__internal__.__test_bundle"),
                 destination_platform: "tvOS Simulator",
@@ -157,7 +157,7 @@ extension SwiftPM.Generator {
         ]
         let tvOSDeviceRule = "\(name)_tvos_device_bundle_rule"
         builder.call(
-            Rules.Apple.TVOS.Call.tvos_unit_test(
+            Rules.Apple.TVOS.Rule.tvos_unit_test(
                 name: tvOSDeviceRule,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .tvOS),
@@ -165,7 +165,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: tvOSDeviceConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: "\(name)_tvos_device_bundle",
                 actual: .named(":\(tvOSDeviceRule).__internal__.__test_bundle"),
                 tags: Self.manual,
@@ -177,7 +177,7 @@ extension SwiftPM.Generator {
         ]
         let watchOSBundle = "\(name)_watchos_simulator_bundle"
         builder.call(
-            Rules.Apple.WatchOS.Call.watchos_unit_test(
+            Rules.Apple.WatchOS.Rule.watchos_unit_test(
                 name: watchOSBundle,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .watchOS),
@@ -185,7 +185,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: watchOSConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Workspace.Call.apple_simulator_test(
+            Rules.Workspace.Rule.apple_simulator_test(
                 name: "\(name)_watchos_simulator",
                 bundle: .named(":\(watchOSBundle).__internal__.__test_bundle"),
                 destination_platform: "watchOS Simulator",
@@ -202,7 +202,7 @@ extension SwiftPM.Generator {
         ]
         let watchOSDeviceRule = "\(name)_watchos_device_bundle_rule"
         builder.call(
-            Rules.Apple.WatchOS.Call.watchos_unit_test(
+            Rules.Apple.WatchOS.Rule.watchos_unit_test(
                 name: watchOSDeviceRule,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .watchOS),
@@ -210,7 +210,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: watchOSDeviceConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: "\(name)_watchos_device_bundle",
                 actual: .named(":\(watchOSDeviceRule).__internal__.__test_bundle"),
                 tags: Self.manual,
@@ -222,7 +222,7 @@ extension SwiftPM.Generator {
         ]
         let visionOSBundle = "\(name)_xros_simulator_bundle"
         builder.call(
-            Rules.Apple.VisionOS.Call.visionos_unit_test(
+            Rules.Apple.VisionOS.Rule.visionos_unit_test(
                 name: visionOSBundle,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .visionOS),
@@ -230,7 +230,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: visionOSConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Workspace.Call.apple_simulator_test(
+            Rules.Workspace.Rule.apple_simulator_test(
                 name: "\(name)_xros_simulator",
                 bundle: .named(":\(visionOSBundle).__internal__.__test_bundle"),
                 destination_platform: "visionOS Simulator",
@@ -247,7 +247,7 @@ extension SwiftPM.Generator {
         ]
         let visionOSDeviceRule = "\(name)_xros_device_bundle_rule"
         builder.call(
-            Rules.Apple.VisionOS.Call.visionos_unit_test(
+            Rules.Apple.VisionOS.Rule.visionos_unit_test(
                 name: visionOSDeviceRule,
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .visionOS),
@@ -255,7 +255,7 @@ extension SwiftPM.Generator {
                 target_compatible_with: visionOSDeviceConstraints,
                 visibility: .private))
         builder.call(
-            Rules.Builtin.Call.alias(
+            Rules.Builtin.Rule.alias(
                 name: "\(name)_xros_device_bundle",
                 actual: .named(":\(visionOSDeviceRule).__internal__.__test_bundle"),
                 tags: Self.manual,

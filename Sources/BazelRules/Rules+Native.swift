@@ -21,10 +21,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Native.Call
+// MARK: - Rules.Native.Rule
 
 extension Rules.Native {
-    /// Calls a rule from `native_binary.bzl`.
+    /// Factories for rules from `native_binary.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -38,7 +38,7 @@ extension Rules.Native {
     ///     out = "tool",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Wraps an already-built executable as a runnable target.
         ///
         /// Parameters:

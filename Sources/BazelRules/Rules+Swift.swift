@@ -82,10 +82,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Swift.Call
+// MARK: - Rules.Swift.Rule
 
 extension Rules.Swift {
-    /// Calls a rule from `rules_swift`, each from its own `.bzl` file.
+    /// Factories for rules from `rules_swift`, each from its own `.bzl` file.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -98,7 +98,7 @@ extension Rules.Swift {
     ///     srcs = ["Foo.swift"],
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds a `swift_library` target.
         ///
         /// Reference: [rules_swift `swift_library`](https://github.com/bazelbuild/rules_swift/blob/main/doc/rules.md#swift_library)

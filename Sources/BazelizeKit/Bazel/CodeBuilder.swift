@@ -20,7 +20,7 @@ public final class CodeBuilder {
 extension CodeBuilder {
     func bazel_dep(name: String, version: String, repo_name: String? = nil) {
         call(
-            Rules.Builtin.Call.bazel_dep(
+            Rules.Builtin.Rule.bazel_dep(
                 name: name,
                 version: version,
                 repo_name: repo_name))

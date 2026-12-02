@@ -12,7 +12,7 @@ struct RulesConfigTests {
 
     @Test
     func testBoolFlagTypedCall() {
-        let call = Rules.Config.Call.bool_flag(
+        let call = Rules.Config.Rule.bool_flag(
             name: "feature_enabled",
             build_setting_default: true,
             scope: "universal",
@@ -34,7 +34,7 @@ struct RulesConfigTests {
 
     @Test
     func testStringFlagTypedCall() {
-        let call = Rules.Config.Call.string_flag(
+        let call = Rules.Config.Rule.string_flag(
             name: "flavor",
             build_setting_default: "debug",
             make_variable: "FLAVOR",
@@ -59,7 +59,7 @@ struct RulesConfigTests {
 
     @Test
     func testStringListSettingTypedCall() {
-        let call = Rules.Config.Call.string_list_setting(
+        let call = Rules.Config.Rule.string_list_setting(
             name: "enabled_features",
             build_setting_default: ["a", "b"])
 
@@ -78,7 +78,7 @@ struct RulesConfigTests {
 
     @Test
     func testBuiltinConfigSettingCall() {
-        let call = Rules.Builtin.Call.config_setting(
+        let call = Rules.Builtin.Rule.config_setting(
             name: "Debug",
             values: ["compilation_mode": "dbg"],
             flag_values: [":mode": "Debug"])
@@ -100,9 +100,9 @@ struct RulesConfigTests {
 
     @Test
     func testBuiltinConstraintCalls() {
-        let setting = Rules.Builtin.Call.constraint_setting(
+        let setting = Rules.Builtin.Rule.constraint_setting(
             name: "unsupported_platform")
-        let value = Rules.Builtin.Call.constraint_value(
+        let value = Rules.Builtin.Rule.constraint_value(
             name: "driverkit",
             constraint_setting: ":unsupported_platform",
             visibility: .public)
@@ -129,7 +129,7 @@ struct RulesConfigTests {
 
     @Test
     func testBoolSettingTypedCall() {
-        let call = Rules.Config.Call.bool_setting(
+        let call = Rules.Config.Rule.bool_setting(
             name: "strict",
             build_setting_default: true)
 
@@ -145,7 +145,7 @@ struct RulesConfigTests {
 
     @Test
     func testIntFlagTypedCall() {
-        let call = Rules.Config.Call.int_flag(
+        let call = Rules.Config.Rule.int_flag(
             name: "jobs",
             build_setting_default: 4)
 
@@ -161,7 +161,7 @@ struct RulesConfigTests {
 
     @Test
     func testIntSettingTypedCall() {
-        let call = Rules.Config.Call.int_setting(
+        let call = Rules.Config.Rule.int_setting(
             name: "level",
             build_setting_default: 2)
 
@@ -177,7 +177,7 @@ struct RulesConfigTests {
 
     @Test
     func testStringSettingTypedCall() {
-        let call = Rules.Config.Call.string_setting(
+        let call = Rules.Config.Rule.string_setting(
             name: "mode",
             build_setting_default: "Debug",
             values: ["Debug", "Release"])
@@ -198,7 +198,7 @@ struct RulesConfigTests {
 
     @Test
     func testStringListFlagTypedCall() {
-        let call = Rules.Config.Call.string_list_flag(
+        let call = Rules.Config.Rule.string_list_flag(
             name: "traits",
             build_setting_default: ["Fast", "Slow"])
 

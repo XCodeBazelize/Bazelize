@@ -5,7 +5,7 @@ import Starlark
 
 extension Rules {
     public enum Builtin {
-        /// Calls a rule Bazel defines itself, so there is no `load`.
+        /// Factories for rules Bazel defines itself, so there is no `load`.
         ///
         /// Each function returns a `Starlark.Statement.Call` whose `load` is
         /// `nil`; the rendered file calls the rule directly:
@@ -16,11 +16,11 @@ extension Rules {
         ///     actual = ":Bar",
         /// )
         /// ```
-        public enum Call { }
+        public enum Rule { }
     }
 }
 
-extension Rules.Builtin.Call {
+extension Rules.Builtin.Rule {
     public static func config_setting(
         name: String,
         values: [String: String]? = nil,

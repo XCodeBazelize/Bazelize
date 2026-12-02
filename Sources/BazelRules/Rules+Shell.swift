@@ -21,10 +21,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Shell.Call
+// MARK: - Rules.Shell.Rule
 
 extension Rules.Shell {
-    /// Calls a rule from `@rules_shell//shell:sh_binary.bzl`.
+    /// Factories for rules from `@rules_shell//shell:sh_binary.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -37,7 +37,7 @@ extension Rules.Shell {
     ///     srcs = ["run.sh"],
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         public static func sh_binary(
             name: String,
             srcs: [String],

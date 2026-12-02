@@ -12,7 +12,7 @@ struct RulesPlistTests {
 
     @Test
     func testPlistFragmentTypedCall() {
-        let call = Rules.Plist.Call.plist_fragment(
+        let call = Rules.Plist.Rule.plist_fragment(
             name: "InfoPlist",
             ext: "plist",
             template: .custom("""

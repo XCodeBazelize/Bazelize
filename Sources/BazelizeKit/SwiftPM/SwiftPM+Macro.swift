@@ -27,7 +27,7 @@ extension SwiftPM.Generator {
         builder: CodeBuilder)
     {
         builder.call(
-            Rules.Swift.Call.swift_compiler_plugin(
+            Rules.Swift.Rule.swift_compiler_plugin(
                 name: ruleName(of: target.name, in: package),
                 srcs: files(
                     matching: matching(

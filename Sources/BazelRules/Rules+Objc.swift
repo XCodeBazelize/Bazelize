@@ -31,10 +31,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Objc.Call
+// MARK: - Rules.Objc.Rule
 
 extension Rules.Objc {
-    /// Calls an Objective-C rule from `@rules_cc//cc:defs.bzl`.
+    /// Factories for Objective-C rules from `@rules_cc//cc:defs.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -48,7 +48,7 @@ extension Rules.Objc {
     ///     hdrs = ["Foo.h"],
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `objc_library` target.
         ///
         /// Reference: [Bazel `objc_library`](https://bazel.build/reference/be/objective-c#objc_library)

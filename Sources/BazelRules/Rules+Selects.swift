@@ -22,10 +22,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Selects.Call
+// MARK: - Rules.Selects.Rule
 
 extension Rules.Selects {
-    /// Calls a `selects` helper from `@bazel_skylib//lib:selects.bzl`.
+    /// Factories for `selects` helpers from `@bazel_skylib//lib:selects.bzl`.
     ///
     /// The function returns a `Starlark.Statement.Call` that carries the
     /// `load` of the `selects` struct, so the rendered file loads it once and
@@ -39,7 +39,7 @@ extension Rules.Selects {
     ///     match_all = [":debug", ":ios"],
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// A `config_setting` that holds when any or all of the given settings do.
         public static func config_setting_group(
             name: String,

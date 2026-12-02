@@ -28,7 +28,7 @@ extension SwiftPM.Generator {
             let isAlias = module != target.name
 
             builder.call(
-                Rules.Swift.Call.swift_library(
+                Rules.Swift.Rule.swift_library(
                     name: isAlias
                         ? Self.aliasRuleName(of: target.name, as: module)
                         : ruleName(of: target.name, in: package),
@@ -88,7 +88,7 @@ extension SwiftPM.Generator {
             guard target != product.name else { return }
 
             builder.call(
-                Rules.Builtin.Call.alias(
+                Rules.Builtin.Rule.alias(
                     name: product.name,
                     actual: .named(":\(ruleName(of: target, in: package))"),
                     tags: Self.manual,
@@ -97,7 +97,7 @@ extension SwiftPM.Generator {
         }
 
         builder.call(
-            Rules.Swift.Call.swift_library_group(
+            Rules.Swift.Rule.swift_library_group(
                 name: product.name,
                 deps: .build {
                     targets.sorted().map { target in

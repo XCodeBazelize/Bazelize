@@ -14,10 +14,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Cc.Call
+// MARK: - Rules.Cc.Rule
 
 extension Rules.Cc {
-    /// Calls a rule from `@rules_cc//cc:defs.bzl`.
+    /// Factories for rules from `@rules_cc//cc:defs.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -31,7 +31,7 @@ extension Rules.Cc {
     ///     hdrs = ["Foo.h"],
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         public static func cc_import(
             name: String,
             shared_library: Starlark.Label? = nil,

@@ -151,10 +151,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.Apple.IOS.Call
+// MARK: - Rules.Apple.IOS.Rule
 
 extension Rules.Apple.IOS {
-    /// Calls an iOS rule from `ios.bzl`.
+    /// Factories for iOS rules from `ios.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -168,7 +168,7 @@ extension Rules.Apple.IOS {
     ///     minimum_os_version = "18.0",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `ios_application` target.
         public static func ios_application(
             name: String,
@@ -571,10 +571,10 @@ extension Rules.Apple.IOS {
     }
 }
 
-// MARK: - Rules.Apple.MacOS.Call
+// MARK: - Rules.Apple.MacOS.Rule
 
 extension Rules.Apple.MacOS {
-    /// Calls a macOS rule from `macos.bzl`.
+    /// Factories for macOS rules from `macos.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -588,7 +588,7 @@ extension Rules.Apple.MacOS {
     ///     minimum_os_version = "15.0",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds a `macos_application` target.
         public static func macos_application(
             name: String,
@@ -1017,10 +1017,10 @@ extension Rules.Apple.MacOS {
     }
 }
 
-// MARK: - Rules.Apple.TVOS.Call
+// MARK: - Rules.Apple.TVOS.Rule
 
 extension Rules.Apple.TVOS {
-    /// Calls a tvOS rule from `tvos.bzl`.
+    /// Factories for tvOS rules from `tvos.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1034,7 +1034,7 @@ extension Rules.Apple.TVOS {
     ///     minimum_os_version = "18.0",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds a `tvos_application` target.
         public static func tvos_application(
             name: String,
@@ -1207,10 +1207,10 @@ extension Rules.Apple.TVOS {
     }
 }
 
-// MARK: - Rules.Apple.WatchOS.Call
+// MARK: - Rules.Apple.WatchOS.Rule
 
 extension Rules.Apple.WatchOS {
-    /// Calls a watchOS rule from `watchos.bzl`.
+    /// Factories for watchOS rules from `watchos.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1224,7 +1224,7 @@ extension Rules.Apple.WatchOS {
     ///     minimum_os_version = "11.0",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds a `watchos_application` target.
         ///
         /// With `deps` it is a single-target watch app whose extensions go in
@@ -1409,10 +1409,10 @@ extension Rules.Apple.WatchOS {
     }
 }
 
-// MARK: - Rules.Apple.VisionOS.Call
+// MARK: - Rules.Apple.VisionOS.Rule
 
 extension Rules.Apple.VisionOS {
-    /// Calls a visionOS rule from `visionos.bzl`.
+    /// Factories for visionOS rules from `visionos.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1425,7 +1425,7 @@ extension Rules.Apple.VisionOS {
     ///     minimum_os_version = "2.0",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds a `visionos_unit_test` target.
         public static func visionos_unit_test(
             name: String,
@@ -1458,10 +1458,10 @@ extension Rules.Apple.VisionOS {
     }
 }
 
-// MARK: - Rules.Apple.General.Call
+// MARK: - Rules.Apple.General.Rule
 
 extension Rules.Apple.General {
-    /// Calls a platform-independent Apple rule from `apple.bzl`.
+    /// Factories for platform-independent Apple rules from `apple.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1474,7 +1474,7 @@ extension Rules.Apple.General {
     ///     framework_imports = glob(["Foo.framework/**"]),
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `apple_dynamic_framework_import` target.
         public static func apple_dynamic_framework_import(
             name: String,
@@ -1684,10 +1684,10 @@ extension Rules.Apple.General {
     }
 }
 
-// MARK: - Rules.Apple.Resources.Call
+// MARK: - Rules.Apple.Resources.Rule
 
 extension Rules.Apple.Resources {
-    /// Calls an Apple resource rule from `resources.bzl`.
+    /// Factories for Apple resource rules from `resources.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1700,7 +1700,7 @@ extension Rules.Apple.Resources {
     ///     bundle_imports = glob(["Foo.bundle/**"]),
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `apple_bundle_import` target.
         public static func apple_bundle_import(
             name: String,
@@ -1896,10 +1896,10 @@ extension Rules.Apple.Resources {
     }
 }
 
-// MARK: - Rules.Apple.Versioning.Call
+// MARK: - Rules.Apple.Versioning.Rule
 
 extension Rules.Apple.Versioning {
-    /// Calls an Apple versioning rule from `versioning.bzl`.
+    /// Factories for Apple versioning rules from `versioning.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1912,7 +1912,7 @@ extension Rules.Apple.Versioning {
     ///     build_version = "1.0",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `apple_bundle_version` target.
         public static func apple_bundle_version(
             name: String,
@@ -1931,10 +1931,10 @@ extension Rules.Apple.Versioning {
     }
 }
 
-// MARK: - Rules.Apple.Packaging.Call
+// MARK: - Rules.Apple.Packaging.Rule
 
 extension Rules.Apple.Packaging {
-    /// Calls an Apple packaging rule from `packaging.bzl`.
+    /// Factories for Apple packaging rules from `packaging.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -1947,7 +1947,7 @@ extension Rules.Apple.Packaging {
     ///     target = ":App",
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `xcarchive` target.
         public static func xcarchive(
             name: String,

@@ -20,10 +20,10 @@ extension Rules {
     }
 }
 
-// MARK: - Rules.XcodeProj.Call
+// MARK: - Rules.XcodeProj.Rule
 
 extension Rules.XcodeProj {
-    /// Calls a rule from `@rules_xcodeproj//xcodeproj:defs.bzl`.
+    /// Factories for rules from `@rules_xcodeproj//xcodeproj:defs.bzl`.
     ///
     /// Each function returns a `Starlark.Statement.Call` that carries the
     /// `load` of its rule, so the rendered file loads the rule once and calls it:
@@ -36,7 +36,7 @@ extension Rules.XcodeProj {
     ///     top_level_targets = [":App"],
     /// )
     /// ```
-    public enum Call {
+    public enum Rule {
         /// Builds an `xcodeproj` target.
         public static func xcodeproj(
             name: String,

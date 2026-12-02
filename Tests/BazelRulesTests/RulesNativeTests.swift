@@ -12,7 +12,7 @@ struct RulesNativeTests {
 
     @Test
     func testNativeBinaryTypedCall() {
-        let call = Rules.Native.Call.native_binary(
+        let call = Rules.Native.Rule.native_binary(
             name: "GreetTool",
             src: "Artifacts/GreetTool/GreetTool.artifactbundle/bin/GreetTool",
             out: "GreetTool",
