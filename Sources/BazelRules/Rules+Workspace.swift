@@ -23,8 +23,11 @@ extension Rules {
             }
         }
 
+        /// Runs a rules_apple test bundle in a non-iOS Apple Simulator.
         case apple_simulator_test
+        /// Generates Swift symbols for an asset catalog.
         case asset_symbols
+        /// Materializes the resource bundle a standalone executable carries.
         case swiftpm_resource_bundle
     }
 }

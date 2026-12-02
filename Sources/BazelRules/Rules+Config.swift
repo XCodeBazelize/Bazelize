@@ -19,26 +19,35 @@ extension Rules {
 
         // MARK: - Bool
 
+        /// A boolean build setting that can be set on the command line.
         case bool_flag
+        /// A boolean build setting that cannot be set on the command line.
         case bool_setting
 
         // MARK: - Int
 
+        /// An integer build setting that can be set on the command line.
         case int_flag
+        /// An integer build setting that cannot be set on the command line.
         case int_setting
 
         // MARK: - String
 
+        /// A string build setting that can be set on the command line.
         case string_flag
+        /// A string build setting that cannot be set on the command line.
         case string_setting
 
         // MARK: - String List
 
+        /// A string list build setting that can be set on the command line.
         case string_list_flag
+        /// A string list build setting that cannot be set on the command line.
         case string_list_setting
 
         // MARK: - Provider
 
+        /// The provider that exposes the value of a build setting.
         case BuildSettingInfo
     }
 }

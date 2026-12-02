@@ -17,6 +17,7 @@ extension Rules {
             "@bazel_skylib//rules:native_binary.bzl"
         }
 
+        /// Wraps an already-built executable as a runnable target.
         case native_binary
     }
 }

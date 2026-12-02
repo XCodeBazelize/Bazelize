@@ -19,14 +19,20 @@ extension Rules {
 
         // MARK: - Objective-C Rules
 
+        /// Compiles Objective-C sources into a library.
         case objc_library
+        /// Imports prebuilt Objective-C archives.
         case objc_import
+        /// Translates Java sources to Objective-C.
         case j2objc_library
 
         // MARK: - Xcode Configuration
 
+        /// Lists the Xcode versions available to the build.
         case available_xcodes
+        /// Selects the Xcode version a build uses.
         case xcode_config
+        /// Describes one Xcode version and its aliases.
         case xcode_version
     }
 }

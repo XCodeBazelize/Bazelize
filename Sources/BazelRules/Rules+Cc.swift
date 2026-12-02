@@ -5,7 +5,9 @@ import Starlark
 
 extension Rules {
     public enum Cc: String, LoadableRule {
+        /// Imports prebuilt C/C++ libraries.
         case cc_import
+        /// Compiles C/C++ sources into a library.
         case cc_library
 
         public var bzl: Starlark.Label {

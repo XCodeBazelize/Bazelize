@@ -17,6 +17,7 @@ extension Rules {
             "@Plist//build-system/ios-utils:plist_fragment.bzl"
         }
 
+        /// Generates a plist fragment from a template.
         case plist_fragment
     }
 }

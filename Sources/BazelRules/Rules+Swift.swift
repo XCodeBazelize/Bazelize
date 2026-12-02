@@ -15,6 +15,7 @@ extension Rules {
     public enum Swift: String, LoadableRule {
         // MARK: - Swift Rules
 
+        /// Compiles Swift sources into a module.
         case swift_library
         /// `swift_binary(name, copts, deps, linkopts, module_name, srcs, stamp, swiftc_inputs)`.
         case swift_binary

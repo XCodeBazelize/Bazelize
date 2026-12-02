@@ -16,6 +16,7 @@ extension Rules {
             "@rules_xcodeproj//xcodeproj:defs.bzl"
         }
 
+        /// Generates an Xcode project from Bazel targets.
         case xcodeproj
     }
 }

@@ -17,6 +17,7 @@ extension Rules {
             "@rules_shell//shell:sh_binary.bzl"
         }
 
+        /// Wraps shell scripts as an executable target.
         case sh_binary
     }
 }
