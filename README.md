@@ -371,6 +371,11 @@ platform, dependencies, exported symbols, and rpaths. Known differences are
 named in a checked-in baseline; a new difference or one that disappears fails
 CI until the baseline is updated.
 
+What the corpus has taught about specific projects (iina's dylib feed, MacPass's
+Carthage dependencies, plist `$(…)` handling) and about the Swift 6.3 and 6.4
+build tool plugin differences is written down in
+[docs/Compatibility_ZH.md](docs/Compatibility_ZH.md), in Chinese.
+
 ### Releases
 
 Stable tags use `MAJOR.MINOR.PATCH`, optionally prefixed with `v`. Before tagging,
