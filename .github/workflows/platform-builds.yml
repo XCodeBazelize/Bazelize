@@ -1,0 +1,86 @@
+name: Platform builds
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # Host tests and SwiftPM controls remain in IntegratePackage (Platform).
+  # Each additional SDK has its own step and its own result; these variants
+  # only compile, and claim no execution on a Simulator or a device.
+  #
+  # Every variant reads one generated workspace, and the first Bazel command on
+  # a fresh runner spends minutes setting it up while later ones, under any
+  # configuration, take seconds. So the variants share one job instead of each
+  # paying that start. Each step runs after an earlier variant failed, and any
+  # failure fails the job.
+  #
+  # Its cache group is the one its first variant already saved under, so
+  # mainline's outputs keep serving it.
+  PlatformBuilds:
+    name: Platform (compile-only builds)
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Bazel Cache
+        uses: ./.github/actions/bazel-cache
+        with:
+          group: Platform-visionos_sim_arm64
+          lockfiles: spm/Platform/App/MODULE.bazel.lock
+
+      - name: Download Bazelize
+        uses: actions/download-artifact@v8
+        with:
+          name: bazelize
+
+      - name: Generate Platform Workspace
+        id: generate
+        run: |
+          chmod +x bazelize
+          ./bazelize --input spm/Platform --output spm/Platform/App
+
+      - name: Build visionOS Simulator
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: spm/Platform/App
+        run: |
+          bazel build \
+            --platforms=@apple_support//platforms:visionos_sim_arm64 \
+            //Packages/Platform:PlatformTests_xros_simulator
+
+      - name: Build iOS Device
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: spm/Platform/App
+        run: |
+          bazel build \
+            --platforms=@apple_support//platforms:ios_arm64 \
+            //Packages/Platform:PlatformTests_ios_device_bundle
+
+      - name: Build tvOS Device
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: spm/Platform/App
+        run: |
+          bazel build \
+            --platforms=@apple_support//platforms:tvos_arm64 \
+            //Packages/Platform:PlatformTests_tvos_device_bundle
+
+      - name: Build watchOS Device
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: spm/Platform/App
+        run: |
+          bazel build \
+            --platforms=@apple_support//platforms:watchos_device_arm64 \
+            //Packages/Platform:PlatformTests_watchos_device_bundle
+
+      - name: Build visionOS Device
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: spm/Platform/App
+        run: |
+          bazel build \
+            --platforms=@apple_support//platforms:visionos_arm64 \
+            //Packages/Platform:PlatformTests_xros_device_bundle

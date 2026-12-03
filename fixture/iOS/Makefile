@@ -2,12 +2,10 @@ BAZELIZE = ../../.build/debug/bazelize
 TUIST = tuist
 OUTPUT = App
 
-# The simulator rules_apple runs unit tests on; override for other Xcode versions.
-SIMULATOR_FLAGS = \
-	--@build_bazel_rules_apple//apple/build_settings:ios_simulator_device="iPhone 17" \
-	--@build_bazel_rules_apple//apple/build_settings:ios_simulator_version=27.0
-
-TESTS = \
+# What `bazel test` runs: the macOS unit test, on the host. The iOS test bundles
+# need a Simulator to run, which CI does not use, so they are only built.
+MAC_TESTS = //Targets/MacBundleTests
+IOS_TESTS = \
 	//Targets/ExampleTests \
 	//Targets/Framework1Tests \
 	//Targets/Framework2Tests \
@@ -35,11 +33,11 @@ releaseRun: bazelize
 
 .PHONY: test
 test:
-	cd $(OUTPUT) && bazel test $(SIMULATOR_FLAGS) $(TESTS)
+	cd $(OUTPUT) && bazel test $(MAC_TESTS)
 
-.PHONY: uitest
-uitest:
-	cd $(OUTPUT) && bazel test $(SIMULATOR_FLAGS) //Targets/ExampleUITests
+.PHONY: build-tests
+build-tests:
+	cd $(OUTPUT) && bazel build $(IOS_TESTS)
 
 .PHONY: clear
 clear:

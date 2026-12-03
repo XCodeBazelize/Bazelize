@@ -253,20 +253,19 @@ also damages copies by removing the extension or resource, changing the app
 identifier, and corrupting an alternate icon declaration, requiring each copy
 to fail for the expected reason.
 
-CI replaces any previous controlled fixture installation, launches the generated
-app, and reads a fresh report from its data container. That report must contain the
-expected resource bytes, embedded extension identifier/extension point, primary
-and alternate icon names, and a value returned by the loaded dynamic framework. The controlled
-app uses explicit asset-symbol and accent-color settings so its inputs do not
-depend on Xcode defaults. Both project-format lanes build this app as well.
+CI does not launch the generated app: it runs no Simulator, so these checks
+compare the products and do not observe them at runtime. The controlled app uses
+explicit asset-symbol and accent-color settings so its inputs do not depend on
+Xcode defaults. Both project-format lanes build this app as well.
 
 After Tuist generation, CI runs `python3 .github/scripts/prepare-xcode-fixture.py`
 to make implicit empty copy-phase destinations explicit. Xcode 27.2's native
 JSON converter requires that field for the extension embed phase; the script
 preserves the traditional project format and the remaining properties.
 
-This proves Simulator packaging and startup. It does not send a push notification
-to execute the notification service, or validate physical-device provisioning.
+This proves the packaging of the products, not their startup. It does not launch
+them, send a push notification to execute the notification service, or validate
+physical-device provisioning.
 The native Simulator build is unsigned; the Bazel debug app/extension carry
 debugger entitlements. Those exact differences are documented rather than
 treated as device-signing equivalence.
@@ -289,9 +288,13 @@ actool generates the primary and alternate declarations in the final Info.plist.
 
 Ordinary PR checks and pushes to `master`/`main` run the Swift suite, every local
 SwiftPM fixture, both Xcode project formats, and native/generated product
-comparisons. Platform host tests stay with the local fixture; separate matrix
-jobs execute iOS, tvOS, and watchOS Simulator tests and compile visionOS Simulator
-and device bundles. Compile-only jobs do not claim runtime execution. Generated
+comparisons. Platform host tests stay with the local fixture; one more job
+compiles the visionOS Simulator and the iOS, tvOS, watchOS, and visionOS device
+bundles. CI boots no Simulator: the only tests that execute are macOS ones, the
+fixture's own and the SwiftPM fixtures', and the iOS test bundles of the Xcode
+fixture are built, not run. Compile-only jobs do not claim runtime execution.
+Mac Catalyst is not tested because Bazel cannot build it yet: apple_support
+defines the Catalyst constraint but no platform or toolchain for it. Generated
 Starlark is checked in the workspaces these jobs already generated, without
 resolving the entire fixture graph again in a separate lint job.
 
@@ -302,6 +305,15 @@ tags, and manual corpus runs; later validations wait instead of cancelling it.
 `cancel-in-progress: false` would still let a newer submission replace the one
 pending run. If that queue is full, GitHub cancels additional whole runs.
 
+`swift.yml` holds only the triggers, that queue, and the job graph. Each stage
+is a reusable workflow in `.github/workflows/` that it calls: `build-bazelize.yml`
+builds the CLI once and uploads it as the `bazelize` artifact, and every stage
+that runs it (`integrate-ios.yml`, `compare-bundles.yml`,
+`integrate-package.yml`, `integrate-mixed-language.yml`, `platform-builds.yml`)
+waits for that job and downloads the artifact. Called workflows belong to the
+caller's run, so they share its queue slot and its artifacts. Every job sets a
+`timeout-minutes`, because a hung runner would otherwise hold the one queue slot.
+
 Within the active workflow, the local SwiftPM fixtures run in four shard jobs,
 one Bazel output base per shard, and each external corpus matrix runs at most
 two jobs. Every existing fixture and SDK check remains scheduled, and each
@@ -311,9 +323,9 @@ run if its runner pool is exhausted.
 
 Host tests, universal artifact builds, local SwiftPM fixtures, and compile-only
 SDK variants use `macos-26-intel` with Xcode 26.6 selected explicitly. The
-artifact is checked for both arm64 and x86_64 slices before upload. ARM Simulator
-execution, controlled bundle comparison, and the Xcode 27 JSON lane retain their
-ARM runners. Shared caches include the runner architecture and toolchain, so an
+artifact is checked for both arm64 and x86_64 slices before upload. Controlled
+bundle comparison, the Xcode fixture lanes, and the Xcode 27 JSON lane retain
+their ARM runners. Shared caches include the runner architecture and toolchain, so an
 Intel job does not restore ARM build outputs. This moves portable work off the
 constrained hosted ARM pool without dropping fixture or SDK coverage.
 
@@ -353,12 +365,6 @@ partitioned by toolchain and package/configuration. Cache snapshots are immutabl
 and refreshed per mainline commit; GitHub's normal storage and eviction policy
 still applies. PR-local cache entries are not a source for other PRs. No remote
 cache service or paid storage increase is configured.
-
-iOS Simulator tests name a device type and no OS version. The `rules_apple`
-runner then runs them on the runtime the selected Xcode pairs with its SDK, and
-the CI boot helper picks its device from that same runtime. A version is not
-passed because it cannot name a runtime: device-specific runtimes share a
-version with the general one while supporting different devices.
 
 CI also compares controlled bundles against their native builds. The
 `TargetResource` fixture compares SwiftPM's library and test resource bundles
