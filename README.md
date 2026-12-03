@@ -12,6 +12,15 @@ mint install XCodeBazelize/Bazelize
 
 Bazelize runs on macOS 26 or later and builds with Swift 6.2 or later.
 
+To build from a checkout instead, `make install` copies the release binary to
+`$(PREFIX)/bin`, which is `~/.local/bin` unless you pass `PREFIX`; that directory has
+to be on your `PATH`. The Makefile itself never calls `sudo`:
+
+```sh
+make install                          # ~/.local/bin/bazelize
+sudo make install PREFIX=/usr/local   # /usr/local/bin/bazelize
+```
+
 ## Usage
 
 ```sh

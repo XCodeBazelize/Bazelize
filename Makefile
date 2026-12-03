@@ -1,14 +1,15 @@
+# Where `make install` puts the binary: $(PREFIX)/bin. Use PREFIX=/usr/local (and sudo
+# if the directory needs it) for a system-wide install.
+PREFIX ?= $(HOME)/.local
+
 .PHONY: install
 install: release
-	@sudo cp .build/release/bazelize /usr/local/bin
+	install -d "$(PREFIX)/bin"
+	install -m 755 .build/release/bazelize "$(PREFIX)/bin/bazelize"
 
 .PHONY: release
 release:
 	swift build -c release
-
-.PHONY: coherent
-coherent:
-	coherent-swift report
 
 .PHONY: format
 format:

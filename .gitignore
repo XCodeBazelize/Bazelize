@@ -169,8 +169,7 @@ xcuserdata
 
 temp/
 
-# coherent-swift
-coherent-swift.yml
+# Reports
 reports/
 
 # lefthook
