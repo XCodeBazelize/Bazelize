@@ -402,6 +402,27 @@ description so the release can link to it. Version choice and tag creation stay
 explicit; no bot bumps or tags the next version. The first numeric release
 requires manual setup if no previous numeric ancestor tag exists.
 
+### Tests
+
+```sh
+make test
+```
+
+runs `swift test`. The snapshot tests in `XcodeTests` read
+`fixture/iOS/Example.xcodeproj`, which Tuist generates from
+`fixture/iOS/Project.swift` and Git ignores, so a copy generated before the last
+change to `Project.swift` is out of date. When a snapshot test fails and the
+generator did not change, or after `Project.swift` changes, regenerate it the way
+CI does:
+
+```sh
+mise install tuist
+make fixture
+```
+
+Record changed snapshots with `BAZELIZE_RECORD_SNAPSHOTS=1 swift test` and commit
+them with the change that caused them.
+
 ### Swift code style
 
 Use [nicklockwood/SwiftFormat](https://github.com/nicklockwood/SwiftFormat), pinned
