@@ -1,0 +1,50 @@
+name: Unit tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: jdx/mise-action@v4
+      with:
+        install_args: tuist
+        cache_save: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+    # The snapshot tests read the generated fixture project.
+    - name: Generate iOS fixture
+      run: |
+        tuist generate --path fixture/iOS --no-open
+        python3 .github/scripts/prepare-xcode-fixture.py
+
+    - name: SPM Cache
+      uses: ./.github/actions/swift-cache
+      with:
+        group: root-debug
+        path: .build
+        dependencies: ${{ hashFiles('Package.resolved') }}
+
+    - name: Test bundle comparison
+      run: python3 .github/scripts/test_compare_bundles.py
+
+    - name: Test generated workspace comparison
+      run: python3 .github/scripts/test_compare_generated_workspaces.py
+
+    - name: Test release eligibility
+      run: python3 .github/scripts/test_release.py
+
+    - name: Build debug products
+      run: make build
+
+    - name: Run tests
+      run: make test

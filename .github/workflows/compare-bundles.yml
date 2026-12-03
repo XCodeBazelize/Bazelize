@@ -1,0 +1,144 @@
+name: Compare bundles
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # A build that compiles says nothing about what it ships. Xcode and the
+  # generated workspace build the same macOS product bundle; their complete
+  # trees and stable contents must match. Every accepted difference is named
+  # in the checked-in baseline, and any new or stale difference fails.
+  CompareBundles:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: jdx/mise-action@v4
+        with:
+          install_args: tuist
+          cache_save: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+      - name: Generate Xcode project
+        run: |
+          tuist generate --path fixture/iOS --no-open
+          python3 .github/scripts/prepare-xcode-fixture.py
+
+      - name: Bazel Cache
+        uses: ./.github/actions/bazel-cache
+        with:
+          group: CompareBundles
+          lockfiles: fixture/iOS/App/MODULE.bazel.lock
+
+      - name: Download Bazelize
+        uses: actions/download-artifact@v8
+        with:
+          name: bazelize
+
+      # `ENABLE_DEBUG_DYLIB` is Xcode's own debugging mechanism, not something
+      # the app asked for: it adds a dylib and a preview stub that no build of
+      # the same sources is expected to produce.
+      - name: Build With Xcode
+        working-directory: fixture/iOS
+        run: |
+          xcodebuild \
+            -project Example.xcodeproj \
+            -scheme Example \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath "$RUNNER_TEMP/xcode" \
+            CODE_SIGNING_ALLOWED=NO \
+            ENABLE_DEBUG_DYLIB=NO \
+            build
+
+          xcodebuild \
+            -project Example.xcodeproj \
+            -scheme ProductProbe \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/xcode" \
+            CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+
+          xcodebuild \
+            -project Example.xcodeproj \
+            -scheme MacBundle \
+            -configuration Debug \
+            -sdk macosx \
+            -derivedDataPath "$RUNNER_TEMP/xcode" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+          xcodebuild \
+            -project Example.xcodeproj \
+            -scheme PerFileFlags \
+            -configuration Debug \
+            -sdk macosx \
+            -derivedDataPath "$RUNNER_TEMP/xcode" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          "$RUNNER_TEMP/xcode/Build/Products/Debug/PerFileFlags"
+
+      - name: Build With Bazel
+        run: |
+          chmod +x bazelize
+          ./bazelize --input fixture/iOS/Example.xcodeproj --output fixture/iOS/App
+          cd fixture/iOS/App
+          bazel build //Targets/Example --config=Debug --ios_multi_cpus=sim_arm64
+          bazel build //Targets/MacBundle --config=Debug
+          bazel run //Targets/PerFileFlags --config=Debug
+          bundle=$(bazel cquery //Targets/MacBundle --config=Debug --output=files |
+            grep 'MacBundle.zip$')
+          mkdir -p "$RUNNER_TEMP/bazel"
+          unzip -q "$bundle" -d "$RUNNER_TEMP/bazel"
+          bazel build //Targets/ProductProbe --config=Debug --ios_multi_cpus=sim_arm64 --remote_download_outputs=all
+          ios_bundle=$(bazel cquery //Targets/ProductProbe --config=Debug --ios_multi_cpus=sim_arm64 --output=files |
+            grep 'ProductProbe.ipa$')
+          mkdir -p "$RUNNER_TEMP/bazel-ios"
+          unzip -q "$ios_bundle" -d "$RUNNER_TEMP/bazel-ios"
+
+      - name: Compare Product Bundle
+        run: |
+          python3 .github/scripts/compare-bundles.py \
+            --reference "$RUNNER_TEMP/xcode/Build/Products/Debug/MacBundle.bundle" \
+            --generated "$RUNNER_TEMP/bazel/MacBundle.bundle" \
+            --baseline .github/scripts/bundle-differences.json
+
+      - name: Compare iOS products
+        run: |
+          python3 .github/scripts/verify-ios-products.py \
+            --reference "$RUNNER_TEMP/xcode/Build/Products/Debug-iphonesimulator/ProductProbe.app" \
+            --generated "$RUNNER_TEMP/bazel-ios/Payload/ProductProbe.app" \
+            --baseline .github/scripts/bundle-differences.json
+
+      # The symbols a catalog becomes are source the target compiles, so they are
+      # compared as source: Xcode writes its copy into DerivedSources, and the two
+      # files are expected to be identical.
+      - name: Compare Asset Symbols
+        run: |
+          (cd fixture/iOS/App &&
+            bazel build //Targets/Example:Example \
+              --config=Debug \
+              --ios_multi_cpus=sim_arm64 \
+              --remote_download_outputs=all)
+          xcode=$(find "$RUNNER_TEMP/xcode" -name GeneratedAssetSymbols.swift -path '*Example.build*' -print -quit)
+          bazel_output=$(cd fixture/iOS/App &&
+            bazel cquery 'filter("AssetSymbols", deps(//Targets/Example:Example))' \
+              --config=Debug \
+              --ios_multi_cpus=sim_arm64 \
+              --output=files)
+          bazel_execution_root=$(cd fixture/iOS/App && bazel info execution_root)
+          bazel="$bazel_execution_root/$bazel_output"
+          if [ -z "$xcode" ]; then
+            echo "::error::Xcode did not produce GeneratedAssetSymbols.swift"
+            exit 1
+          fi
+          if [ ! -f "$bazel" ]; then
+            echo "::error::Bazel did not produce $bazel"
+            exit 1
+          fi
+          diff "$xcode" "$bazel"
