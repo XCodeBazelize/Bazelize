@@ -1,0 +1,36 @@
+name: Cancel superseded runs
+
+# The Swift workflow runs one macOS validation at a time and keeps every queued
+# run, so a run for a commit that was replaced or merged would otherwise wait
+# its turn. This one is cheap and runs outside that queue.
+on:
+  pull_request:
+    types: [synchronize, closed]
+  push:
+    branches:
+      - master
+      - main
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cancel:
+    # A fork's token cannot cancel runs.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cancel superseded Swift runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: .github/scripts/cancel-superseded-runs.sh
