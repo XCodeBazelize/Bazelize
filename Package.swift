@@ -122,6 +122,7 @@ let package = Package(
             name: "Xcode",
             dependencies: [
                 "PathKit",
+                "Util",
 
                 .product(name: "BasicContainers", package: "swift-collections"),
             ]),
@@ -131,13 +132,14 @@ let package = Package(
                 "Commands",
                 "Xcode",
                 "PathKit",
+                "Util",
 
                 .product(name: "BasicContainers", package: "swift-collections"),
                 .product(name: "XcodeProj", package: "XcodeProj"),
             ]),
         .testTarget(
             name: "XcodeTests",
-            dependencies: ["Xcode", "XcodeLoader", "BazelizeKit", "SwiftPMLoader"]),
+            dependencies: ["Xcode", "XcodeLoader", "BazelizeKit", "SwiftPMLoader", "Util"]),
         .testTarget(
             name: "RepoEnumCoreTests",
             dependencies: ["RepoEnumCore"]),

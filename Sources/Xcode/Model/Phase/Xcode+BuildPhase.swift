@@ -1,3 +1,5 @@
+import Util
+
 // MARK: - Xcode.BuildPhase
 
 extension Xcode {
@@ -60,11 +62,5 @@ extension Xcode.BuildPhase {
         try container.encodeIfPresent(outputFileListPaths.nonEmpty, forKey: .outputFileListPaths)
         try container.encodeIfPresent(shellScript, forKey: .shellScript)
         try container.encodeIfPresent(destination, forKey: .destination)
-    }
-}
-
-extension Array {
-    var nonEmpty: Self? {
-        isEmpty ? nil : self
     }
 }

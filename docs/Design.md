@@ -1,11 +1,13 @@
 # Bazelize
 
+中文版：[Design_ZH.md](Design_ZH.md)
+
 ---
 
 ## `Bazelize` Objectives
 
  1. Migrating to `bazel` with minimal impact on existing `Xcode` projects.
-     * See [Ref](#Ref)
+     * See [Ref](#ref)
  2. Migrating `xxx.xcodeproj` and its dependencies to `bazel`, for example, `spm` (`pod` is not supported yet).
 
 ----
@@ -14,16 +16,18 @@
 
 The project is parsed by [XcodeProj](https://github.com/tuist/XcodeProj) to get the `Xcode Target` settings, and then filled into the corresponding `rules`.
 
-(Follow-up implmentation direction: `Xcode Target` -> middle layer -> generate code)
+(Follow-up implementation direction: `Xcode Target` -> middle layer -> generate code)
 
 > `Xcode Target` is treated as [Bazel Packages](https://docs.bazel.build/versions/4.2.1/build-ref.html#packages)
 
-See [`Xcode Target` setting](Design_ZH.md#xcode-target-setting) (only written in the Chinese version so far)
+See [`Xcode Target` setting](#xcode-target-setting)
+
 ---
 
 ## Dependency Management
 
-See [Dependecy](Dependecy_ZH.md)
+See [Dependency](Dependency.md)
+
 ---
 
 ## Design of Bazelize
@@ -89,3 +93,227 @@ ios_framework(
 
 The package path is `Targets/<XcodeTarget>`, so another target depends on it through
 `//Targets/Framework2:Framework2_library`.
+
+----
+
+#### Example
+
+Take two targets:
+
+ * Target1:
+     * iOS Application
+     * pure swift
+ * Target2:
+     * iOS Framework
+     * objc
+
+##### Target2
+
+Directory layout:
+
+```bash
+└── Targets
+    └── Target2
+        ├── BUILD
+        └── xxx.m
+```
+
+```bazel
+# Targets/Target2/BUILD
+objc_library(
+    name = "Target2_objc", # Target2 + _objc
+    srcs = [
+        "xxx.m",
+    ],
+)
+alias(
+    name = "Target2_library",
+    actual = "Target2_objc",
+    visibility = ["//visibility:public"],
+)
+
+ios_framework(
+    name = "Target2",
+    deps = [
+        ":Target2_library",
+    ],
+)
+```
+
+##### Target1
+
+Directory layout:
+
+```bash
+└── Targets
+    └── Target1
+        ├── BUILD
+        └── xxx.swift
+```
+
+
+```bazel
+# Targets/Target1/BUILD
+swift_library(
+    name = "Target1_swift",
+    srcs = [
+        "xxx.swift",
+    ],
+    deps = [
+        "//Targets/Target2:Target2_library",
+    ],
+)
+
+alias(
+    name = "Target1_library",
+    actual = "Target1_swift",
+    visibility = ["//visibility:public"],
+)
+
+ios_application(
+    name = "Target1",
+    deps = [
+        # ":Target1_swift",
+        ":Target1_library",
+    ],
+    frameworks = [
+        "//Targets/Target2:Target2",
+    ],
+)
+```
+
+----
+
+## Expected output layout
+
+Everything generated is written under the directory given by `--output`; the input
+project directory is never modified.
+
+```bash
+<output>
+├── MODULE.bazel            # bzlmod, not WORKSPACE
+├── BUILD                   # mode flag / config_setting / lint / format / plugins / xcodeproj
+├── .bazelrc                # only imports the generated rc files below
+├── config.bazelrc          # Debug/Release ... configs
+├── traits.bazelrc          # SwiftPM traits
+├── languages.bazelrc       # language-related flags
+├── .bazelignore
+├── .bazelversion
+├── lint.sh
+├── format.sh
+├── plugins.sh              # the script `bazel run //:plugins` runs
+├── plugin-host.swift       # bazelize's own build tool plugin host
+├── plugin-plan.json
+├── tools
+│   ├── BUILD
+│   ├── bazel
+│   ├── list-config.sh
+│   ├── list-trait.sh
+│   └── list-language.sh
+├── Prebuilt                # .framework/.xcframework/static and dynamic library imports
+│   └── BUILD
+├── Targets                 # only when the input is an xcodeproj
+│   ├── Target1
+│   │   ├── BUILD
+│   │   ├── Sources
+│   │   └── Generated
+│   └── Target2
+│       ├── BUILD
+│       ├── Sources
+│       └── Generated
+├── Packages                # SwiftPM
+│   ├── BUILD
+│   └── <Package>
+│       ├── BUILD
+│       ├── Sources
+│       │   └── <Target>
+│       └── Generated
+├── Package.swift           # the synthesized manifest, not the input's
+└── Package.resolved        # kept from the input
+```
+
+---
+
+## `Xcode Target` setting
+
+ * [x] type (application/framework/...)
+ * [x] setting
+   * [x] default setting
+   * [x] target setting
+ * [x] config (Debug/Release/...)
+   * Implemented as a `//:mode` `string_flag` plus `config_setting`s; what differs between configurations is written as a `select`.
+ * [x] compile opts
+     * [x] swift
+     * [x] c
+     * [x] link
+ * [x] plist
+     * [x] plist file
+     * [x] plist gen
+ * [x] xcconfig
+   * Loading an `XCConfigurationList` parses the `.xcconfig` (including `#include`) and merges it with the inline settings.
+ * [x] srcs (`sourcesBuildPhase`)
+     * [x] .swift -> `swift_library`
+     * [x] .m/.c/.mm/.cc -> `objc_library`
+     * [x] .swift + C family -> `mixed_language_library`
+     * A SwiftPM system library becomes a `cc_library`.
+
+----
+
+### plist file
+
+----
+
+### plist gen
+
+`GENERATE_INFOPLIST_FILE`
+
+Properties written in the Xcode config with the prefix `INFOPLIST_KEY_`, for example
+`INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad`, become the
+`UISupportedInterfaceOrientations_iPad` key of the generated plist.
+
+---
+
+## Recommendations
+
+ * Implement `Xcode Target` -> middle layer
+
+### Mixed-language targets
+
+A target that has both Swift and C-family sources produces a `rules_swift`
+`mixed_language_library`. The naming rule stays `TargetName + _mixed`, exposed through an
+`alias` named `TargetName + _library`.
+
+```bazel
+mixed_language_library(
+    name = "RxSwift_mixed",
+    clang_srcs = [...],
+    swift_srcs = [...],
+)
+alias(
+    name = "RxSwift_library",
+    actual = "RxSwift_mixed",
+    visibility = ["//visibility:public"],
+)
+```
+
+### Plugin support
+
+Every plugin is a builtin plugin (`Sources/BazelizeKit/Plugin/`):
+`PluginBuildifier`, `PluginGitRepository`, `PluginSwiftPM`, `PluginApple`, `PluginSwift`,
+`PluginXcodeProj`, `PluginPlistFragment`, `PluginLinker`, registered by `Kit.builtinPlugins`.
+A plugin can add dependencies to `MODULE.bazel`, add per-target deps, and print a tip
+when generation ends.
+
+---
+
+## Ref
+
+ * [将大型 iOS 应用迁移至 Bazel](https://www.youtube.com/watch?v=PPgiv7GLH6Y&ab_channel=GoogleOpenSource)
+ * [iOS and Bazel at Reddit: A Journey](https://www.reddit.com/r/RedditEng/comments/syz5dw/ios_and_bazel_at_reddit_a_journey)
+ * [BazelCon 2019 Day 1: Porting iOS Apps to Bazel + Q&A](https://www.youtube.com/watch?v=gVdkJu3QRA4)
+ * [Keith Smiley of Lyft on How to Scale Code with Bazel](https://semaphoreci.com/blog/keith-smiley-bazel)
+ * [Improving Build Performance of LINE for iOS with Bazel](https://engineering.linecorp.com/en/blog/improving-build-performance-line-ios-bazel)
+
+
+[product_type]: https://github.com/tuist/XcodeProj/blob/main/Sources/XcodeProj/Objects/Targets/PBXProductType.swift
+[config_list]: https://github.com/tuist/XcodeProj/blob/main/Sources/XcodeProj/Objects/Configuration/XCConfigurationList.swift
