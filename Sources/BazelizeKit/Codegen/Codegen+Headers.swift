@@ -98,13 +98,16 @@ extension Target {
     static let definesHeaderPath = "Generated/BazelizeDefines.h"
 
     /// `NAME`, or `NAME=` followed by characters no shell or param file rewrites.
-    private static let plainDefinePattern = #"^[A-Za-z_][A-Za-z0-9_]*(=[A-Za-z0-9_./+-]*)?$"#
+    private static var plainDefine: Regex<(Substring, Substring?)> {
+        #/[A-Za-z_][A-Za-z0-9_]*(=[A-Za-z0-9_./+-]*)?/#
+    }
 
     private var definitions: (plain: [String], quoted: [String]) {
         let all = prefer(\.preprocessorDefinitions) ?? []
+        let plainDefine = Self.plainDefine
         return (
-            plain: all.filter { $0.range(of: Self.plainDefinePattern, options: .regularExpression) != nil },
-            quoted: all.filter { $0.range(of: Self.plainDefinePattern, options: .regularExpression) == nil })
+            plain: all.filter { $0.wholeMatch(of: plainDefine) != nil },
+            quoted: all.filter { $0.wholeMatch(of: plainDefine) == nil })
     }
 
     var definesHeader: String? {

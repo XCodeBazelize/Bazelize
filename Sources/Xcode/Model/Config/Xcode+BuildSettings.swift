@@ -76,7 +76,7 @@ extension Xcode.BuildSettings {
             /// `swiftc` rejects anything that is not an identifier, and a project
             /// routinely leaves a build setting reference in here — iina spells one
             /// condition `$AVAILABLE_$(SDK_VERSION_MAJOR)`.
-            guard define.range(of: #"^[A-Za-z_][A-Za-z0-9_]*$"#, options: .regularExpression) != nil else {
+            guard define.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*/) != nil else {
                 continue
             }
             result.append(define)
@@ -244,34 +244,24 @@ extension StringProtocol {
 extension Xcode.BuildSettings {
     /// Xcode spells a reference `$(NAME)` or `${NAME}` and allows a modifier:
     /// `$(PRODUCT_NAME:rfc1034identifier)`.
-    private static let referencePattern = #"\$[({]([A-Za-z0-9_]+)(?::([A-Za-z0-9_]+))?[)}]"#
+    private static var reference: Regex<(Substring, Substring, Substring?)> {
+        /\$[({]([A-Za-z0-9_]+)(?::([A-Za-z0-9_]+))?[)}]/
+    }
 
     private func resolved(_ value: String?, visited: Set<String>) -> String? {
         guard let value else { return nil }
 
-        guard let regex = try? NSRegularExpression(pattern: Self.referencePattern) else { return value }
-
-        let matches = regex.matches(
-            in: value,
-            range: NSRange(value.startIndex..., in: value))
+        let matches = value.matches(of: Self.reference)
         guard !matches.isEmpty else { return value }
 
         var result = value
         for match in matches.reversed() {
-            guard
-                let wholeRange = Range(match.range(at: 0), in: value),
-                let keyRange = Range(match.range(at: 1), in: value)
-            else {
-                continue
-            }
-
-            let key = String(value[keyRange])
+            let key = String(match.output.1)
             guard !visited.contains(key), let replacement = resolved(setting[key], visited: visited.union([key])) else {
                 continue
             }
 
-            let modifier = Range(match.range(at: 2), in: value).map { String(value[$0]) }
-            result.replaceSubrange(wholeRange, with: Self.apply(modifier, to: replacement))
+            result.replaceSubrange(match.range, with: Self.apply(match.output.2.map(String.init), to: replacement))
         }
 
         return result
