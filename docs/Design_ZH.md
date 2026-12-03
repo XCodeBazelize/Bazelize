@@ -118,7 +118,7 @@ alias(
 # Targets/Target2/BUILD
 objc_library(
     name = "Target2_objc", # Target2 + _objc
-    src = [
+    srcs = [
         "xxx.m",
     ]
 )
@@ -265,6 +265,31 @@ GENERATE_INFOPLIST_FILE
 prefix `INFOPLIST_KEY_`
 `INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad`
 `UISupportedInterfaceOrientations_iPad`
+
+---
+
+## 程式碼結構
+
+這個 Swift package 把「描述輸入的資料」、「讀取輸入的程式」與「寫出 Bazel rules 的程式」
+分開。`Xcode` 與 `SwiftPM` 只放資料;由 loader 填入內容,`XcodeLoader` 透過 XcodeProj
+函式庫讀檔,`SwiftPMLoader` 則執行 `swift package` 與 `xcrun`。
+
+| Target | 內容 | 依賴 |
+|---|---|---|
+| `Bazelize` | `bazelize` 命令列 | `ArgumentParser`、`PathKit`、`BazelizeKit`、`Xcode`、`XcodeLoader` |
+| `BazelizeKit` | generator:把 `Xcode` 與 `SwiftPM` model 轉成 rules,並寫出 workspace | `BazelRules`、`Starlark`、`Commands`、`Xcode`、`XcodeLoader`、`SwiftPM`、`SwiftPMLoader`、`Util`、`Yams`、`PathKit` |
+| `Xcode` | 專案 model(`Xcode.Project`、`Xcode.Target`、build settings) | `PathKit`、`Util`、`BasicContainers` |
+| `XcodeLoader` | 把 `.xcodeproj` 讀進 `Xcode` | `Xcode`、`Commands`、`Util`、`PathKit`、`BasicContainers`、`XcodeProj` |
+| `SwiftPM` | `dump-package` 的 model、`Package`、`Workspace`、deployment floor | `PathKit` |
+| `SwiftPMLoader` | resolve 套件並把 manifest 讀進 `SwiftPM` | `SwiftPM`、`Xcode`、`Commands`、`Util`、`PathKit` |
+| `BazelRules` | `rules_apple`、`rules_swift` 等 rule 的型別化包裝 | `Starlark` |
+| `Starlark` | Starlark 語法樹與輸出 | `Util` |
+| `Commands` | 外部指令(`xcrun`、`swift package`、`bazel` …)的具名方法 | `Util`、`PathKit`、`Subprocess` |
+| `Util` | 上面各 target 共用的 helper | `Yams`、`PathKit` |
+| `RepoEnumCore` | 讀取 release tag 並寫出 `BazelDep` repository enum,與其他部分無關 | `Yams` |
+| `RepoEnumGenerator` | 包住 `RepoEnumCore` 的命令列 | `RepoEnumCore`、`ArgumentParser` |
+
+`RepoEnumCore` 不依賴 `Util`:`Util` import 了 `os`,只能在 Apple 平台編譯。
 
 ---
 

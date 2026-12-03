@@ -273,6 +273,33 @@ Properties written in the Xcode config with the prefix `INFOPLIST_KEY_`, for exa
 
 ---
 
+## Code layout
+
+The Swift package is split so that what describes an input is separate from what reads
+it, and both are separate from what writes Bazel rules. `Xcode` and `SwiftPM` hold only
+data; the loaders fill them, `XcodeLoader` through the XcodeProj library and
+`SwiftPMLoader` by running `swift package` and `xcrun`.
+
+| Target | What it holds | Depends on |
+|---|---|---|
+| `Bazelize` | the `bazelize` command line | `ArgumentParser`, `PathKit`, `BazelizeKit`, `Xcode`, `XcodeLoader` |
+| `BazelizeKit` | the generator: turns `Xcode` and `SwiftPM` models into rules, writes the workspace | `BazelRules`, `Starlark`, `Commands`, `Xcode`, `XcodeLoader`, `SwiftPM`, `SwiftPMLoader`, `Util`, `Yams`, `PathKit` |
+| `Xcode` | the project model (`Xcode.Project`, `Xcode.Target`, build settings) | `PathKit`, `Util`, `BasicContainers` |
+| `XcodeLoader` | reads an `.xcodeproj` into `Xcode` | `Xcode`, `Commands`, `Util`, `PathKit`, `BasicContainers`, `XcodeProj` |
+| `SwiftPM` | the `dump-package` model, `Package`, `Workspace`, deployment floors | `PathKit` |
+| `SwiftPMLoader` | resolves packages and reads their manifests into `SwiftPM` | `SwiftPM`, `Xcode`, `Commands`, `Util`, `PathKit` |
+| `BazelRules` | typed wrappers for the rules of `rules_apple`, `rules_swift` and others | `Starlark` |
+| `Starlark` | the Starlark syntax tree and its printer | `Util` |
+| `Commands` | the external commands (`xcrun`, `swift package`, `bazel`, ...) behind purpose-named methods | `Util`, `PathKit`, `Subprocess` |
+| `Util` | helpers shared by the targets above | `Yams`, `PathKit` |
+| `RepoEnumCore` | reads release tags and writes the `BazelDep` repository enums; independent of the rest | `Yams` |
+| `RepoEnumGenerator` | the command line around `RepoEnumCore` | `RepoEnumCore`, `ArgumentParser` |
+
+`RepoEnumCore` does not depend on `Util`: `Util` imports `os`, so it builds only on Apple
+platforms.
+
+---
+
 ## Recommendations
 
  * Implement `Xcode Target` -> middle layer
