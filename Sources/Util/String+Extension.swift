@@ -49,4 +49,12 @@ extension StringProtocol {
     public func appending(suffix: String) -> String {
         self + suffix
     }
+
+    /// Strips one layer of shell quoting.
+    public var unquoted: String {
+        for quote in ["'", "\""] where hasPrefix(quote) && hasSuffix(quote) && count > 1 {
+            return String(dropFirst().dropLast())
+        }
+        return String(self)
+    }
 }

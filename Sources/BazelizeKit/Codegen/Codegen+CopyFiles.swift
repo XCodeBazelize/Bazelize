@@ -2,6 +2,7 @@ import BazelRules
 import Foundation
 import PathKit
 import Starlark
+import Util
 import Xcode
 
 extension Target {

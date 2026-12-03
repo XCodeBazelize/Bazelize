@@ -1,5 +1,6 @@
 import Foundation
 import PathKit
+import Util
 import Xcode
 import enum XcodeProj.BuildPhase
 import class XcodeProj.PBXFileElement
@@ -310,37 +311,6 @@ extension PBXFileElement {
         }
 
         return []
-    }
-}
-
-extension Sequence {
-    func toDictionary<K: Hashable, V>() -> [K: V] where Element == (K, V) {
-        Dictionary(uniqueKeysWithValues: self)
-    }
-}
-
-func unique<T>(_ values: [T], key: (T) -> String) -> [T] {
-    var result: [T] = []
-    var seen = Set<String>()
-
-    for value in values {
-        let id = key(value)
-        if seen.insert(id).inserted {
-            result.append(value)
-        }
-    }
-
-    return result
-}
-
-extension String {
-    /// What is left after the prefix, or `nil` when the string does not start
-    /// with one. Its own rather than `Util`'s: this module does not depend on
-    /// that one, and a four-line answer is cheaper than a module that drags
-    /// Yams in behind it.
-    func delete(prefix: String) -> String? {
-        guard hasPrefix(prefix) else { return nil }
-        return String(dropFirst(prefix.count))
     }
 }
 
