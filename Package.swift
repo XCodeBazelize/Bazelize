@@ -76,6 +76,9 @@ let package = Package(
                 "SwiftPMLoader",
                 "Util",
                 "Starlark",
+            ],
+            resources: [
+                .embedInCode("Resources/apple_simulator_test.bzl"),
             ]),
         .testTarget(
             name: "BazelizeKitTests",
