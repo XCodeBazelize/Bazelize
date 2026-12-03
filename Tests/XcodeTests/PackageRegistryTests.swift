@@ -1,7 +1,8 @@
-@testable import BazelizeKit
 import Foundation
 import PathKit
+import SwiftPMLoader
 import Testing
+@testable import BazelizeKit
 
 /// Where a resolved workspace's packages are found. A registry package is not a
 /// checkout: SwiftPM unpacks it under `registry/downloads/<scope>/<name>/<version>`,

@@ -72,6 +72,8 @@ let package = Package(
                 "Commands",
                 "Xcode",
                 "XcodeLoader",
+                "SwiftPM",
+                "SwiftPMLoader",
                 "Util",
                 "Starlark",
             ]),
@@ -102,6 +104,21 @@ let package = Package(
             dependencies: ["Util"]),
 
         .target(
+            name: "SwiftPM",
+            dependencies: [
+                "PathKit",
+            ]),
+        .target(
+            name: "SwiftPMLoader",
+            dependencies: [
+                "Commands",
+                "PathKit",
+                "SwiftPM",
+                "Util",
+                "Xcode",
+            ]),
+
+        .target(
             name: "Xcode",
             dependencies: [
                 "PathKit",
@@ -122,7 +139,7 @@ let package = Package(
             ]),
         .testTarget(
             name: "XcodeTests",
-            dependencies: ["Xcode", "XcodeLoader", "BazelizeKit", "Util"]),
+            dependencies: ["Xcode", "XcodeLoader", "BazelizeKit", "SwiftPMLoader", "Util"]),
         .testTarget(
             name: "RepoEnumCoreTests",
             dependencies: ["RepoEnumCore"]),
