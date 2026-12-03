@@ -6,6 +6,7 @@
 //
 
 import Commands
+import SwiftPMLoader
 import Util
 import XcodeLoader
 

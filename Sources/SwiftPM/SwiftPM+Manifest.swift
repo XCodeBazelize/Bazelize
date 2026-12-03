@@ -18,28 +18,28 @@ extension SwiftPM {
     /// SwiftPM evaluates the manifest code and applies API defaults; build
     /// conditions remain explicit metadata for the generated rules. Reading
     /// the dump beats re-implementing `Package.swift`.
-    struct Manifest: Decodable {
-        let name: String
-        let platforms: [Platform]
-        let products: [PackageProduct]
-        var targets: [PackageTarget]
-        let dependencies: [Dependency]
+    package struct Manifest: Decodable {
+        package let name: String
+        package let platforms: [Platform]
+        package let products: [PackageProduct]
+        package var targets: [PackageTarget]
+        package let dependencies: [Dependency]
         /// The package's own build-time options.
-        let traits: [Trait]
-        let cLanguageStandard: String?
-        let cxxLanguageStandard: String?
+        package let traits: [Trait]
+        package let cLanguageStandard: String?
+        package let cxxLanguageStandard: String?
         /// `swiftLanguageModes`, which the dump still calls by its old name:
         /// the language modes the package's targets compile in unless one of
         /// them says otherwise.
-        let swiftLanguageModes: [String]
+        package let swiftLanguageModes: [String]
         /// The localization a package's resources fall back to, which is the
         /// one a resource declared without a language is filed under.
-        let defaultLocalization: String?
+        package let defaultLocalization: String?
         /// `{"_version": "6.0.0"}`: which `PackageDescription` the manifest was
         /// written against, which a plugin has to be compiled against too.
-        let toolsVersion: String
+        package let toolsVersion: String
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
             name = try container.decode(String.self, forKey: AnyKey("name"))
             platforms = container.list(Platform.self, "platforms")
@@ -55,24 +55,24 @@ extension SwiftPM {
         }
     }
 
-    struct Platform: Decodable {
-        let platformName: String
-        let version: String?
+    package struct Platform: Decodable {
+        package let platformName: String
+        package let version: String?
     }
 
-    enum ProductKind {
+    package enum ProductKind {
         case library
         case executable
         case plugin
     }
 
-    struct PackageProduct: Decodable {
-        let name: String
-        let targets: [String]
+    package struct PackageProduct: Decodable {
+        package let name: String
+        package let targets: [String]
         /// `{"library": ["automatic"]}`, `{"executable": null}`, `{"plugin": null}`.
-        let type: [String: AnyDecodable?]
+        package let type: [String: AnyDecodable?]
 
-        var kind: ProductKind {
+        package var kind: ProductKind {
             if type.keys.contains("executable") { return .executable }
             if type.keys.contains("plugin") { return .plugin }
             return .library
@@ -81,7 +81,7 @@ extension SwiftPM {
 
     /// `regular`, `executable`, `test`, `system`, `binary`, `plugin`, `macro`,
     /// `snippet`: the `type` of a target in the dump.
-    enum TargetType: RawRepresentable, Hashable {
+    package enum TargetType: RawRepresentable, Hashable {
         case regular
         case executable
         case test
@@ -92,7 +92,7 @@ extension SwiftPM {
         case snippet
         case other(String)
 
-        init(rawValue: String) {
+        package init(rawValue: String) {
             switch rawValue {
             case "regular": self = .regular
             case "executable": self = .executable
@@ -106,7 +106,7 @@ extension SwiftPM {
             }
         }
 
-        var rawValue: String {
+        package var rawValue: String {
             switch self {
             case .regular: "regular"
             case .executable: "executable"
@@ -121,32 +121,32 @@ extension SwiftPM {
         }
     }
 
-    struct PackageTarget: Decodable {
-        let name: String
+    package struct PackageTarget: Decodable {
+        package let name: String
         /// What the manifest says the target is. A kind this tool does not know
         /// is kept as it was written.
-        let type: TargetType
-        let path: String?
-        let sources: [String]?
-        let exclude: [String]
-        let publicHeadersPath: String?
-        var settings: [Setting]
-        let resources: [Resource]
-        var dependencies: [TargetDependency]
+        package let type: TargetType
+        package let path: String?
+        package let sources: [String]?
+        package let exclude: [String]
+        package let publicHeadersPath: String?
+        package var settings: [Setting]
+        package let resources: [Resource]
+        package var dependencies: [TargetDependency]
         /// The plugins the target asks to be run while it is built.
-        let pluginUsages: [PluginUsage]
+        package let pluginUsages: [PluginUsage]
         /// A binary target's remote archive.
-        let url: String?
-        let checksum: String?
+        package let url: String?
+        package let checksum: String?
         /// A system library target's `pkg-config` name, which is how the
         /// machine is asked where that library is.
-        let pkgConfig: String?
+        package let pkgConfig: String?
         /// What installs the library this target wraps, by package manager.
-        let providers: [Provider]
+        package let providers: [Provider]
         /// What kind of plugin this is, for a `plugin` target.
-        let pluginCapability: PluginCapability?
+        package let pluginCapability: PluginCapability?
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
             name = try container.decode(String.self, forKey: AnyKey("name"))
             type = container.value(String.self, "type").map(TargetType.init(rawValue:)) ?? .regular
@@ -170,18 +170,18 @@ extension SwiftPM {
     /// allowed to do:
     /// `{"command": [{"custom": {"verb": "hello", "description": "…"}},
     ///               [{"writeToPackageDirectory": {"reason": "…"}}]]}`
-    struct PluginCapability: Decodable {
+    package struct PluginCapability: Decodable {
         /// The word a command plugin is run by — `swift package hello`. A build
         /// tool plugin has none: it is run by the build.
-        let verb: String?
-        let description: String?
+        package let verb: String?
+        package let description: String?
         /// What the plugin asks for before SwiftPM widens its sandbox, and the
         /// reason it gives. Nothing here grants anything.
-        let permissions: [Permission]
+        package let permissions: [Permission]
 
-        var isCommand: Bool { verb != nil }
+        package var isCommand: Bool { verb != nil }
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
             guard var command = try? container.nestedUnkeyedContainer(forKey: AnyKey("command")) else {
                 verb = nil
@@ -198,11 +198,11 @@ extension SwiftPM {
 
         /// `{"custom": {"verb": "hello", "description": "…"}}`, or one of the
         /// intents SwiftPM names itself, each of which has a verb of its own.
-        struct Intent: Decodable {
-            let verb: String?
-            let description: String?
+        package struct Intent: Decodable {
+            package let verb: String?
+            package let description: String?
 
-            init(from decoder: Decoder) throws {
+            package init(from decoder: Decoder) throws {
                 let container = try decoder.container(keyedBy: AnyKey.self)
                 guard let key = container.allKeys.first else {
                     verb = nil
@@ -226,17 +226,17 @@ extension SwiftPM {
             }
 
             private struct Custom: Decodable {
-                let verb: String?
-                let description: String?
+                package let verb: String?
+                package let description: String?
             }
         }
 
         /// `{"writeToPackageDirectory": {"reason": "…"}}`
-        struct Permission: Decodable {
-            let name: String
-            let reason: String?
+        package struct Permission: Decodable {
+            package let name: String
+            package let reason: String?
 
-            init(from decoder: Decoder) throws {
+            package init(from decoder: Decoder) throws {
                 let container = try decoder.container(keyedBy: AnyKey.self)
                 guard let key = container.allKeys.first else {
                     name = ""
@@ -249,17 +249,17 @@ extension SwiftPM {
             }
 
             private struct Body: Decodable {
-                let reason: String?
+                package let reason: String?
             }
         }
     }
 
     /// `{"brew": [["zlib"]]}`: a package manager, and what it installs.
-    struct Provider: Decodable {
-        let manager: String
-        let packages: [String]
+    package struct Provider: Decodable {
+        package let manager: String
+        package let packages: [String]
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
 
             for key in container.allKeys {
@@ -277,11 +277,11 @@ extension SwiftPM {
     /// `{"plugin": ["SwiftLint", "SwiftLintPlugin"]}`: the plugin's name first,
     /// then the package it comes from, which is absent for one in the same
     /// package.
-    struct PluginUsage: Decodable {
-        let name: String
-        let package: String?
+    package struct PluginUsage: Decodable {
+        package let name: String
+        package let package: String?
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
             let values = container.value([String?].self, "plugin")
                 ?? container.value([String?].self, "byName")
@@ -294,7 +294,7 @@ extension SwiftPM {
 
     /// The name of a setting in the dump: the key of its `kind`. One this tool
     /// does not know is kept as it was written.
-    enum SettingName: RawRepresentable, Hashable {
+    package enum SettingName: RawRepresentable, Hashable {
         case define
         case headerSearchPath
         case bridgingHeader
@@ -312,7 +312,7 @@ extension SwiftPM {
         case linkedFramework
         case other(String)
 
-        init(rawValue: String) {
+        package init(rawValue: String) {
             switch rawValue {
             case "define": self = .define
             case "headerSearchPath": self = .headerSearchPath
@@ -333,7 +333,7 @@ extension SwiftPM {
             }
         }
 
-        var rawValue: String {
+        package var rawValue: String {
             switch self {
             case .define: "define"
             case .headerSearchPath: "headerSearchPath"
@@ -356,30 +356,30 @@ extension SwiftPM {
     }
 
     /// `{"tool": "swift", "kind": {"define": {"_0": "FOO"}}}`
-    struct Setting: Decodable {
-        let tool: String
-        let kind: [String: SettingValues]
+    package struct Setting: Decodable {
+        package let tool: String
+        package let kind: [String: SettingValues]
         /// When the setting applies: its platform, traits and build
         /// configuration. Absent means always.
-        let condition: SettingCondition?
+        package let condition: SettingCondition?
 
         /// `define`, `headerSearchPath`, `defaultIsolation`…
-        var name: SettingName? {
+        package var name: SettingName? {
             kind.keys.first.map(SettingName.init(rawValue:))
         }
 
-        var values: [String] {
+        package var values: [String] {
             kind.values.first?.values ?? []
         }
     }
 
     /// `{"platformNames": ["ios"], "traits": ["Fast"], "config": "debug"}`
-    struct SettingCondition: Decodable {
-        let platformNames: [String]
-        let traits: [String]
-        let config: String?
+    package struct SettingCondition: Decodable {
+        package let platformNames: [String]
+        package let traits: [String]
+        package let config: String?
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
             platformNames = container.list(String.self, "platformNames")
             traits = container.list(String.self, "traits")
@@ -388,10 +388,10 @@ extension SwiftPM {
     }
 
     /// `{"_0": "FOO"}`, `{"_0": ["-Xfrontend", "-warn-long"]}` or `{}`.
-    struct SettingValues: Decodable {
-        let values: [String]
+    package struct SettingValues: Decodable {
+        package let values: [String]
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             guard let container = try? decoder.container(keyedBy: AnyKey.self) else {
                 values = []
                 return
@@ -410,22 +410,22 @@ extension SwiftPM {
     }
 
     /// `{"rule": {"copy": {}}, "path": "Resources"}`
-    struct Resource: Decodable {
-        let path: String
-        let rule: [String: AnyDecodable?]
+    package struct Resource: Decodable {
+        package let path: String
+        package let rule: [String: AnyDecodable?]
 
-        var isCopy: Bool {
+        package var isCopy: Bool {
             rule.keys.contains("copy")
         }
 
         /// `.embedInCode`: the file is not bundled at all, its bytes are a
         /// generated source the target compiles.
-        var isEmbedInCode: Bool {
+        package var isEmbedInCode: Bool {
             rule.keys.contains("embedInCode")
         }
     }
 
-    enum TargetDependencyKind {
+    package enum TargetDependencyKind {
         /// A target in the same package, or a product with the same name.
         case byName(String)
         /// A target in the same package.
@@ -434,16 +434,16 @@ extension SwiftPM {
         case product(name: String, package: String?)
     }
 
-    struct TargetDependency: Decodable {
-        let kind: TargetDependencyKind
+    package struct TargetDependency: Decodable {
+        package let kind: TargetDependencyKind
         /// The last element of the array a dependency is dumped as: its
         /// platform, traits and build configuration.
-        let condition: SettingCondition?
+        package let condition: SettingCondition?
         /// `moduleAliases`: what the modules of that product are called here,
         /// which is how two packages that both ship a `Core` are both used.
-        let moduleAliases: [String: String]
+        package let moduleAliases: [String: String]
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
 
             for key in container.allKeys {
@@ -478,12 +478,12 @@ extension SwiftPM {
 
     /// One element of the array a target dependency is dumped as: a name,
     /// `null`, the module aliases, or the condition.
-    struct DependencyElement: Decodable {
-        let name: String?
-        let condition: SettingCondition?
-        let aliases: [String: String]?
+    package struct DependencyElement: Decodable {
+        package let name: String?
+        package let condition: SettingCondition?
+        package let aliases: [String: String]?
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             if
                 let single = try? decoder.singleValueContainer(),
                 let name = try? single.decode(String.self)
@@ -514,17 +514,17 @@ extension SwiftPM {
     }
 
     /// `{"fileSystem": [{...}]}` or `{"sourceControl": [{...}]}`
-    struct Dependency: Decodable {
-        let identity: String
-        let name: String?
-        let path: String?
-        let url: String?
+    package struct Dependency: Decodable {
+        package let identity: String
+        package let name: String?
+        package let path: String?
+        package let url: String?
         /// The traits of that package this one turns on. Empty means the
         /// dependency's own defaults, which is what a dependency that says
         /// nothing gets.
-        let traits: [String]
+        package let traits: [String]
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
 
             for key in container.allKeys {
@@ -543,22 +543,22 @@ extension SwiftPM {
         }
     }
 
-    struct DependencyEntry: Decodable {
-        let identity: String
-        let nameForTargetDependencyResolutionOnly: String?
-        let path: String?
-        let location: DependencyLocation?
-        let traits: [Trait]?
+    package struct DependencyEntry: Decodable {
+        package let identity: String
+        package let nameForTargetDependencyResolutionOnly: String?
+        package let path: String?
+        package let location: DependencyLocation?
+        package let traits: [Trait]?
     }
 
     /// `{"name": "Fast", "enabledTraits": []}`: one of a package's build-time
     /// options. The one named `default` is what a build that asks for nothing
     /// gets.
-    struct Trait: Decodable {
-        let name: String
-        let enabledTraits: [String]
+    package struct Trait: Decodable {
+        package let name: String
+        package let enabledTraits: [String]
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: AnyKey.self)
             name = try container.decode(String.self, forKey: AnyKey("name"))
             enabledTraits = container.list(String.self, "enabledTraits")
@@ -566,10 +566,10 @@ extension SwiftPM {
     }
 
     /// `{"remote": [{"urlString": "https://…"}]}`
-    struct DependencyLocation: Decodable {
-        let url: String?
+    package struct DependencyLocation: Decodable {
+        package let url: String?
 
-        init(from decoder: Decoder) throws {
+        package init(from decoder: Decoder) throws {
             guard let container = try? decoder.container(keyedBy: AnyKey.self) else {
                 url = nil
                 return
@@ -585,19 +585,19 @@ extension SwiftPM {
         }
     }
 
-    struct DependencyRemote: Decodable {
-        let urlString: String
+    package struct DependencyRemote: Decodable {
+        package let urlString: String
     }
 
     /// The dump uses payload keys (`_0`) and wrapper keys (`byName`), so every
     /// container is keyed dynamically.
-    struct AnyKey: CodingKey {
-        let stringValue: String
-        let intValue: Int? = nil
+    package struct AnyKey: CodingKey {
+        package let stringValue: String
+        package let intValue: Int? = nil
 
-        init(_ value: String) { stringValue = value }
-        init?(stringValue: String) { self.stringValue = stringValue }
-        init?(intValue _: Int) { nil }
+        package init(_ value: String) { stringValue = value }
+        package init?(stringValue: String) { self.stringValue = stringValue }
+        package init?(intValue _: Int) { nil }
     }
 }
 
@@ -605,11 +605,11 @@ extension SwiftPM {
 extension KeyedDecodingContainer where Key == SwiftPM.AnyKey {
     /// Absent, null and malformed all mean "not there": a manifest dump spans every
     /// tools version, and a key that does not apply is simply missing.
-    func value<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+    package func value<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
         try? decodeIfPresent(type, forKey: SwiftPM.AnyKey(key))
     }
 
-    func list<T: Decodable>(_: T.Type, _ key: String) -> [T] {
+    package func list<T: Decodable>(_: T.Type, _ key: String) -> [T] {
         (try? decodeIfPresent([T].self, forKey: SwiftPM.AnyKey(key))) ?? []
     }
 }
@@ -617,10 +617,10 @@ extension KeyedDecodingContainer where Key == SwiftPM.AnyKey {
 // MARK: - AnyDecodable
 
 /// Anything, decoded only to be ignored.
-struct AnyDecodable: Decodable {
-    let value: Any?
+package struct AnyDecodable: Decodable {
+    package let value: Any?
 
-    init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
 
         if let value = try? container.decode(String.self) {
