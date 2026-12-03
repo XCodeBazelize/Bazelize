@@ -223,7 +223,7 @@ extension SwiftPM.Generator {
         try packagesDirectory.build.write(group.build())
 
         try writePluginPlan(executions)
-        try pluginHostPath.write(Self.pluginRunnerSource)
+        try pluginHostPath.write(Bundle.pluginHost)
         try pluginScriptPath.write("""
         #!/bin/bash
         # Bazel supplies this host, its plan, every plugin and every tool.

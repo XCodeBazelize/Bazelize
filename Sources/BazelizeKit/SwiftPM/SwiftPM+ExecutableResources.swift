@@ -152,43 +152,4 @@ extension SwiftPM.Generator {
 
         """
     }
-
-    /// Extracts the archive produced by `macos_bundle` into a directory Bazel can
-    /// carry as a runfile. The rule removes the empty executable that
-    /// `macos_bundle` synthesizes: this is a resource bundle, not a loadable
-    /// plug-in.
-    static let resourceBundleRule = """
-    "Materializes SwiftPM executable resource bundles as Bazel runfiles."
-
-    def _swiftpm_resource_bundle_impl(ctx):
-        archive = ctx.file.archive
-        bundle = ctx.actions.declare_directory(ctx.attr.bundle_name + ".bundle")
-        ctx.actions.run_shell(
-            inputs = [archive],
-            outputs = [bundle],
-            arguments = [archive.path, bundle.path, ctx.attr.bundle_name],
-            command = '''
-    set -euo pipefail
-    temporary="$2.extract"
-    rm -rf "$temporary"
-    mkdir -p "$temporary" "$2"
-    /usr/bin/unzip -q "$1" -d "$temporary"
-    cp -R "$temporary/$3.bundle/." "$2/"
-    rm -rf "$temporary" "$2/Contents/MacOS" "$2/Contents/_CodeSignature"
-    /usr/libexec/PlistBuddy -c "Delete :CFBundleExecutable" "$2/Contents/Info.plist" >/dev/null
-    ''',
-        )
-        return [DefaultInfo(
-            files = depset([bundle]),
-            runfiles = ctx.runfiles(files = [bundle]),
-        )]
-
-    swiftpm_resource_bundle = rule(
-        implementation = _swiftpm_resource_bundle_impl,
-        attrs = {
-            "archive": attr.label(allow_single_file = [".zip"], mandatory = True),
-            "bundle_name": attr.string(mandatory = True),
-        },
-    )
-    """
 }
