@@ -305,6 +305,15 @@ tags, and manual corpus runs; later validations wait instead of cancelling it.
 `cancel-in-progress: false` would still let a newer submission replace the one
 pending run. If that queue is full, GitHub cancels additional whole runs.
 
+`swift.yml` holds only the triggers, that queue, and the job graph. Each stage
+is a reusable workflow in `.github/workflows/` that it calls: `build-bazelize.yml`
+builds the CLI once and uploads it as the `bazelize` artifact, and every stage
+that runs it (`integrate-ios.yml`, `compare-bundles.yml`,
+`integrate-package.yml`, `integrate-mixed-language.yml`, `platform-builds.yml`)
+waits for that job and downloads the artifact. Called workflows belong to the
+caller's run, so they share its queue slot and its artifacts. Every job sets a
+`timeout-minutes`, because a hung runner would otherwise hold the one queue slot.
+
 Within the active workflow, the local SwiftPM fixtures run in four shard jobs,
 one Bazel output base per shard, and each external corpus matrix runs at most
 two jobs. Every existing fixture and SDK check remains scheduled, and each

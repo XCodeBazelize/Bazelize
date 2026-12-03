@@ -1,0 +1,134 @@
+name: Integrate package
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # One fixture per SwiftPM package in `spm/`: each package is one thing
+  # SwiftPM can do, and its tests only pass if that thing was generated
+  # correctly. `.github/scripts/integrate-package.sh` runs every check of a
+  # fixture; what a fixture is about is said here.
+  #
+  # The fixtures run in four shards rather than one job each. A workspace's
+  # first Bazel command on a fresh runner spent 130-320s in repository rules
+  # that run locally and are cached nowhere (`local_config_xcode` asks every
+  # installed Xcode for its SDKs; rules_swift scans each SDK). A second
+  # workspace in its own output base paid that again; sharing one output base,
+  # it fetches nothing. Each fixture still runs in its own process, reports its
+  # own result in the job summary and log groups, and runs after an earlier
+  # one failed.
+  #
+  # Shards are balanced by recent Intel job times. A fixture that moves to
+  # another shard starts from another cache group.
+  IntegratePackage:
+    name: IntegratePackage (${{ join(matrix.fixtures.*.name, ', ') }})
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            fixtures:
+              - name: ConfigurationCondition
+              - name: DependencyCondition
+                # A trait is a flag, so the build that turns one on is a build
+                # to test as well: the dependency behind it is linked only then.
+                config: DependencyCondition.Extras
+              - name: PrebuildPlugin
+              - name: TargetExclude
+              - name: TargetResource
+                # Which build system SwiftPM runs by default moves with the
+                # toolchain, and the two do not implement the same resource
+                # rules, so a fixture about a resource rule names the one that
+                # implements it rather than inheriting whichever the runner
+                # ships. `native` copies a platform resource rather than
+                # compiling it: no `momc`, no `actool`, no `ibtool`, so the
+                # model this package is about arrives as the `.xcdatamodeld`
+                # that was written.
+                swiftpm: --build-system swiftbuild
+              - name: TargetSources
+          - shard: 2
+            fixtures:
+              - name: BinaryTarget
+              - name: PluginDependency
+              - name: RemoteArtifactBundle
+              - name: SwiftSettings
+              - name: TargetPath
+              - name: TraitGraph
+                traits: Alternative,Leaf,Middle,Top
+          - shard: 3
+            fixtures:
+              - name: Clang
+              # Its test target compiles the back-port, so `bazel test //...`
+              # is what says the graph's deployment floor reached the compile.
+              - name: DeploymentFloor
+              - name: Macro
+              - name: Platform
+              - name: RemoteXCFramework
+              - name: SystemLibrary
+              - name: Trait
+                traits: Fast,Slow
+          - shard: 4
+            fixtures:
+              - name: ArtifactBundle
+                # A package rule carries `manual`, so a wildcard build never
+                # picks one up: a program a package builds is named to be run.
+                programs: |
+                  //Packages/ArtifactBundle:GreetTool -- /tmp/artifact-bundle.swift
+              - name: BuildToolPlugin
+              - name: CommandPlugin
+                programs: |
+                  //Packages/CommandPlugin:hello
+              - name: DependencyShape
+              - name: ExecutableResource
+                programs: |
+                  //Packages/ExecutableResource:resource-probe
+              - name: ProductShapes
+                programs: |
+                  //Packages/Products:renamed-tool
+                  //Packages/Products:ProductSnippet
+              - name: RegistryPackage
+                notes: "swift package resolve failed"
+              - name: TargetEmbed
+                # `swiftbuild` generated nothing for `.embedInCode` on the
+                # toolchain this fixture was written against (Xcode 27 does),
+                # and `native` has generated it all along.
+                swiftpm: --build-system native
+    steps:
+      - uses: actions/checkout@v6
+
+      # The downloads cache is keyed by architecture and saved only by its
+      # designated writer. IntegrateIOS writes the ARM one; the shard with
+      # Platform is the only Intel writer, and Platform builds for macOS and
+      # iOS, so it fetches the rules every other Intel job shares. Without it
+      # each Intel job fetches them from the network on every run.
+      - name: Bazel Cache
+        uses: ./.github/actions/bazel-cache
+        with:
+          group: package-shard-${{ matrix.shard }}
+          save-repository: ${{ contains(matrix.fixtures.*.name, 'Platform') }}
+          # A shard generates only its own fixtures, so the glob saves and
+          # restores exactly those.
+          lockfiles: spm/*/App/MODULE.bazel.lock
+
+      - name: Download Bazelize
+        uses: actions/download-artifact@v8
+        with:
+          name: bazelize
+
+      # Every `bazel` the fixtures run, the generator's plugin run included,
+      # reads ~/.bazelrc. Bazel restarts its server when the workspace changes
+      # and keeps the external repositories it already set up.
+      - name: Share One Output Base
+        run: echo "startup --output_base=$RUNNER_TEMP/bazel-output-base" >> "$HOME/.bazelrc"
+
+      - name: Integrate Fixtures
+        env:
+          FIXTURES: ${{ toJSON(matrix.fixtures) }}
+        run: .github/scripts/integrate-package.sh
