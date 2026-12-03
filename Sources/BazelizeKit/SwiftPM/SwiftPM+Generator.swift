@@ -235,7 +235,7 @@ extension SwiftPM {
         private func preparePackagesRoot() throws {
             if packagesDirectory.root.exists { try packagesDirectory.root.delete() }
             try packagesDirectory.root.mkpath()
-            try resourceBundleRulePath.write(Self.resourceBundleRule + "\n")
+            try resourceBundleRulePath.write(Bundle.swiftpmResourceBundle)
         }
 
         private func generate(_ package: Package) async throws {
