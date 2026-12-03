@@ -1,4 +1,5 @@
 import Foundation
+import Util
 
 // MARK: - Xcode.BuildSettings
 
@@ -229,16 +230,6 @@ extension Xcode.BuildSettings {
     /// `MACH_O_TYPE`: how a target's objects are linked — `staticlib` makes a
     /// framework target a static one, which has no bundle to load at runtime.
     public var machOType: MachOType? { self[.machOType].flatMap(MachOType.init(rawValue:)) }
-}
-
-extension StringProtocol {
-    /// Strips one layer of shell quoting.
-    fileprivate var unquoted: String {
-        for quote in ["'", "\""] where hasPrefix(quote) && hasSuffix(quote) && count > 1 {
-            return String(dropFirst().dropLast())
-        }
-        return String(self)
-    }
 }
 
 extension Xcode.BuildSettings {

@@ -8,6 +8,7 @@
 import BazelRules
 import Foundation
 import Starlark
+import Util
 
 extension Target {
     func generateObjcLibrary(_ builder: CodeBuilder, _ kit: Kit, fileFlags: FileCompilerPlan, aliasPublic: Bool = true) {

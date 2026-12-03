@@ -1,5 +1,6 @@
 import Foundation
 import PathKit
+import Util
 import Xcode
 import enum XcodeProj.BuildPhase
 import class XcodeProj.PBXBuildFile
@@ -57,22 +58,22 @@ struct TargetLoader {
         let buildPhases = native.buildPhases.map(Xcode.BuildPhase.init)
         let synchronizedFiles = synchronizedGroupFiles
 
-        let sourceFiles = unique(
+        let sourceFiles = (
             fileModels(from: sourceBuildFiles, buildPhase: .sources) +
                 synchronizedFiles.filter { file in
                     file.category == .source
-                }.map(\.file)) { "\($0.path ?? "")|\($0.buildPhase ?? "")" }
-        let headerFiles = unique(
+                }.map(\.file)).unique { "\($0.path ?? "")|\($0.buildPhase ?? "")" }
+        let headerFiles = (
             fileModels(from: headerBuildFiles, buildPhase: .headers) +
                 packageHeaders +
                 synchronizedFiles.filter { file in
                     file.category == .header
-                }.map(\.file)) { "\($0.path ?? "")|\($0.buildPhase ?? "")" }
-        let resourceFiles = unique(
+                }.map(\.file)).unique { "\($0.path ?? "")|\($0.buildPhase ?? "")" }
+        let resourceFiles = (
             fileModels(from: resourceBuildFiles, buildPhase: .resources) +
                 synchronizedFiles.filter { file in
                     file.category == .resource
-                }.map(\.file)) { "\($0.path ?? "")|\($0.buildPhase ?? "")" }
+                }.map(\.file)).unique { "\($0.path ?? "")|\($0.buildPhase ?? "")" }
         let frameworkFiles = fileModels(from: frameworkBuildFiles, buildPhase: .frameworks)
         let copyFiles = fileModels(from: copyBuildFiles, buildPhase: .copyFiles)
 
@@ -110,7 +111,7 @@ struct TargetLoader {
             resources: present(resourceFiles),
             frameworks: present(frameworkFiles),
             copyFiles: present(copyFiles),
-            others: present(unique(otherFiles) { "\($0.path ?? "")|\($0.buildPhase ?? "")" }),
+            others: present(otherFiles.unique { "\($0.path ?? "")|\($0.buildPhase ?? "")" }),
             missing: missing)
 
         return Xcode.Target(
@@ -234,7 +235,7 @@ struct TargetLoader {
             !excluded.contains(product.productName)
         }
 
-        let packageProducts = unique(productDependencies) { $0.productName }.map { dependency in
+        let packageProducts = productDependencies.unique { $0.productName }.map { dependency in
             Xcode.PackageProductDependency(
                 productName: dependency.productName,
                 package: dependency.package?.repositoryURL,
@@ -243,7 +244,7 @@ struct TargetLoader {
 
         return .init(
             targets: Set(targetDependencies).sorted(),
-            packageProducts: unique(packageProducts) { "\($0.productName)|\($0.package ?? "")" },
+            packageProducts: packageProducts.unique { "\($0.productName)|\($0.package ?? "")" },
             frameworks: Set(frameworks.compactMap { $0 }).sorted(),
             sdkDylibs: Set(sdkDylibs.compactMap { $0 }).sorted(),
             sdkFrameworks: Set(sdkFrameworks.compactMap { $0 }).sorted(),
@@ -356,7 +357,7 @@ struct TargetLoader {
             synchronizedFiles(in: group, membershipMode: .includeListed)
         }
 
-        return unique(explicit + inferred) { "\($0.path)|\($0.fullPath)|\($0.compilerFlags ?? "")" }
+        return (explicit + inferred).unique { "\($0.path)|\($0.fullPath)|\($0.compilerFlags ?? "")" }
     }
 
     private func synchronizedFiles(

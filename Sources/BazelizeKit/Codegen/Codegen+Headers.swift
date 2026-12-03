@@ -1,5 +1,6 @@
 import Foundation
 import PathKit
+import Util
 import Xcode
 
 /// Headers Xcode resolves through its implicit header map.

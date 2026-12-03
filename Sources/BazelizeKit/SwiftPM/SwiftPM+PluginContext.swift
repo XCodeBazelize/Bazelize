@@ -7,6 +7,7 @@
 
 import Foundation
 @preconcurrency import PathKit
+import Util
 import Xcode
 
 extension SwiftPM {

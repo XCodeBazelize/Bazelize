@@ -250,10 +250,3 @@ extension SwiftPM.Generator {
             conditional: conditions.map { ($0, byCondition[$0] ?? []) })
     }
 }
-
-extension Array {
-    /// `nil` rather than an empty attribute.
-    var nonEmpty: [Element]? {
-        isEmpty ? nil : self
-    }
-}

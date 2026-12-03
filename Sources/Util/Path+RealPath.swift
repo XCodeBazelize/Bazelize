@@ -13,7 +13,7 @@ extension String {
     ///
     /// Not `resolvingSymlinksInPath()`: that one drops a leading `/private`,
     /// which is the prefix `/tmp` resolves to.
-    var realPath: String {
+    public var realPath: String {
         if let resolved = realpath(self, nil) {
             defer { free(resolved) }
             return String(cString: resolved)
@@ -28,7 +28,7 @@ extension String {
 }
 
 extension Path {
-    var realPath: Path {
+    public var realPath: Path {
         Path(string.realPath)
     }
 }
