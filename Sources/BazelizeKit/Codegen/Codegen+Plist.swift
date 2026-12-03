@@ -50,13 +50,8 @@ extension Target {
     /// for being unresolvable still gets its build-setting default.
     func infoPlistKeys(project: borrowing Project) -> Set<String> {
         guard let content = plistContent(project: project) else { return [] }
-        guard let regex = try? NSRegularExpression(pattern: #"<key>([^<]+)</key>"#) else { return [] }
 
-        let matches = regex.matches(in: content, range: NSRange(content.startIndex..., in: content))
-        return Set(
-            matches.compactMap { match in
-                Range(match.range(at: 1), in: content).map { String(content[$0]) }
-            })
+        return Set(content.matches(of: #/<key>([^<]+)</key>/#).map { String($0.output.1) })
     }
 
     // MARK: Private
@@ -189,14 +184,16 @@ extension Target {
     private func isInvalidVersion(key: PlistKey?, value: String) -> Bool {
         guard let key, let pattern = Self.versionPatterns[key] else { return false }
         guard !value.contains("$(") else { return false }
-        return value.range(of: pattern, options: .regularExpression) == nil
+        return value.wholeMatch(of: pattern) == nil
     }
 
     /// What rules_apple accepts for each key, mirroring its `plisttool`.
-    private static let versionPatterns: [PlistKey: String] = [
-        .bundleVersion: #"^[0-9]+(\.[0-9]+){0,3}([a-z]+[0-9]{1,3})?$"#,
-        .bundleShortVersionString: #"^[0-9]+(\.[0-9]+){0,3}$"#,
-    ]
+    private static var versionPatterns: [PlistKey: Regex<Substring>] {
+        [
+            .bundleVersion: /[0-9]+(?:\.[0-9]+){0,3}(?:[a-z]+[0-9]{1,3})?/,
+            .bundleShortVersionString: /[0-9]+(?:\.[0-9]+){0,3}/,
+        ]
+    }
 
     /// A build setting is no better a source than the `Info.plist`: MacPass sets
     /// `CURRENT_PROJECT_VERSION` to `${CURRENT_PROJECT_VERSION}`, which is neither a
@@ -204,14 +201,16 @@ extension Target {
     private func version(_ value: String?, key: PlistKey) -> String? {
         guard let value, !value.isEmpty, !value.contains("$") else { return nil }
         guard let pattern = Self.versionPatterns[key] else { return value }
-        return value.range(of: pattern, options: .regularExpression) == nil ? nil : value
+        return value.wholeMatch(of: pattern) == nil ? nil : value
     }
 }
 
 extension String {
     /// Xcode accepts both `$(SETTING)` and `${SETTING}`, each with a modifier —
     /// `$(SETTING:default=value)` is the one that carries information.
-    static let buildSettingPattern = #"\$[({]([A-Za-z0-9_]+)(?::([^)}]*))?[)}]"#
+    static var buildSetting: Regex<(Substring, Substring, Substring?)> {
+        /\$[({]([A-Za-z0-9_]+)(?::([^)}]*))?[)}]/
+    }
 
     /// Variables `plisttool` substitutes itself; leaving them intact keeps
     /// rules_apple in charge of the bundle identity it also validates.
@@ -233,29 +232,19 @@ extension String {
         reserved: Set<String> = Self.plistToolVariables)
         -> String
     {
-        guard let regex = try? NSRegularExpression(pattern: Self.buildSettingPattern) else { return self }
-
-        let matches = regex.matches(in: self, range: NSRange(startIndex..., in: self))
         var result = self
 
-        for match in matches.reversed() {
-            guard
-                let wholeRange = Range(match.range(at: 0), in: self),
-                let keyRange = Range(match.range(at: 1), in: self)
-            else {
-                continue
-            }
-
-            let key = String(self[keyRange])
+        for match in matches(of: Self.buildSetting).reversed() {
+            let key = String(match.output.1)
             guard !reserved.contains(key) else { continue }
 
-            let modifier = Range(match.range(at: 2), in: self).map { String(self[$0]) }
+            let modifier = match.output.2.map(String.init)
             /// `$(KEY:default=value)` is the only modifier that answers what a
             /// missing setting is; any other one — `:lower`, say — leaves the
             /// reference as it was rather than pasting the modifier in.
             guard let value = settings[key] ?? modifier?.delete(prefix: "default=") else { continue }
 
-            result.replaceSubrange(wholeRange, with: value)
+            result.replaceSubrange(match.range, with: value)
         }
 
         return result
@@ -265,23 +254,13 @@ extension String {
     /// reaches the template fails analysis. Unresolved `${SETTING}` references are
     /// rewritten to the equivalent `$(SETTING)`, which `plisttool` also substitutes.
     fileprivate var escapedForPlistFragment: String {
-        guard let regex = try? NSRegularExpression(pattern: #"\$\{([A-Za-z0-9_]+)\}"#) else { return self }
-
-        return regex.stringByReplacingMatches(
-            in: self,
-            range: NSRange(startIndex..., in: self),
-            withTemplate: "\\$($1)")
+        replacing(/\$\{([A-Za-z0-9_]+)\}/) { "$(\($0.output.1))" }
     }
 
     /// `$(SETTING)` references left after resolution, excluding the ones
     /// `plisttool` substitutes itself.
     func hasUnresolvedBuildSettingReference(reserved: Set<String> = Self.plistToolVariables) -> Bool {
-        guard let regex = try? NSRegularExpression(pattern: Self.buildSettingPattern) else { return false }
-
-        return regex.matches(in: self, range: NSRange(startIndex..., in: self)).contains { match in
-            guard let keyRange = Range(match.range(at: 1), in: self) else { return false }
-            return !reserved.contains(String(self[keyRange]))
-        }
+        matches(of: Self.buildSetting).contains { !reserved.contains(String($0.output.1)) }
     }
 }
 

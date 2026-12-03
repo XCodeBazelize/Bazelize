@@ -107,17 +107,12 @@ extension String {
     /// spelling of the same.
     fileprivate var importedModuleNames: [String] {
         let patterns = [
-            #"@import\s+([A-Za-z_][A-Za-z0-9_]*)"#,
-            #"#\s*(?:import|include)\s+<([A-Za-z_][A-Za-z0-9_]*)/"#,
+            /@import\s+([A-Za-z_][A-Za-z0-9_]*)/,
+            /#\s*(?:import|include)\s+<([A-Za-z_][A-Za-z0-9_]*)\//,
         ]
 
-        return patterns.flatMap { pattern -> [String] in
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-
-            return regex.matches(in: self, range: NSRange(startIndex..., in: self)).compactMap { match in
-                guard let range = Range(match.range(at: 1), in: self) else { return nil }
-                return String(self[range])
-            }
+        return patterns.flatMap { pattern in
+            matches(of: pattern).map { String($0.output.1) }
         }
     }
 }

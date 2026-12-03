@@ -69,18 +69,9 @@ public struct RepoVersionTag: Sendable, Equatable {
     private let components: [Int]
 
     public init?(rawTag: String) {
-        let pattern = #"^v?(\d+)\.(\d+)\.(\d+)$"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let range = NSRange(rawTag.startIndex..<rawTag.endIndex, in: rawTag)
-        guard let match = regex.firstMatch(in: rawTag, range: range), match.numberOfRanges == 4 else {
-            return nil
-        }
+        guard let match = rawTag.wholeMatch(of: /v?(\d+)\.(\d+)\.(\d+)/) else { return nil }
 
-        let values = (1..<4).compactMap { index -> Int? in
-            guard let range = Range(match.range(at: index), in: rawTag) else { return nil }
-            return Int(rawTag[range])
-        }
-
+        let values = [match.output.1, match.output.2, match.output.3].compactMap { Int($0) }
         guard values.count == 3 else { return nil }
 
         components = values

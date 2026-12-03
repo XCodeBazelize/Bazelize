@@ -296,12 +296,6 @@ extension XCRemoteSwiftPackageReference.VersionRequirement {
 
 extension String {
     fileprivate var swiftPackageProductNames: [String] {
-        let pattern = #"\.library\s*\(\s*name:\s*"([^"]+)""#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-        let range = NSRange(startIndex..., in: self)
-        return regex.matches(in: self, range: range).compactMap { match in
-            guard let capture = Range(match.range(at: 1), in: self) else { return nil }
-            return String(self[capture])
-        }
+        matches(of: /\.library\s*\(\s*name:\s*"([^"]+)"/).map { String($0.output.1) }
     }
 }
