@@ -4,7 +4,9 @@ extension Target {
 
     func generateApplicationCode(_ builder: CodeBuilder, _ kit: Kit) throws {
         switch platformSDK {
-        case .iOS: buildIOS(builder, kit)
+        case .iOS:
+            if !isMacCatalystOnly { buildIOS(builder, kit) }
+            generateCatalystApplication(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
         case .watchOS: buildWatch(builder, kit)

@@ -6,6 +6,7 @@ load("@build_bazel_rules_apple//apple:visionos.bzl", "visionos_unit_test")
 load("@build_bazel_rules_apple//apple:watchos.bzl", "watchos_unit_test")
 load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
 load("//tools:apple_simulator_test.bzl", "apple_simulator_test")
+load("//tools:maccatalyst_unit_test.bzl", "maccatalyst_unit_test")
 
 swift_library(
     name = "Platform",
@@ -35,12 +36,12 @@ swift_library(
         ],
         "//conditions:default": [],
     }) + select({
-        "//conditions:default": [],
-        "@platforms//os:macos": [
+        "//Packages:swiftpm_platform_macos": [
             "-DMACOS_PLATFORM",
             "-Xcc",
             "-DMACOS_PLATFORM",
         ],
+        "//conditions:default": [],
     }) + select({
         "//Packages:swiftpm_platform_maccatalyst": [
             "-DMACCATALYST_PLATFORM",
@@ -357,6 +358,18 @@ macos_unit_test(
     ],
     deps = [
         ":PlatformTests_library",
+    ],
+)
+
+maccatalyst_unit_test(
+    name = "PlatformTests_maccatalyst",
+    bundle = ":PlatformTests.__internal__.__test_bundle",
+    ios_version = "16.0",
+    tags = [
+        "manual",
+    ],
+    visibility = [
+        "//visibility:public",
     ],
 )
 

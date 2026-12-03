@@ -63,6 +63,7 @@ extension Xcode.BuildSettings {
 
         case sdkRoot = "SDKROOT"
         case supportedPlatforms = "SUPPORTED_PLATFORMS"
+        case supportsMacCatalyst = "SUPPORTS_MACCATALYST"
         case iphoneOSDeploymentTarget = "IPHONEOS_DEPLOYMENT_TARGET"
         case macOSXDeploymentTarget = "MACOSX_DEPLOYMENT_TARGET"
         case tvOSDeploymentTarget = "TVOS_DEPLOYMENT_TARGET"

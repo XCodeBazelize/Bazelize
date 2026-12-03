@@ -293,10 +293,36 @@ compiles the visionOS Simulator and the iOS, tvOS, watchOS, and visionOS device
 bundles. CI boots no Simulator: the only tests that execute are macOS ones, the
 fixture's own and the SwiftPM fixtures', and the iOS test bundles of the Xcode
 fixture are built, not run. Compile-only jobs do not claim runtime execution.
-Mac Catalyst is not tested because Bazel cannot build it yet: apple_support
-defines the Catalyst constraint but no platform or toolchain for it. Generated
-Starlark is checked in the workspaces these jobs already generated, without
-resolving the entire fixture graph again in a separate lint job.
+Mac Catalyst is built and tested on the runner itself, with no Simulator. Bazel
+has no Catalyst platform (apple_support defines the constraint and no
+toolchain, rules_swift has no triple for it, rules_apple no bundle rule), so a
+generated rule asks the macOS toolchain for the `macabi` triple instead. The
+Xcode fixture builds `CatalystApp` and checks that its executable's Mach-O
+platform is `MACCATALYST`, and runs `CatalystKitTests`; the `Platform` package
+runs `PlatformTests_maccatalyst`. Generated Starlark is checked in the
+workspaces these jobs already generated, without resolving the entire fixture
+graph again in a separate lint job.
+
+### Mac Catalyst
+
+A target that supports Catalyst gets a second rule beside its iOS one, named
+`<Target>_maccatalyst`: an Xcode application or unit test with
+`SUPPORTS_MACCATALYST = YES`, or a SwiftPM test target of a package that lists
+`.macCatalyst` among its platforms. Ask for it by name; no `--config` is needed,
+and a wildcard does not build it.
+
+```sh
+bazel build //Targets/CatalystApp:CatalystApp_maccatalyst
+bazel test //Targets/CatalystKitTests:CatalystKitTests_maccatalyst
+bazel test //Packages/Platform:PlatformTests_maccatalyst
+```
+
+The rule is a transition onto the macOS toolchain with the `macabi` triple, the
+SDK's `iOSSupport` frameworks, and `//tools:catalyst` set. A SwiftPM `macOS`
+condition is false and a `macCatalyst` one true under it, as in SwiftPM. The
+macOS `xctest` refuses a Catalyst bundle, so a test runs under
+`DYLD_FORCE_PLATFORM=6`, which is how Xcode runs one. Not yet carried over:
+the iOS frameworks and extensions an application embeds, and a hosted test.
 
 Swift and Compatibility share one workflow-level `macos-validation` queue.
 Only one complete validation runs at a time across PRs, branch pushes, version

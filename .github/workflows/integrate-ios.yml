@@ -154,6 +154,26 @@ jobs:
         working-directory: fixture/iOS/App
         run: bazel test --test_output=errors //Targets/MacBundleTests
 
+      # Mac Catalyst has no Bazel platform. The generated rules build it with
+      # the macOS toolchain asked for the `macabi` triple, so what says it was
+      # built for Catalyst is the Mach-O platform of the executable.
+      - name: Build Catalyst Application
+        working-directory: fixture/iOS/App
+        run: |
+          bazel build //Targets/CatalystApp:CatalystApp_maccatalyst
+          archive=$(bazel cquery //Targets/CatalystApp:CatalystApp_maccatalyst --output=files | grep '\.zip$')
+          rm -rf "$RUNNER_TEMP/catalyst"
+          unzip -q "$archive" -d "$RUNNER_TEMP/catalyst"
+          binary="$RUNNER_TEMP/catalyst/CatalystApp.app/Contents/MacOS/CatalystApp"
+          platform=$(vtool -show-build "$binary" | awk '$1 == "platform" { print $2 }')
+          test "$platform" = MACCATALYST || { echo "CatalystApp is built for '$platform'" >&2; exit 1; }
+
+      # xctest only loads a Catalyst bundle as a Catalyst process, which the
+      # test rule arranges; it needs no Simulator.
+      - name: Run Catalyst Unit Test
+        working-directory: fixture/iOS/App
+        run: bazel test --test_output=errors //Targets/CatalystKitTests:CatalystKitTests_maccatalyst
+
       - name: Upload iOS Artifact
         uses: actions/upload-artifact@v7
         with:

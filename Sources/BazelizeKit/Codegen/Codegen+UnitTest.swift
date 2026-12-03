@@ -14,7 +14,9 @@ extension Target {
 
     func generateUnitTest(_ builder: CodeBuilder, _ kit: Kit) {
         switch platformSDK {
-        case .iOS: generateIOSUnitTest(builder, kit)
+        case .iOS:
+            if !isMacCatalystOnly { generateIOSUnitTest(builder, kit) }
+            generateCatalystUnitTest(builder, kit)
         case .macOS: generateMacUnitTest(builder, kit)
         case .tvOS: generateTVUnitTest(builder, kit)
         case .watchOS: generateWatchUnitTest(builder, kit)

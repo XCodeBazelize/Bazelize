@@ -16,7 +16,7 @@ extension Rules {
     public enum Workspace: String, LoadableRule {
         public var bzl: Starlark.Label {
             switch self {
-            case .apple_simulator_test, .asset_symbols:
+            case .apple_simulator_test, .asset_symbols, .maccatalyst_application, .maccatalyst_unit_test:
                 .init("//tools:\(rawValue).bzl")
             case .swiftpm_resource_bundle:
                 .init("//Packages:\(rawValue).bzl")
@@ -25,6 +25,10 @@ extension Rules {
 
         /// Runs a rules_apple test bundle in a non-iOS Apple Simulator.
         case apple_simulator_test
+        /// Builds an application the way Mac Catalyst builds an iOS one.
+        case maccatalyst_application
+        /// Runs the Mac Catalyst build of a macOS test bundle.
+        case maccatalyst_unit_test
         /// Generates Swift symbols for an asset catalog.
         case asset_symbols
         /// Materializes the resource bundle a standalone executable carries.
@@ -95,6 +99,43 @@ extension Rules.Workspace {
                 Attr.product_family(product_family)
                 Attr.runtime_platform(runtime_platform)
                 Attr.target_compatible_with(target_compatible_with.map { Starlark.Label.named($0) })
+                Attr.timeout(timeout)
+                Attr.visibility(visibility)
+            }
+        }
+
+        /// Builds an application for Mac Catalyst: `app`, a `macos_application`,
+        /// in the configuration Catalyst builds an iOS application with.
+        public static func maccatalyst_application(
+            name: String,
+            app: Starlark.Label,
+            ios_version: String,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Workspace.maccatalyst_application.call {
+                Attr.name(name)
+                Attr.app(app)
+                Attr.ios_version(ios_version)
+                Attr.visibility(visibility)
+            }
+        }
+
+        /// Runs the Mac Catalyst build of a macOS test bundle.
+        public static func maccatalyst_unit_test(
+            name: String,
+            bundle: Starlark.Label,
+            ios_version: String,
+            tags: [String]? = nil,
+            timeout: String? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Workspace.maccatalyst_unit_test.call {
+                Attr.name(name)
+                Attr.bundle(bundle)
+                Attr.ios_version(ios_version)
+                Attr.tags(tags)
                 Attr.timeout(timeout)
                 Attr.visibility(visibility)
             }

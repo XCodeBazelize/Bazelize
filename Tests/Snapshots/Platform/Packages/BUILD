@@ -43,7 +43,7 @@ selects.config_setting_group(
     match_any = [
         "//Packages:swiftpm_platform_ios",
         "//Packages:swiftpm_platform_maccatalyst",
-        "@platforms//os:macos",
+        "//Packages:swiftpm_platform_macos",
         "@platforms//os:tvos",
         "@platforms//os:visionos",
         "@platforms//os:watchos",
@@ -77,7 +77,15 @@ selects.config_setting_group(
 selects.config_setting_group(
     name = "swiftpm_platform_maccatalyst",
     match_all = [
-        "@platforms//os:ios",
-        "@apple_support//constraints:catalyst",
+        "@platforms//os:macos",
+        "//tools:catalyst_on",
+    ],
+)
+
+selects.config_setting_group(
+    name = "swiftpm_platform_macos",
+    match_all = [
+        "@platforms//os:macos",
+        "//tools:catalyst_off",
     ],
 )

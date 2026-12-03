@@ -30,6 +30,11 @@ extension Xcode.BuildSettings {
                 .compactMap { SDK(rawValue: String($0)) }
         }
 
+        /// `SUPPORTS_MACCATALYST`: the iOS target is also built for Mac Catalyst.
+        public var supportsMacCatalyst: Bool? {
+            settings[.supportsMacCatalyst].map { $0 == "YES" }
+        }
+
         public var iOS: String? {
             settings[.iphoneOSDeploymentTarget]
         }
