@@ -105,7 +105,7 @@ actor SDKFrameworks {
 extension String {
     /// `@import Accelerate;`, `#import <Accelerate/Accelerate.h>` and the `#include`
     /// spelling of the same.
-    fileprivate var importedModuleNames: [String] {
+    var importedModuleNames: [String] {
         let patterns = [
             /@import\s+([A-Za-z_][A-Za-z0-9_]*)/,
             /#\s*(?:import|include)\s+<([A-Za-z_][A-Za-z0-9_]*)\//,

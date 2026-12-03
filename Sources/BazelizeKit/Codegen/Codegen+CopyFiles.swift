@@ -270,7 +270,7 @@ extension Xcode.BuildPhase {
 
 extension String {
     /// `Resources/Scripts` names the rule `CopyFiles_Resources_Scripts`.
-    fileprivate var copyFilesRuleName: String {
+    var copyFilesRuleName: String {
         "\(Target.copyFilesRoot)_\(replacingOccurrences(of: "/", with: "_"))"
     }
 }
