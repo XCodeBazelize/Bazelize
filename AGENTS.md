@@ -57,6 +57,12 @@ APIs. Keep any shared execution helper behind the semantic command methods.
 Group operations in `Commands`; do not build a full wrapper type or framework
 for every CLI.
 
+A model that is plain data may be declared `~Copyable` when one owner holds it
+and everything else borrows it. `Xcode.Target` is the existing case: the
+`Project` that loaded it owns it, so its configurations, file lists, and
+dependencies are never duplicated. This is permission, not a requirement;
+models that are shared by value stay copyable.
+
 ## Issue language
 
 Every issue this repository files carries both English and 中文, in that order,
