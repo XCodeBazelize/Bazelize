@@ -65,17 +65,16 @@ facade, transitive linking, and packaging behaviour. Partial handling would
 still leave the product contract unclear, so this remains documented and is
 not scheduled.
 
-### A5. A build tool plugin's executable reads its resources — done, one case open
+### A5. A build tool plugin's executable reads its resources — done
 
 `bazel run //:plugins` carries each tool's resource bundle in the runner's
 runfiles, and the tool's `Bundle.module` accessor finds it there. Measured from
 a clean generated workspace with a tool that fails unless it reads its
 resource.
 
-One case is still wrong, issue #81: a path listed in both `exclude` and
-`resources` is a resource to SwiftPM and excluded here, so the target gets no
-bundle and no accessor. `spm/BuildToolPlugin`'s tool is declared that way and
-never reads its resources, which is why the fixture does not notice.
+A path listed in both `exclude` and `resources` stays a resource, as it does in
+SwiftPM (issue #81). `spm/BuildToolPlugin`'s tool declares its `tds` directory
+that way and reads it at run time, so the fixture would notice a regression.
 
 ### A6. Not fixing for now: configuration cannot select targets or disable generated features
 
@@ -305,3 +304,20 @@ workspace snapshot. Only after that can the lint gate reject format differences
 as well as lint warnings.
 
 Issue #48 proposed the opt-in and was closed as not planned.
+
+## D. Code organisation
+
+### D1. Shared helpers live outside `Util` — done
+
+`Xcode` and `XcodeLoader` depend on `Util`, which holds the one public
+definition of `delete(prefix:)`, `nonEmpty`, `toDictionary()` (keeping the first
+value of a duplicated key), `unique(by:)`, `unquoted`, and `realPath` (issue
+#159). The two pieces of Xcode-domain logic that were duplicated —
+`swiftPackageProductNames` and `resourceWrapperExtensions` — live once in
+`Xcode`, and `XcodeLoader` uses them (issue #160).
+
+`RepoEnumCore` deliberately stays independent of `Util`: `Util` imports `os` and
+`OSLog`, so it builds only on Apple platforms, while `RepoEnumCore` is written
+to also build with `FoundationNetworking`. Its one `fileprivate`
+`String.nilIfEmpty` stays there. `Bazel+PrebuiltBUILD.swift` keeps its private
+`unique(_:)` too: it also drops empty paths, so it is not the same helper.

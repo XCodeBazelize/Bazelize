@@ -55,16 +55,15 @@ alias 或 `swift_library_group`，也沒有 note 說 SwiftPM 原本要求的是 
 目前還沒有決定完整的 dylib rule、product facade、transitive linking 與 packaging
 契約。只做一部分仍會讓 product 語意不清楚，因此先留下紀錄、不排程修正。
 
-### A5. build tool plugin executable 讀得到自己的 resources —— 已完成，剩一種情況
+### A5. build tool plugin executable 讀得到自己的 resources —— 已完成
 
 `bazel run //:plugins` 會把每個工具的 resource bundle 帶進 runner 的 runfiles，
 工具的 `Bundle.module` accessor 會在那裡找到它。實測方式：從乾淨的生成 workspace
 執行一個讀不到 resource 就失敗的工具。
 
-還有一種情況不對，見 issue #81：同時列在 `exclude` 與 `resources` 的路徑，SwiftPM
-當成 resource，這裡卻當成被排除，所以 target 沒有 bundle 也沒有 accessor。
-`spm/BuildToolPlugin` 的工具正是這樣宣告，而且從不讀取自己的 resources，所以 fixture
-沒有發現。
+同時列在 `exclude` 與 `resources` 的路徑仍然是 resource，與 SwiftPM 相同（issue
+#81）。`spm/BuildToolPlugin` 的工具就這樣宣告它的 `tds` 目錄，並在執行期讀取，所以
+之後若退化，fixture 會發現。
 
 ### A6. 先不修：設定檔不能選 target，也不能關閉生成的功能
 
@@ -258,3 +257,18 @@ generation 代跑，需在 `--format` flag 與持久設定鍵之間擇一。實�
 才能同時擋格式差異與 lint warning。
 
 Issue #48 提過這個 opt-in，已以 not planned 關閉。
+
+## D. 程式碼組織
+
+### D1. 共用 helper 散落在 `Util` 之外 —— 已完成
+
+`Xcode` 與 `XcodeLoader` 依賴 `Util`，`Util` 只留一份 public 定義：`delete(prefix:)`、
+`nonEmpty`、`toDictionary()`（遇到重複 key 保留第一個值）、`unique(by:)`、
+`unquoted`、`realPath`（issue #159）。原本重複的兩段 Xcode 領域邏輯
+`swiftPackageProductNames` 與 `resourceWrapperExtensions`，現在只在 `Xcode` 有一份，
+`XcodeLoader` 直接使用（issue #160）。
+
+`RepoEnumCore` 刻意不依賴 `Util`：`Util` import 了 `os` 與 `OSLog`，只能在 Apple
+平台編譯，而 `RepoEnumCore` 是照可搭配 `FoundationNetworking` 編譯的方式寫的。它唯一
+的 `fileprivate` `String.nilIfEmpty` 留在原處。`Bazel+PrebuiltBUILD.swift` 的 private
+`unique(_:)` 也保留：它還會丟掉空路徑，不是同一個 helper。

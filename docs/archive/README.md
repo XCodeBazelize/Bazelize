@@ -15,4 +15,4 @@ CocoaPods 的研究筆記：讀 `Podfile`／`Podfile.lock`、把 pod 依賴對�
 | `Podfile.lock.md` | `Podfile.lock` 怎麼對應到當時的 `Pods.WORKSPACE` |
 | `Podfile+PodToBUILD.md` | 依賴如何映射成 `//Vendor/...` 標籤 |
 | `RxSwift+PodToBUILD.md` | PodToBUILD 對 RxSwift 產出的規則樣本 |
-| `Cocoapod_ZH.md` | 原本在 `docs/Dependecy_ZH.md` 裡的 Cocoapod 一節 |
+| `Cocoapod_ZH.md` | 原本在 `docs/Dependency_ZH.md` 裡的 Cocoapod 一節 |

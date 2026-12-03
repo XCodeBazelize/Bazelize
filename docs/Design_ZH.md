@@ -24,7 +24,7 @@
 
 ## 套件管理
 
-見 [Dependecy](Dependecy_ZH.md)
+見 [Dependency](Dependency_ZH.md)
 
 ---
 
