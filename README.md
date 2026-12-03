@@ -365,9 +365,11 @@ CI until the baseline is updated.
 ### Releases
 
 Stable tags use `MAJOR.MINOR.PATCH`, optionally prefixed with `v`. Before tagging,
-update `Sources/BazelizeKit/Bazel/Version.swift` and `Makefile` to the same numeric
-version through a reviewed PR, and merge it into `master`. Push the tag only
-after the intended changes are merged. A tag must point to a commit in `master`.
+set the numeric version in `Sources/BazelizeKit/Bazel/Version.swift` — the only
+place it is written, and what `bazelize --version` prints — through a reviewed PR,
+and merge it into `master`. Release fails if the binary's `--version` differs from
+the tag. Push the tag only after the intended changes are merged. A tag must point
+to a commit in `master`.
 
 Pushing a version tag starts Swift, Compatibility, and one Release workflow.
 Ordinary branch pushes and CI completions do not trigger Release. Release waits

@@ -1,15 +1,9 @@
-VERSION := 0.1.0
-
 .PHONY: install
 install: release
 	@sudo cp .build/release/bazelize /usr/local/bin
 
-.PHONY: syncVersion
-syncVersion: 
-	@sed -i '' 's|\(version = "\)\(.*\)\("\)|\1$(VERSION)\3|' Sources/BazelizeKit/Bazel/Version.swift
-
 .PHONY: release
-release: syncVersion
+release:
 	swift build -c release
 
 .PHONY: coherent
