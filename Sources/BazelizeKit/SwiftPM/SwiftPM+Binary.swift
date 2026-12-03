@@ -220,7 +220,7 @@ extension SwiftPM.Generator {
 
     /// A binary is an archive, a fat file wrapping one per architecture, or a
     /// Mach-O image whose type says whether it is a dylib.
-    private static func isStatic(binary: Data, offset: Int) -> Bool {
+    static func isStatic(binary: Data, offset: Int) -> Bool {
         guard let magic = binary.marker(at: offset) else { return false }
 
         switch magic {

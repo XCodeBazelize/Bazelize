@@ -162,7 +162,7 @@ extension Target {
                 continue
             }
 
-            if isInvalidVersion(key: plistKey, value: element.stringValue ?? "") {
+            if Self.isInvalidVersion(key: plistKey, value: element.stringValue ?? "") {
                 Log.codeGenerate.warning("""
                 Drop Info.plist key \(key.name, privacy: .public) of \
                 \(name, privacy: .public): value is not a valid version
@@ -181,7 +181,7 @@ extension Target {
     /// the real number in later — MacPass writes a literal `UNDEFINED`. rules_apple
     /// validates the format instead, so an unusable value is dropped and the
     /// build-setting default takes over.
-    private func isInvalidVersion(key: PlistKey?, value: String) -> Bool {
+    static func isInvalidVersion(key: PlistKey?, value: String) -> Bool {
         guard let key, let pattern = Self.versionPatterns[key] else { return false }
         guard !value.contains("$(") else { return false }
         return value.wholeMatch(of: pattern) == nil
@@ -198,7 +198,7 @@ extension Target {
     /// A build setting is no better a source than the `Info.plist`: MacPass sets
     /// `CURRENT_PROJECT_VERSION` to `${CURRENT_PROJECT_VERSION}`, which is neither a
     /// version nor something `plist_fragment` can carry.
-    private func version(_ value: String?, key: PlistKey) -> String? {
+    static func version(_ value: String?, key: PlistKey) -> String? {
         guard let value, !value.isEmpty, !value.contains("$") else { return nil }
         guard let pattern = Self.versionPatterns[key] else { return value }
         return value.wholeMatch(of: pattern) == nil ? nil : value
@@ -380,10 +380,10 @@ extension Target {
             /// `plisttool` cannot resolve these, and rules_apple rejects a bundle
             /// without them, so an unset setting falls back to Xcode's own template
             /// values instead of a literal `$(SETTING)`.
-            (.bundleVersion, version(currentVersion, key: .bundleVersion) ?? "1"),
+            (.bundleVersion, Self.version(currentVersion, key: .bundleVersion) ?? "1"),
             (.bundleExecutable, BuildSettings.Key.executableName.reference),
             (.bundleDevelopmentRegion, BuildSettings.Key.developmentLanguage.reference),
-            (.bundleShortVersionString, version(shortVersion, key: .bundleShortVersionString) ?? "1.0"),
+            (.bundleShortVersionString, Self.version(shortVersion, key: .bundleShortVersionString) ?? "1.0"),
         ]
         // The legacy watch app and WatchKit extension rules do not supply
         // the product's package type to plisttool.

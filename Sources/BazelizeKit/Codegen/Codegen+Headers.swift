@@ -102,12 +102,16 @@ extension Target {
         #/[A-Za-z_][A-Za-z0-9_]*(=[A-Za-z0-9_./+-]*)?/#
     }
 
+    /// Whether a definition survives as a `-D` flag, rather than needing the header.
+    static func isPlainDefine(_ definition: String) -> Bool {
+        definition.wholeMatch(of: plainDefine) != nil
+    }
+
     private var definitions: (plain: [String], quoted: [String]) {
         let all = prefer(\.preprocessorDefinitions) ?? []
-        let plainDefine = Self.plainDefine
         return (
-            plain: all.filter { $0.wholeMatch(of: plainDefine) != nil },
-            quoted: all.filter { $0.wholeMatch(of: plainDefine) == nil })
+            plain: all.filter(Self.isPlainDefine),
+            quoted: all.filter { !Self.isPlainDefine($0) })
     }
 
     var definesHeader: String? {
