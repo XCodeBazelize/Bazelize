@@ -290,7 +290,7 @@ extension String {
     /// A synchronized root group lists the files inside an asset catalog rather
     /// than the catalog, and the catalog is what `actool` compiles and what the
     /// rules take as an attribute.
-    fileprivate static let resourceWrapperExtensions: Set = [
+    package static let resourceWrapperExtensions: Set = [
         "bundle",
         "docc",
         "icon",
