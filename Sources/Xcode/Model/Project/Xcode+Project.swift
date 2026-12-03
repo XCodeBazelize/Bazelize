@@ -212,7 +212,7 @@ private struct BorrowedEncoding: Encodable {
 }
 
 extension String {
-    fileprivate var swiftPackageProductNames: [String] {
+    package var swiftPackageProductNames: [String] {
         matches(of: /\.library\s*\(\s*name:\s*"([^"]+)"/).map { String($0.output.1) }
     }
 }

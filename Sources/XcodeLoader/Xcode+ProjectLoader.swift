@@ -293,9 +293,3 @@ extension XCRemoteSwiftPackageReference.VersionRequirement {
         }
     }
 }
-
-extension String {
-    fileprivate var swiftPackageProductNames: [String] {
-        matches(of: /\.library\s*\(\s*name:\s*"([^"]+)"/).map { String($0.output.1) }
-    }
-}

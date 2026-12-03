@@ -315,18 +315,8 @@ extension PBXFileElement {
 }
 
 extension String {
-    /// Directories Xcode treats as one resource, whatever they contain.
-    fileprivate static let resourceWrapperExtensions: Set = [
-        "bundle",
-        "docc",
-        "icon",
-        "mlpackage",
-        "scnassets",
-        "xcassets",
-        "xcdatamodeld",
-        "xcstickers",
-    ]
-
+    /// Whether a directory above the file is one Xcode treats as a single
+    /// resource, whatever the file inside it is called.
     fileprivate var isInsideResourceWrapper: Bool {
         split(separator: "/").dropLast().contains { component in
             let suffix = component.split(separator: ".").last.map(String.init) ?? ""
