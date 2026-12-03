@@ -113,7 +113,7 @@ extension Target {
 }
 
 extension String {
-    fileprivate var droppingSourcesPrefix: String {
+    var droppingSourcesPrefix: String {
         hasPrefix("Sources/") ? String(dropFirst("Sources/".count)) : self
     }
 }
