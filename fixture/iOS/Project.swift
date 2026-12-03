@@ -285,6 +285,15 @@ let project = Project(
             sources: ["MacBundle/**/*.swift"],
             resources: [.folderReference(path: "MacBundle/Resources")],
             settings: settings()),
+        .target(
+            name: "MacBundleTests",
+            destinations: .macOS,
+            product: .unitTests,
+            bundleId: "com.bazel.MacBundleTests",
+            deploymentTargets: .macOS("13.0"),
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MacBundleTests/**/*.swift"],
+            settings: settings()),
         target(
             "Static",
             product: .staticLibrary,
