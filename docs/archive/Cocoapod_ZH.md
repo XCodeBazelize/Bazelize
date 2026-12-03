@@ -1,6 +1,6 @@
 ### 套件管理(Cocoapod)
 
-> 封存：研究筆記，bazelize 沒有實作。原本在 `docs/Dependecy_ZH.md` 的
+> 封存：研究筆記，bazelize 沒有實作。原本在 `docs/Dependency_ZH.md` 的
 > 「常見的套件管理」之下，與 Carthage／SPM 兩節並列。以下文字原樣保留。
 
 ```ruby
