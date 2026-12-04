@@ -86,6 +86,9 @@ jobs:
                 programs: |
                   //Packages/CommandPlugin:hello
               - name: DependencyShape
+              - name: DynamicLibrary
+                programs: |
+                  //Packages/DynamicLibrary:dynamic-probe
               - name: ExecutableResource
                 programs: |
                   //Packages/ExecutableResource:resource-probe

@@ -26,15 +26,6 @@ macOS 上 SwiftPM 的 library 與 test resource bundle 是
 差異都逐項列在 `.github/scripts/bundle-differences.json`；未列出或已消失的差異會讓
 CI 失敗。
 
-### A4. 待實驗：dynamic library product 會變成一般 library
-
-manifest 仍帶著 `{"library": ["dynamic"]}`，但 `PackageProduct.kind` 把所有 library
-product 都折成 `.library`。所以生成的 product 與 automatic library 一樣，只是一個
-alias 或 `swift_library_group`，也沒有 note 說 SwiftPM 原本要求的是 dynamic library。
-
-目前還沒有決定完整的 dylib rule、product facade、transitive linking 與 packaging
-契約。實驗就是選定一種做法，看它留下哪些仍不清楚的地方。
-
 ### A8. app 內嵌的 iOS product type 有兩種情況未解
 
 App Clip、iMessage extension、sticker pack、tvOS app extension 與 iMessage app 都會

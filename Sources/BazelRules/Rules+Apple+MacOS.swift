@@ -388,6 +388,7 @@ extension Rules.Apple.MacOS {
         /// Builds a `macos_unit_test` target.
         public static func macos_unit_test(
             name: String,
+            additional_contents: [String: String]? = nil,
             data: Starlark.Value? = nil,
             deps: Starlark.Value? = nil,
             env: [String: String]? = nil,
@@ -402,6 +403,7 @@ extension Rules.Apple.MacOS {
         {
             Rules.Apple.MacOS.macos_unit_test.call {
                 Attr.name(name)
+                if let additional_contents, !additional_contents.isEmpty { Attr.additional_contents(additional_contents) }
                 Attr.data(data)
                 Attr.deps(deps)
                 Attr.env(env)

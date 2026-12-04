@@ -18,7 +18,7 @@ extension Rules {
             switch self {
             case .apple_simulator_test, .asset_symbols, .maccatalyst_application, .maccatalyst_unit_test:
                 .init("//tools:\(rawValue).bzl")
-            case .swiftpm_resource_bundle:
+            case .swiftpm_resource_bundle, .swiftpm_dynamic_library:
                 .init("//Packages:\(rawValue).bzl")
             }
         }
@@ -33,6 +33,9 @@ extension Rules {
         case asset_symbols
         /// Materializes the resource bundle a standalone executable carries.
         case swiftpm_resource_bundle
+        /// The facade of a dynamic library product: the modules of its targets for
+        /// whoever compiles against it, and the dylib for whoever links it.
+        case swiftpm_dynamic_library
     }
 }
 
@@ -154,6 +157,24 @@ extension Rules.Workspace {
                 Attr.archive(archive)
                 Attr.bundle_name(bundle_name)
                 Attr.tags(tags)
+            }
+        }
+
+        /// The product a consumer names when SwiftPM links a library as a dylib.
+        public static func swiftpm_dynamic_library(
+            name: String,
+            deps: Starlark.Value,
+            dylib: Starlark.Label,
+            tags: [String]? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Workspace.swiftpm_dynamic_library.call {
+                Attr.name(name)
+                Attr.deps(deps)
+                Attr.dylib(dylib)
+                Attr.tags(tags)
+                Attr.visibility(visibility)
             }
         }
     }

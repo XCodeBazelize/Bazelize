@@ -71,11 +71,29 @@ extension SwiftPM {
         package let targets: [String]
         /// `{"library": ["automatic"]}`, `{"executable": null}`, `{"plugin": null}`.
         package let type: [String: AnyDecodable?]
+        /// How a library product asked to be linked: `automatic`, `static`
+        /// or `dynamic`. Empty for a product that is not a library.
+        package let linkage: [String]
+
+        package init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: AnyKey.self)
+            name = try container.decode(String.self, forKey: AnyKey("name"))
+            targets = try container.decode([String].self, forKey: AnyKey("targets"))
+            type = try container.decode([String: AnyDecodable?].self, forKey: AnyKey("type"))
+            let library = try? container.decode([String: [String]?].self, forKey: AnyKey("type"))
+            linkage = library?["library"].flatMap { $0 } ?? []
+        }
 
         package var kind: ProductKind {
             if type.keys.contains("executable") { return .executable }
             if type.keys.contains("plugin") { return .plugin }
             return .library
+        }
+
+        /// A library SwiftPM links as a dylib for whoever depends on the product,
+        /// rather than compiling its targets into that consumer.
+        package var isDynamicLibrary: Bool {
+            kind == .library && linkage.contains("dynamic")
         }
     }
 

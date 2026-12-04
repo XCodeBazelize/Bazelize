@@ -211,6 +211,10 @@ enum Attr {
         value.map { "developer_platform" => $0 }
     }
 
+    static func dylib(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
+        value.map { "dylib" => $0 }
+    }
+
     static func device_type(_ value: String?) -> Starlark.Statement.Argument? {
         value.map { "device_type" => $0 }
     }
@@ -325,6 +329,10 @@ enum Attr {
 
     static func linkstatic(_ value: Bool?) -> Starlark.Statement.Argument? {
         value.map { "linkstatic" => $0 }
+    }
+
+    static func linkshared(_ value: Bool?) -> Starlark.Statement.Argument? {
+        value.map { "linkshared" => $0 }
     }
 
     static func local_versions(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
