@@ -275,6 +275,41 @@ let project = Project(
             ]),
             sources: ["WatchKinds/Extension/**/*.swift"],
             settings: settings(["APPLICATION_EXTENSION_API_ONLY": "YES"])),
+        /// Xcode's watch-only container: no code, a copy of the platform's
+        /// `MessagesApplicationStub`, and the watch app in `Watch/`. Tuist has no
+        /// such product, so `prepare-xcode-fixture.py` retypes this target.
+        target(
+            "WatchContainer",
+            product: .app,
+            sources: [],
+            dependencies: [.target(name: "WatchContainerWatch")],
+            settings: ["ASSETCATALOG_COMPILER_APPICON_NAME": "MessagesApplicationStub"]),
+        .target(
+            name: "WatchContainerWatch",
+            destinations: [.appleWatch],
+            product: .watch2App,
+            bundleId: "com.bazel.WatchContainer.watchkitapp",
+            deploymentTargets: .watchOS("9.0"),
+            infoPlist: .extendingDefault(with: [
+                "WKCompanionAppBundleIdentifier": "com.bazel.WatchContainer",
+            ]),
+            dependencies: [.target(name: "WatchContainerExtension")],
+            settings: settings()),
+        .target(
+            name: "WatchContainerExtension",
+            destinations: [.appleWatch],
+            product: .watch2Extension,
+            bundleId: "com.bazel.WatchContainer.watchkitapp.watchkitextension",
+            deploymentTargets: .watchOS("9.0"),
+            infoPlist: .extendingDefault(with: [
+                "NSExtension": [
+                    "NSExtensionPointIdentifier": "com.apple.watchkit",
+                    "NSExtensionAttributes": ["WKAppBundleIdentifier": "com.bazel.WatchContainer.watchkitapp"],
+                ],
+                "WKExtensionDelegateClassName": "$(PRODUCT_MODULE_NAME).ExtensionDelegate",
+            ]),
+            sources: ["WatchKinds/Extension/**/*.swift"],
+            settings: settings(["APPLICATION_EXTENSION_API_ONLY": "YES"])),
         .target(
             name: "MacBundle",
             destinations: .macOS,

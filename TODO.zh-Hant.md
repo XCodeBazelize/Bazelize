@@ -51,14 +51,6 @@ App Clip、iMessage extension、sticker pack、tvOS app extension 與 iMessage a
   `xcodebuild` 可以 build，生成的 `ios_imessage_application` 也能用 Bazel build，
   結構相同——extension 在 `PlugIns`，外加 stub 執行檔。CI 裡沒有重複這個驗證。
 
-### A9. 待實驗：watch-only iOS container 不生成
-
-Xcode 將平台的 `MessagesApplicationStub` 複製進 container（`watch2AppContainer`），
-而非連結出執行檔。生成的 `ios_application` 會因缺少 `_main` 而連結失敗，無法忠實
-重現這種 stub 打包。generator 會發出 note，仍照常生成內部 watch app，讓它可以獨立
-build。container 沒有 CI fixture；Xcode build 與 Bazel 連結失敗已手動驗證。要支援它，
-需要能打包平台 stub 的 rule，而非自行編造 `main`；實驗就是寫出這樣的 rule。
-
 ## B. 覆蓋率
 
 ### B2. 待實驗：`.xcmappingmodel`，從 Xcode 產生的 mapping model 開始

@@ -25,7 +25,10 @@ final class PluginApple: PluginBuiltin {
                 Rules.Builtin.Rule.single_version_override(
                     module_name: "rules_apple",
                     version: dep.rawValue,
-                    patches: ["//\(Self.mixedAppIconsPatchDirectory):mixed_app_icons.patch"],
+                    patches: [
+                        "//\(Self.mixedAppIconsPatchDirectory):mixed_app_icons.patch",
+                        "//\(Self.mixedAppIconsPatchDirectory):watch_app_container.patch",
+                    ],
                     patch_strip: 1))
         }
         builder.custom("""
@@ -42,10 +45,13 @@ final class PluginApple: PluginBuiltin {
         return [
             .init(
                 path: "\(Self.mixedAppIconsPatchDirectory)/BUILD",
-                content: "exports_files([\"mixed_app_icons.patch\"])\n"),
+                content: "exports_files([\"mixed_app_icons.patch\", \"watch_app_container.patch\"])\n"),
             .init(
                 path: "\(Self.mixedAppIconsPatchDirectory)/mixed_app_icons.patch",
                 content: Self.mixedAppIconsPatch),
+            .init(
+                path: "\(Self.mixedAppIconsPatchDirectory)/watch_app_container.patch",
+                content: Self.watchAppContainerPatch),
         ]
     }
 

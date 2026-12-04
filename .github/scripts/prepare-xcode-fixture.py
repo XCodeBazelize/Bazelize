@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare Tuist's copy destinations and watchOS Intents product type for Xcode."""
+"""Prepare Tuist's copy destinations and the product types it cannot express for Xcode."""
 
 import json
 from pathlib import Path
@@ -9,6 +9,13 @@ import subprocess
 
 PROJECT = Path(__file__).resolve().parents[2] / 'fixture/iOS/Example.xcodeproj/project.pbxproj'
 
+RETYPED = {
+    'WatchCompanionIntents': ('com.apple.product-type.app-extension',
+                              'com.apple.product-type.app-extension.intents-service'),
+    'WatchContainer': ('com.apple.product-type.application',
+                       'com.apple.product-type.application.watchapp2-container'),
+}
+
 
 def main():
     model = json.loads(subprocess.check_output(
@@ -16,21 +23,24 @@ def main():
     contents = PROJECT.read_text()
     changed = 0
     for identifier, value in model['objects'].items():
-        # Tuist has no Intents service product. Retype the watchOS fixture so
-        # both Xcode and Bazel exercise the actual product, not a generic extension.
-        if value.get('isa') == 'PBXNativeTarget' and value.get('name') == 'WatchCompanionIntents':
-            old = 'productType = "com.apple.product-type.app-extension";'
-            new = 'productType = "com.apple.product-type.app-extension.intents-service";'
+        # Tuist has no Intents service or watch app container product. Retype
+        # these fixtures so both Xcode and Bazel exercise the actual product,
+        # not a generic extension or application.
+        if value.get('isa') == 'PBXNativeTarget' and value.get('name') in RETYPED:
+            name = value['name']
+            old, new = RETYPED[name]
+            old = f'productType = "{old}";'
+            new = f'productType = "{new}";'
             block = re.compile(rf'(?ms)^([ \t]*){re.escape(identifier)}(?: /\* [^\n]* \*/)? = \{{\n.*?^\1\}};')
             def retype(match):
                 target = match.group(0)
                 if old not in target and new not in target:
-                    raise RuntimeError('Unexpected product type for WatchCompanionIntents')
+                    raise RuntimeError(f'Unexpected product type for {name}')
                 return target.replace(old, new)
             contents, count = block.subn(retype, contents)
             if count != 1:
-                raise RuntimeError('Expected exactly one WatchCompanionIntents target')
-            changed += value.get('productType') != 'com.apple.product-type.app-extension.intents-service'
+                raise RuntimeError(f'Expected exactly one {name} target')
+            changed += value.get('productType') != RETYPED[name][1]
         if value.get('isa') != 'PBXCopyFilesBuildPhase' or 'dstPath' in value:
             continue
         # The decoded object identifies the one generated OpenStep block to edit;

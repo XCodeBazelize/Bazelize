@@ -59,17 +59,6 @@ apps are generated. Two cases are not, and both are to try:
   builds with Bazel into the same layout — the extension in `PlugIns` and the
   stub executable. Nothing in CI repeats that.
 
-### A9. To try: a watch-only iOS container is not generated
-
-Xcode copies its platform's `MessagesApplicationStub` into the container
-(`watch2AppContainer`) rather than linking an executable. The generated
-`ios_application` failed to link with an undefined `_main`; it cannot faithfully
-reproduce that stub packaging. The generator emits a note and still generates the
-contained watch app, which can be built independently. This container has no CI
-fixture; its Xcode build and the Bazel link failure were verified manually.
-Support needs a rule that bundles the platform stub, not a fabricated `main`;
-the experiment is to write one.
-
 ## B. Coverage
 
 ### B2. To try: `.xcmappingmodel`, from a mapping model Xcode generates
