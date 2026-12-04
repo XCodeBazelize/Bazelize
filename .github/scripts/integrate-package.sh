@@ -251,10 +251,10 @@ if [ "$name" = TargetResource ]; then
     done
 fi
 
-# One generated library is compiled through two platform configurations: each
-# gets its own settings and only iOS gets the conditional target. Optimized iOS
-# keeps the platform condition but drops the debug half of a combined
-# condition.
+# One generated library is compiled through three configurations: macOS, iOS
+# and Mac Catalyst. Each gets its own settings and only iOS gets the conditional
+# target. Optimized iOS keeps the platform condition but drops the debug half of
+# a combined condition.
 if [ "$name" = Platform ]; then
     phase "Test platform conditions"
     bazel build //Packages/Platform:Platform --platforms=@apple_support//platforms:ios_sim_arm64
@@ -274,6 +274,21 @@ if [ "$name" = Platform ]; then
 
     grep -q -- '-DIOS_PLATFORM' <<< "$ios_opt" || fail "optimized iOS compile lacks -DIOS_PLATFORM"
     if grep -q -- '-DIOS_DEBUG' <<< "$ios_opt"; then fail "optimized iOS compile has -DIOS_DEBUG"; fi
+
+    # Catalyst is the macOS toolchain with the `macabi` triple, so the OS
+    # constraint holds and the flag the test rule sets is what tells the two
+    # apart: Catalyst takes its own setting and target, never macOS's or iOS's.
+    # `aquery` lists every configuration the server has analyzed, so `$mac` is
+    # only the macOS build because it was taken before Catalyst was analyzed.
+    phase "Test as Mac Catalyst"
+    catalyst=$(bazel aquery 'mnemonic("SwiftCompile", deps(//Packages/Platform:PlatformTests_maccatalyst))')
+    grep -q -- '-DMACCATALYST_PLATFORM' <<< "$catalyst" || fail "Catalyst compile lacks -DMACCATALYST_PLATFORM"
+    grep -q 'Sources/MacCatalystOnly/MacCatalystOnly.swift' <<< "$catalyst" || fail "Catalyst compile lacks the Catalyst-only target"
+    grep -q -- 'macabi' <<< "$catalyst" || fail "Catalyst compile does not target macabi"
+    if grep -q -- '-DMACOS_PLATFORM' <<< "$catalyst"; then fail "Catalyst compile has -DMACOS_PLATFORM"; fi
+    if grep -q -- '-DIOS_PLATFORM' <<< "$catalyst"; then fail "Catalyst compile has -DIOS_PLATFORM"; fi
+    if grep -q -- 'MACCATALYST_PLATFORM' <<< "$mac"; then fail "macOS compile has -DMACCATALYST_PLATFORM"; fi
+    bazel test --test_output=errors //Packages/Platform:PlatformTests_maccatalyst
 fi
 
 # A program is not a test: the rules that build one carry `manual`, so `//...`

@@ -301,6 +301,22 @@ extension SwiftPM.Generator {
                     srcs: ["\(name).sh"]))
         }
 
+        /// Whether a build is a Mac Catalyst one. Bazel builds Catalyst with the
+        /// macOS toolchain, so the OS constraint cannot say; `tools/maccatalyst.bzl`
+        /// sets this flag in the configuration it builds for.
+        builder.call(
+            Rules.Config.Rule.bool_flag(
+                name: "catalyst",
+                build_setting_default: false,
+                visibility: .public))
+        for (name, value) in [("catalyst_on", "true"), ("catalyst_off", "false")] {
+            builder.call(
+                Rules.Builtin.Rule.config_setting(
+                    name: name,
+                    flag_values: [":catalyst": value],
+                    visibility: .public))
+        }
+
         try toolsDirectory.build.write(builder.build())
 
         try writeBazelWrapper(to: bazelWrapperPath)

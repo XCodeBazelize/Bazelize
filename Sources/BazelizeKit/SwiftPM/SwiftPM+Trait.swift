@@ -97,9 +97,8 @@ extension SwiftPM.Generator {
         guard !names.isEmpty else { return nil }
 
         let labels = Set(names.map { name -> String in
-            /// Bazel models Catalyst as iOS plus its own target environment,
-            /// so the OS constraint alone would incorrectly satisfy an iOS
-            /// SwiftPM condition while compiling for Catalyst.
+            /// A Catalyst build is never an iOS one, so an iOS condition is
+            /// false in it whatever the target environment constraint says.
             if name == "ios" {
                 let device = "swiftpm_platform_ios_device"
                 conditionGroups[device] = [
@@ -119,13 +118,24 @@ extension SwiftPM.Generator {
                 return "//\(PluginSwiftPM.packagesDirectory):\(group)"
             }
 
-            /// Catalyst is iOS APIs in the Catalyst target environment, not a
-            /// separate standard OS constraint.
+            /// A Catalyst build is a macOS build to Bazel: the macOS toolchain
+            /// asked for the `macabi` triple. The OS constraint holds in both,
+            /// so the flag `tools/maccatalyst.bzl` sets is what tells them
+            /// apart, as `PackageDescription` tells `.macOS` from `.macCatalyst`.
+            if name == "macos" {
+                let group = "swiftpm_platform_macos"
+                conditionGroups[group] = [
+                    "@platforms//os:macos",
+                    Bazel.MacCatalystTransition.flagOff,
+                ]
+                return "//\(PluginSwiftPM.packagesDirectory):\(group)"
+            }
+
             if name == "maccatalyst" {
                 let group = "swiftpm_platform_maccatalyst"
                 conditionGroups[group] = [
-                    "@platforms//os:ios",
-                    "@apple_support//constraints:catalyst",
+                    "@platforms//os:macos",
+                    Bazel.MacCatalystTransition.flagOn,
                 ]
                 return "//\(PluginSwiftPM.packagesDirectory):\(group)"
             }

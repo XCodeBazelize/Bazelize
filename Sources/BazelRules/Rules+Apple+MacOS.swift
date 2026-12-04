@@ -41,6 +41,7 @@ extension Rules.Apple.MacOS {
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
             strings: Starlark.Value? = nil,
+            tags: [String]? = nil,
             visibility: Starlark.Statement.Argument.Visibility? = nil)
             -> Starlark.Statement.Call
         {
@@ -58,6 +59,7 @@ extension Rules.Apple.MacOS {
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
                 Attr.strings(strings)
+                Attr.tags(tags)
                 Attr.visibility(visibility)
             }
         }
@@ -394,6 +396,7 @@ extension Rules.Apple.MacOS {
             runner: Starlark.Label? = nil,
             test_filter: String? = nil,
             test_host: Starlark.Label? = nil,
+            tags: [String]? = nil,
             visibility: Starlark.Statement.Argument.Visibility? = nil)
             -> Starlark.Statement.Call
         {
@@ -407,6 +410,7 @@ extension Rules.Apple.MacOS {
                 Attr.runner(runner)
                 Attr.test_filter(test_filter)
                 Attr.test_host(test_host)
+                Attr.tags(tags)
                 Attr.visibility(visibility)
             }
         }

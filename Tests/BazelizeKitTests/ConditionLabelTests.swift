@@ -38,7 +38,7 @@ struct ConditionLabelTests {
         #expect(label == "//\(packages):swiftpm_platform_linux_or_macos")
         #expect(
             generator.platformGroups["swiftpm_platform_linux_or_macos"]
-                == ["@platforms//os:linux", "@platforms//os:macos"])
+                == ["//\(packages):swiftpm_platform_macos", "@platforms//os:linux"])
     }
 
     @Test
@@ -66,8 +66,10 @@ struct ConditionLabelTests {
                 == ["@platforms//os:ios", "@apple_support//constraints:simulator"])
     }
 
+    /// Bazel builds Catalyst with the macOS toolchain, so the OS constraint holds
+    /// in both and the Catalyst flag is what tells them apart.
     @Test
-    func catalystIsIOSInItsOwnTargetEnvironment() {
+    func catalystIsMacOSWithTheCatalystFlagOn() {
         let generator = SwiftPMFixture.generator()
 
         let label = generator.platformCondition(["macCatalyst"])
@@ -75,7 +77,31 @@ struct ConditionLabelTests {
         #expect(label == "//\(packages):swiftpm_platform_maccatalyst")
         #expect(
             generator.conditionGroups["swiftpm_platform_maccatalyst"]
-                == ["@platforms//os:ios", "@apple_support//constraints:catalyst"])
+                == ["@platforms//os:macos", "//tools:catalyst_on"])
+    }
+
+    @Test
+    func macOSIsMacOSWithTheCatalystFlagOff() {
+        let generator = SwiftPMFixture.generator()
+
+        let label = generator.platformCondition(["macos"])
+
+        #expect(label == "//\(packages):swiftpm_platform_macos")
+        #expect(
+            generator.conditionGroups["swiftpm_platform_macos"]
+                == ["@platforms//os:macos", "//tools:catalyst_off"])
+    }
+
+    @Test(arguments: [
+        ("13.0", "10.15"),
+        ("13.1", "10.15"),
+        ("14.0", "11.0"),
+        ("16.2", "13.2"),
+        ("18.4", "15.4"),
+        ("26.0", "26.0"),
+    ])
+    func aCatalystDeploymentTargetIsTheMacOSReleaseItShips(iOS: String, macOS: String) {
+        #expect(Target.catalystMacOSVersion(iOS: iOS) == macOS)
     }
 
     @Test

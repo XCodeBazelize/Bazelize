@@ -39,6 +39,10 @@ enum Attr {
         value.map { "alwayslink" => $0 }
     }
 
+    static func app(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
+        value.map { "app" => $0 }
+    }
+
     static func app_clips(_ value: [Starlark.Label]?) -> Starlark.Statement.Argument? {
         value.map { "app_clips" => $0 }
     }
@@ -301,6 +305,10 @@ enum Attr {
 
     static func interface_library(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
         value.map { "interface_library" => $0 }
+    }
+
+    static func ios_version(_ value: String?) -> Starlark.Statement.Argument? {
+        value.map { "ios_version" => $0 }
     }
 
     static func jre_deps(_ value: Starlark.Value?) -> Starlark.Statement.Argument? {

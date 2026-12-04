@@ -94,6 +94,21 @@ extension SwiftPM.Generator {
                 minimum_os_version: deployment.required(package, platform: .macOS),
                 target_compatible_with: ["@platforms//os:macos"],
                 visibility: .public))
+
+        /// A package that names Mac Catalyst has it tested: the macOS bundle,
+        /// built the way Catalyst builds an iOS one and run as a Catalyst
+        /// process. `manual`, so a wildcard does not compile the package a
+        /// second time.
+        if let catalyst = package.manifest.platforms.first(where: { $0.apple == .macCatalyst }) {
+            builder.call(
+                Rules.Workspace.Rule.maccatalyst_unit_test(
+                    name: "\(name)_maccatalyst",
+                    bundle: .named(":\(name).__internal__.__test_bundle"),
+                    ios_version: catalyst.version ?? SwiftPM.ApplePlatform.macCatalyst.swiftPMFloor,
+                    tags: Self.manual,
+                    visibility: .public))
+        }
+
         builder.call(
             Rules.Apple.IOS.Rule.ios_unit_test(
                 name: "\(name)_ios_simulator",

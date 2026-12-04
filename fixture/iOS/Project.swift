@@ -294,6 +294,37 @@ let project = Project(
             infoPlist: .extendingDefault(with: [:]),
             sources: ["MacBundleTests/**/*.swift"],
             settings: settings()),
+        /// Mac Catalyst: an application, the library it links, and a test of
+        /// that library. `SUPPORTS_MACCATALYST` is what makes the generator write
+        /// the `_maccatalyst` rules beside the iOS ones.
+        .target(
+            name: "CatalystKit",
+            destinations: [.macCatalyst],
+            product: .staticLibrary,
+            bundleId: "com.bazel.CatalystKit",
+            deploymentTargets: deploymentTargets,
+            sources: ["CatalystKit/**/*.swift"],
+            settings: settings()),
+        .target(
+            name: "CatalystApp",
+            destinations: [.macCatalyst],
+            product: .app,
+            bundleId: "com.bazel.CatalystApp",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["CatalystApp/**/*.swift"],
+            dependencies: [.target(name: "CatalystKit")],
+            settings: settings()),
+        .target(
+            name: "CatalystKitTests",
+            destinations: [.macCatalyst],
+            product: .unitTests,
+            bundleId: "com.bazel.CatalystKitTests",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .default,
+            sources: ["CatalystKitTests/**/*.swift"],
+            dependencies: [.target(name: "CatalystKit")],
+            settings: settings()),
         target(
             "Static",
             product: .staticLibrary,

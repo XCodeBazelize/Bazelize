@@ -28,6 +28,9 @@ public final class Kit {
     lazy var prebuilt = Bazel.PrebuiltBuild(outputRoot)
     lazy var assetSymbols = Bazel.AssetSymbols(outputRoot)
     lazy var appleSimulatorTest = Bazel.AppleSimulatorTest(outputRoot)
+    lazy var macCatalystTransition = Bazel.MacCatalystTransition(outputRoot)
+    lazy var macCatalystUnitTest = Bazel.MacCatalystUnitTest(outputRoot)
+    lazy var macCatalystApplication = Bazel.MacCatalystApplication(outputRoot)
     lazy var targetsBuild = project.targets.indices.map { index in
         Bazel.TargetBuild(outputRoot, project.targets[index], at: index)
     }
@@ -232,6 +235,9 @@ extension Kit {
         try assetSymbols.path.parent().mkpath()
         try appleSimulatorTest.write()
         try assetSymbols.write()
+        try macCatalystTransition.write()
+        try macCatalystUnitTest.write()
+        try macCatalystApplication.write()
     }
 
     private func generateRoadmap() throws {
