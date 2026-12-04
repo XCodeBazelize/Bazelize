@@ -11,45 +11,6 @@ bazelize 的 SwiftPM 這一側還沒做的事，以及為什麼。fixture corpus
 
 ## A. 產生器行為
 
-### A3. 待實驗：讓 resource bundle 與 Xcode 的一致，不再扁平
-
-macOS 上 SwiftPM 的 library 與 test resource bundle 是
-`Bundle.bundle/Contents/Resources/…`；rules_apple 在所有平台都刻意產扁平的
-`Bundle.bundle/…`，那是 iOS 的形狀。實測過：`Bundle.module.infoDictionary` 與
-各種 `url(forResource:)` 查找在兩邊答案相同，只有自己手拼
-`Contents/Resources` 路徑的程式碼會看見差異。要對齊這些 bundle 形狀就得放棄
-`apple_resource_bundle` 自己組 bundle。實驗就是在 macOS 上這樣做，再與 Xcode 建出來的
-結果比較。
-
-`Compare Resource Bundles` 會明確留下這個實體 layout 差異，再正規化 resource root，
-雙向比較 library 與 test bundles。其他已知的 metadata、mode 與 compiler output
-差異都逐項列在 `.github/scripts/bundle-differences.json`；未列出或已消失的差異會讓
-CI 失敗。
-
-### A8. app 內嵌的 iOS product type 有兩種情況未解
-
-App Clip、iMessage extension、sticker pack、tvOS app extension 與 iMessage app 都會
-生成。還沒解決的兩種，都待實驗：
-
-- **一般 app 裡的 sticker pack 會被拿掉。** Xcode 可以把 sticker pack 嵌進任何 app
-  的 `PlugIns`；但 rules_apple 的 `ios_application.extensions` 只接受
-  `IosExtensionBundleInfo`，而 `ios_sticker_pack_extension` 不提供它。generator
-  會照樣寫出 sticker pack 自己的 rule，並發一則 note 說明；`ProductKinds` 就會印出
-  這則 note。
-- **iMessage app 沒有 fixture。** Tuist 沒有對應
-  `com.apple.product-type.application.messages` 的 product。這部分是手動驗證的：
-  把一個 Tuist 專案的 target 在 `project.pbxproj` 裡改成這個類型並拿掉原始碼後，
-  `xcodebuild` 可以 build，生成的 `ios_imessage_application` 也能用 Bazel build，
-  結構相同——extension 在 `PlugIns`，外加 stub 執行檔。CI 裡沒有重複這個驗證。
-
-### A9. 待實驗：watch-only iOS container 不生成
-
-Xcode 將平台的 `MessagesApplicationStub` 複製進 container（`watch2AppContainer`），
-而非連結出執行檔。生成的 `ios_application` 會因缺少 `_main` 而連結失敗，無法忠實
-重現這種 stub 打包。generator 會發出 note，仍照常生成內部 watch app，讓它可以獨立
-build。container 沒有 CI fixture；Xcode build 與 Bazel 連結失敗已手動驗證。要支援它，
-需要能打包平台 stub 的 rule，而非自行編造 `main`；實驗就是寫出這樣的 rule。
-
 ## B. 覆蓋率
 
 ### B2. 待實驗：`.xcmappingmodel`，從 Xcode 產生的 mapping model 開始

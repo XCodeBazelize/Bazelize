@@ -74,6 +74,15 @@ Each issue states what is observably wrong, the direction a fix would take, and
 the acceptance criteria that decide when it is done. An acceptance criterion
 names behavior that can be run, not the shape of the code that produces it.
 
+## Pull request language
+
+Every pull request this repository opens carries both English and 中文 in its
+title and its body, in that order. The title reads `English / 中文`; the body's
+two halves are separated by `---`. Both halves say the same thing: what changed
+and why, how it was verified, what was not verified, and the line that closes or
+references the issue (`Closes #44`, `Refs #44`). A reader of either language gets
+the whole description, never a summary of the other half.
+
 ## Generated workspace ownership
 
 Bazelize preserves the workspace root. Never replace or delete it wholesale:

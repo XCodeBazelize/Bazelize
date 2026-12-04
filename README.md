@@ -393,9 +393,10 @@ cache service or paid storage increase is configured.
 
 CI also compares controlled bundles against their native builds. The
 `TargetResource` fixture compares SwiftPM's library and test resource bundles
-with the generated `apple_resource_bundle` outputs; macOS's
-`Contents/Resources` wrapper is normalized, while every logical resource,
-property-list value, node type, and stable byte is compared in both directions.
+with the generated macOS bundles, which share SwiftPM's
+`Contents/Resources` layout (the other platforms keep `apple_resource_bundle`'s
+flat one); every resource, property-list value, node type, and stable byte is
+compared in both directions.
 The fixture's `MacBundle.bundle` similarly compares the complete Xcode and
 `macos_bundle` product trees, including the executable's architectures, build
 platform, dependencies, exported symbols, and rpaths. Known differences are
@@ -422,19 +423,24 @@ on an Ubuntu runner for the latest push run of each required workflow for the
 exact tag and SHA to succeed, then starts macOS packaging. Missing or pending
 validation waits until it completes or the six-hour gate timeout expires; failed
 or cancelled validation fails the gate and cannot publish.
-Release downloads the universal binary from that verified Swift run, checks
-both architectures and `--version`, and packages it with a SHA-256 checksum.
-It downloads the draft release's assets and verifies the checksum and executable
+Release downloads the arm64 binary from that verified Swift run, builds the x86_64
+one from the same commit, one architecture at a time, and joins the two with
+`lipo -create` into a universal one. It checks that each binary holds exactly the
+architectures its name says and that every slice reports the tag's version
+(x86_64 runs under Rosetta), then packages each with a SHA-256 checksum.
+It downloads the draft release's assets and verifies the checksums and executables
 before making the release public. A failed download or smoke check leaves the
 release as a draft. After fixing or re-running failed tag CI, re-run Release to
 retry publication; an already published release is not overwritten.
 
-The assets are `bazelize-macos-universal.tar.gz` and `SHA256SUMS`. To verify and
-extract a download, place both files in the same directory and run:
+The assets are `bazelize-macos-arm64.tar.gz`, `bazelize-macos-x86_64.tar.gz`,
+`bazelize-macos-universal.tar.gz` and `SHA256SUMS`. To verify and extract a
+download, place `SHA256SUMS` and the archive you want in the same directory and
+run (`--ignore-missing` skips the archives you did not download):
 
 ```sh
-shasum -a 256 -c SHA256SUMS
-tar -xzf bazelize-macos-universal.tar.gz
+shasum -a 256 -c --ignore-missing SHA256SUMS
+tar -xzf bazelize-macos-universal.tar.gz   # or -arm64 / -x86_64
 ./bazelize --version
 ```
 

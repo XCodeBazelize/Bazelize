@@ -1,10 +1,11 @@
 load("@build_bazel_rules_apple//apple:ios.bzl", "ios_unit_test")
-load("@build_bazel_rules_apple//apple:macos.bzl", "macos_unit_test")
-load("@build_bazel_rules_apple//apple:resources.bzl", "apple_resource_bundle")
+load("@build_bazel_rules_apple//apple:macos.bzl", "macos_bundle", "macos_unit_test")
+load("@build_bazel_rules_apple//apple:resources.bzl", "apple_resource_bundle", "apple_resource_group")
 load("@build_bazel_rules_apple//apple:tvos.bzl", "tvos_unit_test")
 load("@build_bazel_rules_apple//apple:visionos.bzl", "visionos_unit_test")
 load("@build_bazel_rules_apple//apple:watchos.bzl", "watchos_unit_test")
 load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
+load("//Packages:swiftpm_resource_bundle.bzl", "swiftpm_resource_bundle")
 load("//tools:apple_simulator_test.bzl", "apple_simulator_test")
 load("//tools:maccatalyst_unit_test.bzl", "maccatalyst_unit_test")
 
@@ -307,6 +308,53 @@ apple_resource_bundle(
     ],
 )
 
+macos_bundle(
+    name = "PlatformTestsResourcesRunfilesArchive",
+    bundle_extension = "bundle",
+    bundle_id = "org.swift.Platform_PlatformTests",
+    bundle_name = "Platform_PlatformTests",
+    infoplists = [
+        "Generated/PlatformTestsResourceBundle-Info.plist",
+    ],
+    minimum_os_version = "13.0",
+    resources = glob(
+        [
+            "Sources/PlatformTests/Fixtures/**",
+        ],
+        allow_empty = True,
+    ),
+    tags = [
+        "manual",
+    ],
+)
+
+swiftpm_resource_bundle(
+    name = "PlatformTestsResourcesRunfiles",
+    archive = ":PlatformTestsResourcesRunfilesArchive",
+    bundle_name = "Platform_PlatformTests",
+    tags = [
+        "manual",
+    ],
+)
+
+apple_resource_group(
+    name = "PlatformTestsResourcesMacOS",
+    structured_resources = [
+        ":PlatformTestsResourcesRunfiles",
+    ],
+)
+
+alias(
+    name = "PlatformTestsResourcesByPlatform",
+    actual = select({
+        "//conditions:default": ":PlatformTestsResources",
+        "@platforms//os:macos": ":PlatformTestsResourcesMacOS",
+    }),
+    tags = [
+        "manual",
+    ],
+)
+
 swift_library(
     name = "PlatformTests_library",
     package_name = "Platform",
@@ -332,7 +380,7 @@ swift_library(
         "6",
     ],
     data = [
-        ":PlatformTestsResources",
+        ":PlatformTestsResourcesByPlatform",
     ],
     module_name = "PlatformTests",
     tags = [

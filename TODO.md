@@ -14,51 +14,6 @@ experiment: the pull request that settles it removes the item.
 
 ## A. Generator behaviour
 
-### A3. To try: make a resource bundle match Xcode's, not flat
-
-On macOS SwiftPM produces library and test resource bundles as
-`Bundle.bundle/Contents/Resources/…`; rules_apple produces a flat
-`Bundle.bundle/…` on every platform by design, which is the iOS shape.
-Measured: `Bundle.module.infoDictionary` and every `url(forResource:)` lookup
-answer the same on both, and only code that builds `Contents/Resources` paths
-by hand would notice. Aligning those bundle shapes means not using
-`apple_resource_bundle` and assembling them ourselves. The experiment is to do
-that for macOS and compare the result with what Xcode builds.
-
-`Compare Resource Bundles` keeps that physical layout difference explicit, then
-normalizes the resource root and compares the library and test bundles in both
-directions. Other known metadata, mode, and compiler-output differences are
-individually named in `.github/scripts/bundle-differences.json`; an unlisted or
-stale difference fails CI.
-
-### A8. Two iOS product types an app embeds are left open
-
-App Clips, iMessage extensions, sticker packs, tvOS app extensions and iMessage
-apps are generated. Two cases are not, and both are to try:
-
-- **A sticker pack inside an ordinary app is left out of it.** Xcode embeds one
-  in any app's `PlugIns`; rules_apple's `ios_application.extensions` accepts only
-  `IosExtensionBundleInfo`, which `ios_sticker_pack_extension` does not provide.
-  The generator writes the sticker pack's own rule and says so in a note;
-  `ProductKinds` is the case that prints it.
-- **An iMessage app has no fixture.** Tuist has no product for
-  `com.apple.product-type.application.messages`. It was verified by hand: a
-  Tuist project whose target was retyped in `project.pbxproj` and stripped of
-  sources builds with `xcodebuild`, and its generated `ios_imessage_application`
-  builds with Bazel into the same layout — the extension in `PlugIns` and the
-  stub executable. Nothing in CI repeats that.
-
-### A9. To try: a watch-only iOS container is not generated
-
-Xcode copies its platform's `MessagesApplicationStub` into the container
-(`watch2AppContainer`) rather than linking an executable. The generated
-`ios_application` failed to link with an undefined `_main`; it cannot faithfully
-reproduce that stub packaging. The generator emits a note and still generates the
-contained watch app, which can be built independently. This container has no CI
-fixture; its Xcode build and the Bazel link failure were verified manually.
-Support needs a rule that bundles the platform stub, not a fabricated `main`;
-the experiment is to write one.
-
 ## B. Coverage
 
 ### B2. To try: `.xcmappingmodel`, from a mapping model Xcode generates

@@ -19,6 +19,10 @@ enum Attr {
         value.map { "actual" => $0 }
     }
 
+    static func actual(_ value: Starlark.Value?) -> Starlark.Statement.Argument? {
+        value.map { "actual" => $0 }
+    }
+
     static func additional_contents(_ value: [String: String]?) -> Starlark.Statement.Argument? {
         value.map { "additional_contents" => $0 }
     }

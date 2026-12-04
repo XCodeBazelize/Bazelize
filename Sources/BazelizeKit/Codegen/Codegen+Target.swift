@@ -74,13 +74,8 @@ extension Target {
             generateStrings(builder, kit)
             generateWatch2Application(builder, kit)
         case .watch2AppContainer:
-            /// Xcode copies the platform's `MessagesApplicationStub` in as the
-            /// container's executable; `ios_application` links one of its own
-            /// and has nothing to link. The watch app it carries is generated.
-            kit.note("""
-            \(name) is not generated: a watch app container's executable is Xcode's \
-            MessagesApplicationStub, which no rules_apple rule bundles in an iOS app.
-            """)
+            generateStrings(builder, kit)
+            generateWatchAppContainer(builder, kit)
         case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension:
             generateBundleProduct(builder, kit)
         /// Xcode defines an Intents extension for watchOS only.

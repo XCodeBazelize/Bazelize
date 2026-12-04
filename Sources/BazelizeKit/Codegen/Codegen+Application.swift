@@ -70,12 +70,6 @@ extension Target {
 
     private func buildIOS(_ builder: CodeBuilder, _ kit: Kit) {
         let icons = appIconSelection(project: kit.project)
-        for stickerPack in embeddedStickerPackNames(project: kit.project) {
-            kit.note("""
-            \(name) embeds the sticker pack \(stickerPack), which is left out of it: rules_apple embeds a \
-            sticker pack only in an iMessage app, never in an application.
-            """)
-        }
         let watchApplication = embeddedWatchApplication(project: kit.project, kit)
         builder.call(
             Rules.Apple.IOS.Rule.ios_application(
@@ -237,6 +231,60 @@ extension Target {
                 },
                 visibility: .public))
     }
+
+    /// A watch-only container is what Xcode builds for a watch app the iPhone
+    /// never installs code for: its executable is a copy of the platform's
+    /// `MessagesApplicationStub`, which `ios_imessage_application` packages and
+    /// `ios_application` cannot. The patched rule takes the watch app where an
+    /// iMessage app takes its extension.
+    func generateWatchAppContainer(_ builder: CodeBuilder, _ kit: Kit) {
+        guard let watchApplication = embeddedWatchApplication(project: kit.project, kit) else {
+            kit.note("""
+            \(name) is not generated: a watch app container carries a watch app, and it carries none.
+            """)
+            return
+        }
+
+        builder.call(
+            Rules.Plist.Rule.plist_fragment(
+                name: "plist_container",
+                ext: "plist",
+                template: Starlark.tripleQuoted(Self.watchOnlyContainerPlist),
+                visibility: .private))
+        builder.call(
+            Rules.Apple.IOS.Rule.ios_imessage_application(
+                name: name,
+                app_icons: appIcons(project: kit.project),
+                bundle_id: bundleIdentifier(project: kit.project),
+                entitlements: entitlementsLabel(project: kit.project),
+                families: deviceFamilies,
+                infoplists: .build {
+                    plistFile(kit)
+                    plist_auto
+                    plistDefault(kit)
+                    ":plist_container"
+                },
+                minimum_os_version: prefer(\.platform.iOS),
+                resources: .build {
+                    bundleResources(project: kit.project)
+                },
+                strings: .build {
+                    if !allStrings.isEmpty {
+                        ":Strings"
+                    }
+                },
+                visibility: .public,
+                watch_application: watchApplication))
+    }
+
+    /// The keys Xcode adds to a container's `Info.plist` for its product type.
+    private static let watchOnlyContainerPlist = """
+    <key>ITSWatchOnlyContainer</key>
+    <true/>
+    <key>LSApplicationLaunchProhibited</key>
+    <true/>
+
+    """
 
     /// A watchOS 2 app has no code: it is the WatchKit extension it carries,
     /// which rules_apple takes as `extension`. One that carries none, or

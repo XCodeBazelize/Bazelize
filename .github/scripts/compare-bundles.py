@@ -3,9 +3,7 @@
 
 The comparison is symmetric: a missing, extra, structurally different, or
 content-different entry fails unless that exact difference has a documented
-baseline entry. SwiftPM resource bundles have two platform layouts, so their
-physical wrapper is normalized while their logical resource contents are
-compared.
+baseline entry.
 """
 
 import argparse
@@ -39,24 +37,6 @@ def node_kind(path: Path) -> str:
     if path.is_dir():
         return "directory"
     return "file"
-
-
-def resource_entries(root: Path) -> tuple[dict[str, Path], str]:
-    contents = root / "Contents"
-    resources = contents / "Resources"
-    if resources.is_dir():
-        payload = resources
-        info_plist = contents / "Info.plist"
-        layout = "wrapped"
-    else:
-        payload = root
-        info_plist = root / "Info.plist"
-        layout = "flat"
-
-    entries = entries_below(payload)
-    if info_plist.is_file():
-        entries["Info.plist"] = info_plist
-    return entries, layout
 
 
 def entries_below(root: Path) -> dict[str, Path]:
@@ -463,11 +443,6 @@ def main() -> int:
         help="the bundle produced by the generated Bazel workspace",
     )
     parser.add_argument(
-        "--swiftpm-resource",
-        action="store_true",
-        help="compare logical contents across wrapped and flat resource layouts",
-    )
-    parser.add_argument(
         "--baseline",
         type=Path,
         help="documented differences accepted for this bundle",
@@ -494,17 +469,8 @@ def main() -> int:
             )
         )
 
-    if arguments.swiftpm_resource:
-        reference, reference_layout = resource_entries(arguments.reference)
-        generated, generated_layout = resource_entries(arguments.generated)
-        if reference_layout != generated_layout:
-            print(
-                "::notice::accepted SwiftPM resource layout difference: "
-                f"reference is {reference_layout}, generated is {generated_layout}"
-            )
-    else:
-        reference = entries_below(arguments.reference)
-        generated = entries_below(arguments.generated)
+    reference = entries_below(arguments.reference)
+    generated = entries_below(arguments.generated)
 
     differences += compare_entries(reference, generated)
     if arguments.entitlements:

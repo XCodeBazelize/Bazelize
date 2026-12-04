@@ -230,9 +230,9 @@ if [ "$name" = DeploymentFloor ]; then
     bazel build //Packages/DeploymentFloor:FloorProbe
 fi
 
-# SwiftPM's macOS resource bundle is wrapped in Contents/Resources while
-# apple_resource_bundle is flat. Compare their logical resource roots, and
-# require every other observed difference to stay in the documented baseline.
+# SwiftPM's macOS resource bundle is `Contents/{Info.plist,Resources}`, and so is
+# the generated one. Compare the complete trees, and require every observed
+# difference to stay in the documented baseline.
 if [ "$name" = TargetResource ]; then
     phase "Compare resource bundles"
     bazel build //Packages/TargetResource:TargetResourceTests
@@ -246,7 +246,6 @@ if [ "$name" = TargetResource ]; then
         "$root/.github/scripts/compare-bundles.py" \
             --reference "$reference" \
             --generated "$generated/TargetResourceTests.xctest/Contents/Resources/$bundle_name" \
-            --swiftpm-resource \
             --baseline "$root/.github/scripts/bundle-differences.json"
     done
 fi
