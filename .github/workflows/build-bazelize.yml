@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   artifact:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -18,29 +18,21 @@ jobs:
       - name: SPM Cache
         uses: ./.github/actions/swift-cache
         with:
-          group: root-native-release
+          group: root-arm64-release
           path: .build
           dependencies: ${{ hashFiles('Package.resolved') }}
 
-      # One architecture at a time, on the native build system, joined by `lipo`.
-      # Two `--arch` flags make SwiftPM use `swiftbuild`, which on Xcode 26.6
-      # generates nothing for `.embedInCode`: `PackageResources`, the type
-      # BazelizeKit reads its embedded rules through, is then not in scope.
+      # arm64 only, built where it runs, with the build system SwiftPM picks.
+      # `--arch` is not passed: asking for two architectures at once makes
+      # SwiftPM use `swiftbuild`, which on Xcode 26.6 generates no
+      # `PackageResources` for `.embedInCode`, so BazelizeKit does not compile.
       - name: Build Bazelize
         id: build
         run: |
-          bin() { swift build -c release --build-system native --arch "$1" --show-bin-path; }
-          for arch in arm64 x86_64; do
-            swift build -c release --build-system native --arch "$arch"
-            test -x "$(bin "$arch")/bazelize"
-          done
-          binary="$RUNNER_TEMP/bazelize-universal/bazelize"
-          mkdir -p "$(dirname "$binary")"
-          lipo -create -output "$binary" "$(bin arm64)/bazelize" "$(bin x86_64)/bazelize"
-          case "$(lipo -archs "$binary")" in
-            "arm64 x86_64"|"x86_64 arm64") ;;
-            *) echo "Expected arm64 and x86_64 CLI slices" >&2; exit 1 ;;
-          esac
+          swift build -c release
+          binary="$(swift build -c release --show-bin-path)/bazelize"
+          test -x "$binary"
+          test "$(lipo -archs "$binary")" = arm64 || { echo "Expected an arm64 CLI" >&2; exit 1; }
           echo "binary=$binary" >> "$GITHUB_OUTPUT"
 
       - name: Upload Bazelize
