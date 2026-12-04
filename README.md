@@ -347,13 +347,12 @@ fixture reports its own result in its shard's job summary. Workflow queueing
 does not reserve hosted runners: GitHub can still cancel a job before any steps
 run if its runner pool is exhausted.
 
-Host tests, universal artifact builds, local SwiftPM fixtures, and compile-only
-SDK variants use `macos-26-intel` with Xcode 26.6 selected explicitly. The
-artifact is checked for both arm64 and x86_64 slices before upload. Controlled
-bundle comparison, the Xcode fixture lanes, and the Xcode 27 JSON lane retain
-their ARM runners. Shared caches include the runner architecture and toolchain, so an
-Intel job does not restore ARM build outputs. This moves portable work off the
-constrained hosted ARM pool without dropping fixture or SDK coverage.
+Host tests run on `macos-26-intel` with Xcode 26.6 selected explicitly. The CLI
+artifact is arm64 only, built once on `macos-26` and checked before upload, and
+every job that runs it (the local SwiftPM fixtures, the compile-only SDK
+variants, controlled bundle comparison, the Xcode fixture lanes, and the Xcode
+27 JSON lane) is on an ARM runner. Shared caches include the runner architecture
+and toolchain, so a job restores only outputs of its own architecture.
 
 The Xcode-format parity check generates independent workspace roots and preserves
 both roots. It compares all generated files and executable bits, excluding only
