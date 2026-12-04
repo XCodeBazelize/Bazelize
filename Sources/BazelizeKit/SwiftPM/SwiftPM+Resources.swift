@@ -154,7 +154,7 @@ extension SwiftPM.Generator {
             ? resources.nonEmpty.map { self.files(matching: $0, allowEmpty: true) }
             : .build { groups.map { Starlark.Label.named(":\($0)") } }
 
-        let runfilesLabel = emit(
+        let emitted = emit(
             ResourceRule(
                 name: name,
                 bundle: bundle,
@@ -171,8 +171,8 @@ extension SwiftPM.Generator {
                 target: target.name,
                 package: package.directory,
                 bundle: bundle,
-                label: ":\(name)",
-                runfilesLabel: runfilesLabel,
+                label: emitted.label,
+                runfilesLabel: emitted.runfiles,
                 root: root,
                 kind: kind,
                 mixed: isMixed(target, in: package),

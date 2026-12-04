@@ -1,10 +1,11 @@
 load("@build_bazel_rules_apple//apple:ios.bzl", "ios_unit_test")
-load("@build_bazel_rules_apple//apple:macos.bzl", "macos_unit_test")
+load("@build_bazel_rules_apple//apple:macos.bzl", "macos_bundle", "macos_unit_test")
 load("@build_bazel_rules_apple//apple:resources.bzl", "apple_resource_bundle", "apple_resource_group")
 load("@build_bazel_rules_apple//apple:tvos.bzl", "tvos_unit_test")
 load("@build_bazel_rules_apple//apple:visionos.bzl", "visionos_unit_test")
 load("@build_bazel_rules_apple//apple:watchos.bzl", "watchos_unit_test")
 load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
+load("//Packages:swiftpm_resource_bundle.bzl", "swiftpm_resource_bundle")
 load("//tools:apple_simulator_test.bzl", "apple_simulator_test")
 
 apple_resource_group(
@@ -59,6 +60,51 @@ apple_resource_bundle(
     ],
 )
 
+macos_bundle(
+    name = "TargetResourceResourcesRunfilesArchive",
+    bundle_extension = "bundle",
+    bundle_id = "org.swift.TargetResource_TargetResource",
+    bundle_name = "TargetResource_TargetResource",
+    infoplists = [
+        "Generated/TargetResourceResourceBundle-Info.plist",
+    ],
+    minimum_os_version = "12.0",
+    resources = [
+        ":TargetResourceResourcesCopied0",
+        ":TargetResourceResourcesProcessed",
+    ],
+    tags = [
+        "manual",
+    ],
+)
+
+swiftpm_resource_bundle(
+    name = "TargetResourceResourcesRunfiles",
+    archive = ":TargetResourceResourcesRunfilesArchive",
+    bundle_name = "TargetResource_TargetResource",
+    tags = [
+        "manual",
+    ],
+)
+
+apple_resource_group(
+    name = "TargetResourceResourcesMacOS",
+    structured_resources = [
+        ":TargetResourceResourcesRunfiles",
+    ],
+)
+
+alias(
+    name = "TargetResourceResourcesByPlatform",
+    actual = select({
+        "//conditions:default": ":TargetResourceResources",
+        "@platforms//os:macos": ":TargetResourceResourcesMacOS",
+    }),
+    tags = [
+        "manual",
+    ],
+)
+
 swift_library(
     name = "TargetResource",
     package_name = "TargetResource",
@@ -83,7 +129,7 @@ swift_library(
         "6",
     ],
     data = [
-        ":TargetResourceResources",
+        ":TargetResourceResourcesByPlatform",
     ],
     module_name = "TargetResource",
     tags = [
@@ -107,6 +153,53 @@ apple_resource_bundle(
         ],
         allow_empty = True,
     ),
+    tags = [
+        "manual",
+    ],
+)
+
+macos_bundle(
+    name = "TargetResourceTestsResourcesRunfilesArchive",
+    bundle_extension = "bundle",
+    bundle_id = "org.swift.TargetResource_TargetResourceTests",
+    bundle_name = "TargetResource_TargetResourceTests",
+    infoplists = [
+        "Generated/TargetResourceTestsResourceBundle-Info.plist",
+    ],
+    minimum_os_version = "12.0",
+    resources = glob(
+        [
+            "Sources/TargetResourceTests/Fixtures/**",
+        ],
+        allow_empty = True,
+    ),
+    tags = [
+        "manual",
+    ],
+)
+
+swiftpm_resource_bundle(
+    name = "TargetResourceTestsResourcesRunfiles",
+    archive = ":TargetResourceTestsResourcesRunfilesArchive",
+    bundle_name = "TargetResource_TargetResourceTests",
+    tags = [
+        "manual",
+    ],
+)
+
+apple_resource_group(
+    name = "TargetResourceTestsResourcesMacOS",
+    structured_resources = [
+        ":TargetResourceTestsResourcesRunfiles",
+    ],
+)
+
+alias(
+    name = "TargetResourceTestsResourcesByPlatform",
+    actual = select({
+        "//conditions:default": ":TargetResourceTestsResources",
+        "@platforms//os:macos": ":TargetResourceTestsResourcesMacOS",
+    }),
     tags = [
         "manual",
     ],
@@ -137,7 +230,7 @@ swift_library(
         "6",
     ],
     data = [
-        ":TargetResourceTestsResources",
+        ":TargetResourceTestsResourcesByPlatform",
     ],
     module_name = "TargetResourceTests",
     tags = [
