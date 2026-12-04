@@ -75,13 +75,6 @@ extension Target {
         dependencies.targets.filter { isExtensionTarget($0, in: project) }
     }
 
-    /// The sticker packs among the extensions: only an iMessage app takes one.
-    func embeddedStickerPackNames(project: borrowing Project) -> [String] {
-        embeddedExtensionTargetNames(project: project)
-            .filter { productTypeOfTarget(named: $0, in: project) == .stickerPack }
-            .sorted()
-    }
-
     /// The App Clips the application embeds in `AppClips`.
     func embeddedAppClips(project: borrowing Project) -> [Starlark.Label] {
         dependencies.targets
@@ -251,12 +244,15 @@ extension Target {
             }
     }
 
-    /// The extensions an application's `extensions` takes. A sticker pack is not
-    /// one of them: rules_apple embeds it only in an iMessage app.
+    /// The extensions an application's `extensions` takes. A sticker pack counts
+    /// although it has no sources: its stickers are assets, and rules_apple's
+    /// rule provides `IosExtensionBundleInfo`, so it lands in `PlugIns`.
     func embeddedExtensions(project: borrowing Project) -> [Starlark.Label] {
         embeddedExtensionTargetNames(project: project)
-            .filter { productTypeOfTarget(named: $0, in: project) != .stickerPack }
-            .filter { project.withTarget(named: $0, { $0.hasSources }) == true }
+            .filter { target in
+                productTypeOfTarget(named: target, in: project) == .stickerPack
+                    || project.withTarget(named: target, { $0.hasSources }) == true
+            }
             .sorted()
             .map { target in
                 Starlark.Label.named("//Targets/\(target):\(target)")

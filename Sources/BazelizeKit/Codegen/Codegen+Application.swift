@@ -70,12 +70,6 @@ extension Target {
 
     private func buildIOS(_ builder: CodeBuilder, _ kit: Kit) {
         let icons = appIconSelection(project: kit.project)
-        for stickerPack in embeddedStickerPackNames(project: kit.project) {
-            kit.note("""
-            \(name) embeds the sticker pack \(stickerPack), which is left out of it: rules_apple embeds a \
-            sticker pack only in an iMessage app, never in an application.
-            """)
-        }
         let watchApplication = embeddedWatchApplication(project: kit.project, kit)
         builder.call(
             Rules.Apple.IOS.Rule.ios_application(

@@ -25,23 +25,6 @@ No complete mapping has been chosen for the dylib-producing rule, product
 facade, transitive linking, and packaging behaviour. The experiment is to pick
 one and see which of those it leaves unclear.
 
-### A8. Two iOS product types an app embeds are left open
-
-App Clips, iMessage extensions, sticker packs, tvOS app extensions and iMessage
-apps are generated. Two cases are not, and both are to try:
-
-- **A sticker pack inside an ordinary app is left out of it.** Xcode embeds one
-  in any app's `PlugIns`; rules_apple's `ios_application.extensions` accepts only
-  `IosExtensionBundleInfo`, which `ios_sticker_pack_extension` does not provide.
-  The generator writes the sticker pack's own rule and says so in a note;
-  `ProductKinds` is the case that prints it.
-- **An iMessage app has no fixture.** Tuist has no product for
-  `com.apple.product-type.application.messages`. It was verified by hand: a
-  Tuist project whose target was retyped in `project.pbxproj` and stripped of
-  sources builds with `xcodebuild`, and its generated `ios_imessage_application`
-  builds with Bazel into the same layout — the extension in `PlugIns` and the
-  stub executable. Nothing in CI repeats that.
-
 ### A9. To try: a watch-only iOS container is not generated
 
 Xcode copies its platform's `MessagesApplicationStub` into the container
