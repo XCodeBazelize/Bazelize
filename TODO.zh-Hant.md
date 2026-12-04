@@ -35,16 +35,11 @@ alias 或 `swift_library_group`，也沒有 note 說 SwiftPM 原本要求的是 
 目前還沒有決定完整的 dylib rule、product facade、transitive linking 與 packaging
 契約。實驗就是選定一種做法，看它留下哪些仍不清楚的地方。
 
-### A8. app 內嵌的 iOS product type 有兩種情況未解
+### A8. 待實驗：iMessage app 沒有 fixture
 
 App Clip、iMessage extension、sticker pack、tvOS app extension 與 iMessage app 都會
-生成。還沒解決的兩種，都待實驗：
+生成，sticker pack 也會嵌進任何 app 的 `PlugIns`。還沒解決的一種，待實驗：
 
-- **一般 app 裡的 sticker pack 會被拿掉。** Xcode 可以把 sticker pack 嵌進任何 app
-  的 `PlugIns`；但 rules_apple 的 `ios_application.extensions` 只接受
-  `IosExtensionBundleInfo`，而 `ios_sticker_pack_extension` 不提供它。generator
-  會照樣寫出 sticker pack 自己的 rule，並發一則 note 說明；`ProductKinds` 就會印出
-  這則 note。
 - **iMessage app 沒有 fixture。** Tuist 沒有對應
   `com.apple.product-type.application.messages` 的 product。這部分是手動驗證的：
   把一個 Tuist 專案的 target 在 `project.pbxproj` 裡改成這個類型並拿掉原始碼後，

@@ -116,7 +116,7 @@ jobs:
               grep -q " Payload/$1.app/$entry$" <<< "$listing" || { echo "$1 is missing $entry" >&2; exit 1; }
             done
           }
-          check ProductKinds AppClips/ProductKindsClip.app/ProductKindsClip PlugIns/ProductKindsMessages.appex/ProductKindsMessages
+          check ProductKinds AppClips/ProductKindsClip.app/ProductKindsClip PlugIns/ProductKindsMessages.appex/ProductKindsMessages PlugIns/ProductKindsStickers.appex/ProductKindsStickers
           check TVProductKinds PlugIns/TVProductKindsTopShelf.appex/TVProductKindsTopShelf
           check WatchCompanion Watch/WatchCompanionWatch.app/WatchCompanionWatch Watch/WatchCompanionWatch.app/PlugIns/WatchCompanionIntents.appex/WatchCompanionIntents
           check Watch2Companion Watch/Watch2CompanionWatch.app/Watch2CompanionWatch Watch/Watch2CompanionWatch.app/PlugIns/Watch2CompanionExtension.appex/Watch2CompanionExtension Watch/Watch2CompanionWatch.app/_WatchKitStub/WK
