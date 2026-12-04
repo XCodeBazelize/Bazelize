@@ -14,6 +14,12 @@ import time
 
 VERSION = re.compile(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 WORKFLOWS = ("swift.yml", "compatibility.yml")
+# Each asset is named for the architectures its binary must contain, no more and no fewer.
+ASSETS = {
+    "arm64": {"arm64"},
+    "x86_64": {"x86_64"},
+    "universal": {"arm64", "x86_64"},
+}
 
 
 def run(*args):
@@ -75,25 +81,48 @@ def gate(args):
         time.sleep(30)
 
 
+def check_binary(tag, name, binary):
+    architectures = set(run("lipo", "-archs", str(binary)).split())
+    if architectures != ASSETS[name]:
+        raise ValueError(f"bazelize-macos-{name} must contain {sorted(ASSETS[name])}, got {sorted(architectures)}")
+    # `arch` runs each slice in turn (x86_64 under Rosetta on Apple silicon).
+    for architecture in sorted(architectures):
+        reported = run("arch", f"-{architecture}", str(binary), "--version")
+        if reported != tag.removeprefix("v"):
+            raise ValueError(f"bazelize-macos-{name} ({architecture}) reports {reported}, not the tag")
+
+
 def package(args):
     version(args.tag)
-    binary = args.binary.resolve()
-    if run(str(binary), "--version") != args.tag.removeprefix("v"):
-        raise ValueError("Binary --version does not match the tag")
-    architectures = set(run("lipo", "-archs", str(binary)).split())
-    if architectures != {"arm64", "x86_64"}:
-        raise ValueError(f"Expected macOS universal binary, got {architectures}")
+    binaries = {"arm64": args.arm64, "x86_64": args.x86_64, "universal": args.universal}
+    for name, binary in binaries.items():
+        check_binary(args.tag, name, binary.resolve())
     args.output.mkdir(parents=True, exist_ok=True)
-    archive = args.output / "bazelize-macos-universal.tar.gz"
-    with tarfile.open(archive, "w:gz") as output:
-        info = output.gettarinfo(str(binary), arcname="bazelize")
-        info.mode = 0o755
-        with binary.open("rb") as source:
-            output.addfile(info, source)
-    with archive.open("rb") as source:
-        digest = hashlib.file_digest(source, "sha256").hexdigest()
-    (args.output / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n")
-    print(f"Packaged {args.tag}: {archive}")
+    sums = []
+    for name, binary in binaries.items():
+        archive = args.output / f"bazelize-macos-{name}.tar.gz"
+        with tarfile.open(archive, "w:gz") as output:
+            info = output.gettarinfo(str(binary), arcname="bazelize")
+            info.mode = 0o755
+            with binary.open("rb") as source:
+                output.addfile(info, source)
+        with archive.open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        sums.append(f"{digest}  {archive.name}\n")
+    (args.output / "SHA256SUMS").write_text("".join(sums))
+    print(f"Packaged {args.tag}: {', '.join(f'bazelize-macos-{name}.tar.gz' for name in binaries)}")
+    return {}
+
+
+def verify(args):
+    version(args.tag)
+    for name in ASSETS:
+        archive = args.directory / f"bazelize-macos-{name}.tar.gz"
+        target = args.directory / name
+        with tarfile.open(archive) as source:
+            source.extractall(target, filter="data")
+        check_binary(args.tag, name, target / "bazelize")
+    print(f"Verified {args.tag}: {', '.join(ASSETS)}")
     return {}
 
 
@@ -121,9 +150,14 @@ def main():
     check.set_defaults(function=gate)
     archive = commands.add_parser("package")
     archive.add_argument("--tag", required=True)
-    archive.add_argument("--binary", type=Path, required=True)
+    for name in ASSETS:
+        archive.add_argument(f"--{name.replace('_', '-')}", type=Path, required=True)
     archive.add_argument("--output", type=Path, required=True)
     archive.set_defaults(function=package)
+    extracted = commands.add_parser("verify")
+    extracted.add_argument("--tag", required=True)
+    extracted.add_argument("--directory", type=Path, required=True)
+    extracted.set_defaults(function=verify)
     changes = commands.add_parser("notes")
     changes.add_argument("--tag", required=True)
     changes.add_argument("--sha", required=True)

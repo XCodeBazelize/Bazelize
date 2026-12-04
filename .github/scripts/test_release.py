@@ -86,6 +86,35 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.previous_tag(["temp", "0.2.0"], "0.2.0")
 
+    def test_asset_must_hold_exactly_the_architectures_its_name_says(self):
+        mismatches = [("arm64", "x86_64"), ("x86_64", "arm64 x86_64"), ("universal", "arm64"),
+                      ("universal", "x86_64"), ("arm64", "arm64 x86_64")]
+        for name, archs in mismatches:
+            with self.subTest(name=name, archs=archs), \
+                    patch.object(release, "run", return_value=archs) as command:
+                with self.assertRaises(ValueError):
+                    release.check_binary("0.2.0", name, Path("bazelize"))
+                command.assert_called_once()
+
+    def test_every_slice_must_report_the_tag_version(self):
+        def run(*args):
+            if args[0] == "lipo":
+                return "arm64 x86_64"
+            return "0.1.9" if args[1] == "-x86_64" else "0.2.0"
+        with patch.object(release, "run", side_effect=run):
+            with self.assertRaises(ValueError):
+                release.check_binary("v0.2.0", "universal", Path("bazelize"))
+
+    def test_matching_asset_runs_each_slice_with_arch(self):
+        calls = []
+
+        def run(*args):
+            calls.append(args)
+            return "arm64 x86_64" if args[0] == "lipo" else "0.2.0"
+        with patch.object(release, "run", side_effect=run):
+            release.check_binary("v0.2.0", "universal", Path("bazelize"))
+        self.assertEqual([c[1] for c in calls if c[0] == "arch"], ["-arm64", "-x86_64"])
+
     def test_nonstable_tags_do_not_become_releases(self):
         for tag in ["temp", "01.2.3", "0.2.0-rc.1", "0.2.0/extra"]:
             with self.subTest(tag=tag), self.assertRaises(ValueError):
