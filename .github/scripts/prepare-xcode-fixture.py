@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare Tuist's copy destinations and the product types it cannot express for Xcode."""
+"""Prepare Tuist's copy destinations and the product types it has no product for."""
 
 import json
 from pathlib import Path
@@ -9,9 +9,13 @@ import subprocess
 
 PROJECT = Path(__file__).resolve().parents[2] / 'fixture/iOS/Example.xcodeproj/project.pbxproj'
 
+# Tuist has no product for these. Retype the fixture target so both Xcode and
+# Bazel exercise the actual product, not a generic extension or application.
 RETYPED = {
     'WatchCompanionIntents': ('com.apple.product-type.app-extension',
                               'com.apple.product-type.app-extension.intents-service'),
+    'IMessageProbe': ('com.apple.product-type.application',
+                      'com.apple.product-type.application.messages'),
     'WatchContainer': ('com.apple.product-type.application',
                        'com.apple.product-type.application.watchapp2-container'),
 }
@@ -23,16 +27,13 @@ def main():
     contents = PROJECT.read_text()
     changed = 0
     for identifier, value in model['objects'].items():
-        # Tuist has no Intents service or watch app container product. Retype
-        # these fixtures so both Xcode and Bazel exercise the actual product,
-        # not a generic extension or application.
         if value.get('isa') == 'PBXNativeTarget' and value.get('name') in RETYPED:
             name = value['name']
-            old, new = RETYPED[name]
-            old = f'productType = "{old}";'
-            new = f'productType = "{new}";'
+            before, after = RETYPED[name]
+            old = f'productType = "{before}";'
+            new = f'productType = "{after}";'
             block = re.compile(rf'(?ms)^([ \t]*){re.escape(identifier)}(?: /\* [^\n]* \*/)? = \{{\n.*?^\1\}};')
-            def retype(match):
+            def retype(match, old=old, new=new, name=name):
                 target = match.group(0)
                 if old not in target and new not in target:
                     raise RuntimeError(f'Unexpected product type for {name}')
@@ -40,7 +41,7 @@ def main():
             contents, count = block.subn(retype, contents)
             if count != 1:
                 raise RuntimeError(f'Expected exactly one {name} target')
-            changed += value.get('productType') != RETYPED[name][1]
+            changed += value.get('productType') != after
         if value.get('isa') != 'PBXCopyFilesBuildPhase' or 'dstPath' in value:
             continue
         # The decoded object identifies the one generated OpenStep block to edit;

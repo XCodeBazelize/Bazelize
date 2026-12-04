@@ -182,6 +182,27 @@ let project = Project(
             infoPlist: .extendingDefault(with: [:]),
             resources: ["ProductKinds/Stickers/Stickers.xcassets"],
             settings: settings()),
+        /// An iMessage app: no code, only the sticker pack it carries. Tuist has
+        /// no product for it, so `prepare-xcode-fixture.py` retypes the target
+        /// to `com.apple.product-type.application.messages`.
+        .target(
+            name: "IMessageProbe",
+            destinations: .iOS,
+            product: .app,
+            bundleId: "com.bazel.IMessageProbe",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            dependencies: [.target(name: "IMessageProbeStickers")],
+            settings: settings()),
+        .target(
+            name: "IMessageProbeStickers",
+            destinations: .iOS,
+            product: .stickerPackExtension,
+            bundleId: "com.bazel.IMessageProbe.Stickers",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            resources: ["ProductKinds/Stickers/Stickers.xcassets"],
+            settings: settings()),
         /// A tvOS app and the Top Shelf extension it embeds.
         .target(
             name: "TVProductKinds",

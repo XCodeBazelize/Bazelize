@@ -12,6 +12,13 @@ extension SwiftPM.Generator {
         let resources: Starlark.Value?
     }
 
+    /// What a target carries as `data`, and the materialized copy a program's
+    /// runfiles hold when a program links the target.
+    struct Emitted {
+        let label: String
+        let runfiles: String?
+    }
+
     /// Everything needed to write the language accessor after the resource rule.
     struct ResourceResult {
         let target: String
@@ -41,7 +48,7 @@ extension SwiftPM.Generator {
         macOSMinimum: String?,
         runfiles: Bool,
         builder: CodeBuilder)
-        -> String?
+        -> Emitted
     {
         guard case .executable = kind else {
             builder.call(
@@ -52,11 +59,13 @@ extension SwiftPM.Generator {
                     resources: rule.resources,
                     tags: Self.manual))
 
-            /// Only for a library a program links: materializing one costs an
-            /// extra bundling action, and a library only an Apple target uses
-            /// has no runfiles to appear in.
-            guard runfiles, let macOSMinimum else { return nil }
+            guard let macOSMinimum else { return Emitted(label: ":\(rule.name)", runfiles: nil) }
 
+            /// SwiftPM and Xcode build a macOS resource bundle as
+            /// `Name.bundle/Contents/{Info.plist,Resources}`, which only
+            /// `macos_bundle` produces; `apple_resource_bundle` is flat on every
+            /// platform. The wrapped copy is built only in a macOS configuration,
+            /// and every other platform keeps the flat bundle.
             let name = "\(rule.name)Runfiles"
             materialize(
                 ResourceRule(
@@ -66,12 +75,31 @@ extension SwiftPM.Generator {
                     resources: rule.resources),
                 macOSMinimum: macOSMinimum,
                 builder: builder)
-            return ":\(name)"
+
+            let wrapped = "\(rule.name)MacOS"
+            builder.call(
+                Rules.Apple.Resources.Rule.apple_resource_group(
+                    name: wrapped,
+                    structured_resources: .build { [Starlark.Label.named(":\(name)")] }))
+
+            let selected = "\(rule.name)ByPlatform"
+            builder.call(
+                Rules.Builtin.Rule.alias(
+                    name: selected,
+                    selecting: [
+                        "@platforms//os:macos": .named(":\(wrapped)"),
+                    ],
+                    fallback: .named(":\(rule.name)"),
+                    tags: Self.manual))
+
+            /// A library a program links also needs the materialized copy in its
+            /// runfiles, and a library only an Apple target uses has none.
+            return Emitted(label: ":\(selected)", runfiles: runfiles ? ":\(name)" : nil)
         }
 
-        guard let macOSMinimum else { return nil }
+        guard let macOSMinimum else { return Emitted(label: ":\(rule.name)", runfiles: nil) }
         materialize(rule, macOSMinimum: macOSMinimum, builder: builder)
-        return nil
+        return Emitted(label: ":\(rule.name)", runfiles: nil)
     }
 
     /// `apple_resource_bundle` only propagates resources to another Apple

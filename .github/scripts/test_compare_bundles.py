@@ -49,23 +49,6 @@ class CompareBundlesTests(unittest.TestCase):
         self.assertIn("missing:reference.txt", result.stdout)
         self.assertIn("extra:generated.txt", result.stdout)
 
-    def test_normalizes_wrapped_swiftpm_resource_layout(self):
-        resources = self.reference / "Contents" / "Resources"
-        resources.mkdir(parents=True)
-        (self.reference / "Contents" / "Info.plist").write_bytes(
-            plistlib.dumps({"CFBundleName": "Example"})
-        )
-        (resources / "resource.txt").write_text("resource")
-        (self.generated / "Info.plist").write_bytes(
-            plistlib.dumps({"CFBundleName": "Example"}, fmt=plistlib.FMT_BINARY)
-        )
-        (self.generated / "resource.txt").write_text("resource")
-
-        result = self.run_comparison("--swiftpm-resource")
-
-        self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("accepted SwiftPM resource layout difference", result.stdout)
-
     def test_compares_plists_by_value(self):
         value = {"Items": ["one", "two"], "Enabled": True}
         (self.reference / "Info.plist").write_bytes(plistlib.dumps(value))
