@@ -145,4 +145,24 @@ extension Rules.Builtin.Rule {
             Attr.visibility(visibility)
         }
     }
+
+    /// An alias whose target depends on the configuration: `branches` by
+    /// condition, `fallback` for every other.
+    public static func alias(
+        name: String,
+        selecting branches: [Starlark.Label: Starlark.Label],
+        fallback: Starlark.Label,
+        tags: [String]? = nil,
+        visibility: Starlark.Statement.Argument.Visibility? = nil)
+        -> Starlark.Statement.Call
+    {
+        .init("alias") {
+            Attr.name(name)
+            Attr.actual(Starlark.Value.select(.conditional(
+                branches.mapValues { Starlark.Value.string($0.value) },
+                fallback: .string(fallback.value))))
+            Attr.tags(tags)
+            Attr.visibility(visibility)
+        }
+    }
 }

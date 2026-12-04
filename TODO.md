@@ -14,23 +14,6 @@ experiment: the pull request that settles it removes the item.
 
 ## A. Generator behaviour
 
-### A3. To try: make a resource bundle match Xcode's, not flat
-
-On macOS SwiftPM produces library and test resource bundles as
-`Bundle.bundle/Contents/Resources/…`; rules_apple produces a flat
-`Bundle.bundle/…` on every platform by design, which is the iOS shape.
-Measured: `Bundle.module.infoDictionary` and every `url(forResource:)` lookup
-answer the same on both, and only code that builds `Contents/Resources` paths
-by hand would notice. Aligning those bundle shapes means not using
-`apple_resource_bundle` and assembling them ourselves. The experiment is to do
-that for macOS and compare the result with what Xcode builds.
-
-`Compare Resource Bundles` keeps that physical layout difference explicit, then
-normalizes the resource root and compares the library and test bundles in both
-directions. Other known metadata, mode, and compiler-output differences are
-individually named in `.github/scripts/bundle-differences.json`; an unlisted or
-stale difference fails CI.
-
 ### A4. To try: a dynamic library product becomes an ordinary library
 
 The manifest still carries `{"library": ["dynamic"]}`, but `PackageProduct.kind`

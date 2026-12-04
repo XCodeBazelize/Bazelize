@@ -11,21 +11,6 @@ bazelize 的 SwiftPM 這一側還沒做的事，以及為什麼。fixture corpus
 
 ## A. 產生器行為
 
-### A3. 待實驗：讓 resource bundle 與 Xcode 的一致，不再扁平
-
-macOS 上 SwiftPM 的 library 與 test resource bundle 是
-`Bundle.bundle/Contents/Resources/…`；rules_apple 在所有平台都刻意產扁平的
-`Bundle.bundle/…`，那是 iOS 的形狀。實測過：`Bundle.module.infoDictionary` 與
-各種 `url(forResource:)` 查找在兩邊答案相同，只有自己手拼
-`Contents/Resources` 路徑的程式碼會看見差異。要對齊這些 bundle 形狀就得放棄
-`apple_resource_bundle` 自己組 bundle。實驗就是在 macOS 上這樣做，再與 Xcode 建出來的
-結果比較。
-
-`Compare Resource Bundles` 會明確留下這個實體 layout 差異，再正規化 resource root，
-雙向比較 library 與 test bundles。其他已知的 metadata、mode 與 compiler output
-差異都逐項列在 `.github/scripts/bundle-differences.json`；未列出或已消失的差異會讓
-CI 失敗。
-
 ### A4. 待實驗：dynamic library product 會變成一般 library
 
 manifest 仍帶著 `{"library": ["dynamic"]}`，但 `PackageProduct.kind` 把所有 library
