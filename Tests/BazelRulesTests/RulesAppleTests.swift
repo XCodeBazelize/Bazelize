@@ -514,6 +514,26 @@ struct RulesAppleTests {
     }
 
     @Test
+    func testIOSIMessageApplicationWatchContainerTypedCall() {
+        let call = Rules.Apple.IOS.Rule.ios_imessage_application(
+            name: "Container",
+            bundle_id: "com.example.container",
+            minimum_os_version: "18.0",
+            watch_application: "//Targets/Watch:Watch")
+
+        #expect(
+            call.text
+                == """
+                ios_imessage_application(
+                    name = "Container",
+                    bundle_id = "com.example.container",
+                    minimum_os_version = "18.0",
+                    watch_application = "//Targets/Watch:Watch",
+                )
+                """)
+    }
+
+    @Test
     func testIOSIMessageExtensionTypedCall() {
         let call = Rules.Apple.IOS.Rule.ios_imessage_extension(
             name: "StickerExt",

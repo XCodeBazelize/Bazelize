@@ -15,6 +15,7 @@ mkdir -p "$temporary" "$2"
 /usr/bin/unzip -q "$1" -d "$temporary"
 cp -R "$temporary/$3.bundle/." "$2/"
 rm -rf "$temporary" "$2/Contents/MacOS" "$2/Contents/_CodeSignature"
+find "$2" -type f -exec chmod a-x {} +
 /usr/libexec/PlistBuddy -c "Delete :CFBundleExecutable" "$2/Contents/Info.plist" >/dev/null
 ''',
     )

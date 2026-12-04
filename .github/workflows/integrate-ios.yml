@@ -106,7 +106,7 @@ jobs:
       - name: Build Embedded Product Kinds
         working-directory: fixture/iOS/App
         run: |
-          bazel build //Targets/ProductKinds //Targets/ProductKindsStickers //Targets/TVProductKinds //Targets/WatchCompanion //Targets/Watch2Companion
+          bazel build //Targets/ProductKinds //Targets/ProductKindsStickers //Targets/IMessageProbe //Targets/TVProductKinds //Targets/WatchCompanion //Targets/Watch2Companion //Targets/WatchContainer
           # The listing is read whole: `grep -q` closing a pipe early fails the
           # step under `pipefail`.
           check() {
@@ -116,10 +116,12 @@ jobs:
               grep -q " Payload/$1.app/$entry$" <<< "$listing" || { echo "$1 is missing $entry" >&2; exit 1; }
             done
           }
-          check ProductKinds AppClips/ProductKindsClip.app/ProductKindsClip PlugIns/ProductKindsMessages.appex/ProductKindsMessages
+          check ProductKinds AppClips/ProductKindsClip.app/ProductKindsClip PlugIns/ProductKindsMessages.appex/ProductKindsMessages PlugIns/ProductKindsStickers.appex/ProductKindsStickers
+          check IMessageProbe IMessageProbe PlugIns/IMessageProbeStickers.appex/IMessageProbeStickers
           check TVProductKinds PlugIns/TVProductKindsTopShelf.appex/TVProductKindsTopShelf
           check WatchCompanion Watch/WatchCompanionWatch.app/WatchCompanionWatch Watch/WatchCompanionWatch.app/PlugIns/WatchCompanionIntents.appex/WatchCompanionIntents
           check Watch2Companion Watch/Watch2CompanionWatch.app/Watch2CompanionWatch Watch/Watch2CompanionWatch.app/PlugIns/Watch2CompanionExtension.appex/Watch2CompanionExtension Watch/Watch2CompanionWatch.app/_WatchKitStub/WK
+          check WatchContainer WatchContainer Info.plist Watch/WatchContainerWatch.app/WatchContainerWatch Watch/WatchContainerWatch.app/PlugIns/WatchContainerExtension.appex/WatchContainerExtension Watch/WatchContainerWatch.app/_WatchKitStub/WK
           ipa=$(bazel cquery //Targets/Watch2Companion --output=files | grep '\.ipa$')
           test "$(unzip -p "$ipa" Payload/Watch2Companion.app/Watch/Watch2CompanionWatch.app/Info.plist | plutil -extract CFBundlePackageType raw -o - -)" = APPL
           test "$(unzip -p "$ipa" Payload/Watch2Companion.app/Watch/Watch2CompanionWatch.app/PlugIns/Watch2CompanionExtension.appex/Info.plist | plutil -extract CFBundlePackageType raw -o - -)" = 'XPC!'

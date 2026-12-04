@@ -182,6 +182,27 @@ let project = Project(
             infoPlist: .extendingDefault(with: [:]),
             resources: ["ProductKinds/Stickers/Stickers.xcassets"],
             settings: settings()),
+        /// An iMessage app: no code, only the sticker pack it carries. Tuist has
+        /// no product for it, so `prepare-xcode-fixture.py` retypes the target
+        /// to `com.apple.product-type.application.messages`.
+        .target(
+            name: "IMessageProbe",
+            destinations: .iOS,
+            product: .app,
+            bundleId: "com.bazel.IMessageProbe",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            dependencies: [.target(name: "IMessageProbeStickers")],
+            settings: settings()),
+        .target(
+            name: "IMessageProbeStickers",
+            destinations: .iOS,
+            product: .stickerPackExtension,
+            bundleId: "com.bazel.IMessageProbe.Stickers",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            resources: ["ProductKinds/Stickers/Stickers.xcassets"],
+            settings: settings()),
         /// A tvOS app and the Top Shelf extension it embeds.
         .target(
             name: "TVProductKinds",
@@ -270,6 +291,41 @@ let project = Project(
                 "NSExtension": [
                     "NSExtensionPointIdentifier": "com.apple.watchkit",
                     "NSExtensionAttributes": ["WKAppBundleIdentifier": "com.bazel.Watch2Companion.watchkitapp"],
+                ],
+                "WKExtensionDelegateClassName": "$(PRODUCT_MODULE_NAME).ExtensionDelegate",
+            ]),
+            sources: ["WatchKinds/Extension/**/*.swift"],
+            settings: settings(["APPLICATION_EXTENSION_API_ONLY": "YES"])),
+        /// Xcode's watch-only container: no code, a copy of the platform's
+        /// `MessagesApplicationStub`, and the watch app in `Watch/`. Tuist has no
+        /// such product, so `prepare-xcode-fixture.py` retypes this target.
+        target(
+            "WatchContainer",
+            product: .app,
+            sources: [],
+            dependencies: [.target(name: "WatchContainerWatch")],
+            settings: ["ASSETCATALOG_COMPILER_APPICON_NAME": "MessagesApplicationStub"]),
+        .target(
+            name: "WatchContainerWatch",
+            destinations: [.appleWatch],
+            product: .watch2App,
+            bundleId: "com.bazel.WatchContainer.watchkitapp",
+            deploymentTargets: .watchOS("9.0"),
+            infoPlist: .extendingDefault(with: [
+                "WKCompanionAppBundleIdentifier": "com.bazel.WatchContainer",
+            ]),
+            dependencies: [.target(name: "WatchContainerExtension")],
+            settings: settings()),
+        .target(
+            name: "WatchContainerExtension",
+            destinations: [.appleWatch],
+            product: .watch2Extension,
+            bundleId: "com.bazel.WatchContainer.watchkitapp.watchkitextension",
+            deploymentTargets: .watchOS("9.0"),
+            infoPlist: .extendingDefault(with: [
+                "NSExtension": [
+                    "NSExtensionPointIdentifier": "com.apple.watchkit",
+                    "NSExtensionAttributes": ["WKAppBundleIdentifier": "com.bazel.WatchContainer.watchkitapp"],
                 ],
                 "WKExtensionDelegateClassName": "$(PRODUCT_MODULE_NAME).ExtensionDelegate",
             ]),

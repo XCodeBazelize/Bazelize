@@ -393,9 +393,10 @@ cache service or paid storage increase is configured.
 
 CI also compares controlled bundles against their native builds. The
 `TargetResource` fixture compares SwiftPM's library and test resource bundles
-with the generated `apple_resource_bundle` outputs; macOS's
-`Contents/Resources` wrapper is normalized, while every logical resource,
-property-list value, node type, and stable byte is compared in both directions.
+with the generated macOS bundles, which share SwiftPM's
+`Contents/Resources` layout (the other platforms keep `apple_resource_bundle`'s
+flat one); every resource, property-list value, node type, and stable byte is
+compared in both directions.
 The fixture's `MacBundle.bundle` similarly compares the complete Xcode and
 `macos_bundle` product trees, including the executable's architectures, build
 platform, dependencies, exported symbols, and rpaths. Known differences are
