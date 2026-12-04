@@ -93,6 +93,21 @@ struct GeneratedWorkspaceSnapshotTests {
             ])
     }
 
+    /// A dynamic library product: the dylib a `cc_binary` links, the import of
+    /// it, and the facade a consumer names — which carries the targets' modules
+    /// and only the dylib — plus the test bundle that has to carry the dylib.
+    @Test
+    func swiftPackageDynamicLibrary() async throws {
+        try await verify(
+            input: "spm/DynamicLibrary",
+            snapshot: "DynamicLibrary",
+            files: [
+                "Packages/swiftpm_dynamic_library.bzl",
+                "Packages/Dynamic/BUILD",
+                "Packages/DynamicLibrary/BUILD",
+            ])
+    }
+
     @Test
     func configuredBuildifierReleaseIsWrittenToLintCommand() async throws {
         let scratch = Path(NSTemporaryDirectory()) + UUID().uuidString

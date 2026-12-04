@@ -14,17 +14,6 @@ experiment: the pull request that settles it removes the item.
 
 ## A. Generator behaviour
 
-### A4. To try: a dynamic library product becomes an ordinary library
-
-The manifest still carries `{"library": ["dynamic"]}`, but `PackageProduct.kind`
-collapses every library product to `.library`. The generated product is
-therefore the same alias or `swift_library_group` as an automatic library, with
-no note that SwiftPM was asked to vend a dynamic library.
-
-No complete mapping has been chosen for the dylib-producing rule, product
-facade, transitive linking, and packaging behaviour. The experiment is to pick
-one and see which of those it leaves unclear.
-
 ## B. Coverage
 
 ### B2. To try: `.xcmappingmodel`, from a mapping model Xcode generates

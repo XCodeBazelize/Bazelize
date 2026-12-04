@@ -90,6 +90,9 @@ extension SwiftPM.Generator {
         builder.call(
             Rules.Apple.MacOS.Rule.macos_unit_test(
                 name: name,
+                additional_contents: Dictionary(
+                    uniqueKeysWithValues: dynamicLibraries(reachedBy: target, in: package)
+                        .map { ($0, "Frameworks") }),
                 deps: .build { [Starlark.Label.named(":\(library)")] },
                 minimum_os_version: deployment.required(package, platform: .macOS),
                 target_compatible_with: ["@platforms//os:macos"],

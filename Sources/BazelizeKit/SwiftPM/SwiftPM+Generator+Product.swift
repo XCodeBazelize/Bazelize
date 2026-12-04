@@ -82,6 +82,11 @@ extension SwiftPM.Generator {
         }
         guard !targets.isEmpty else { return }
 
+        if product.isDynamicLibrary {
+            buildDynamicLibrary(product, targets: targets, package: package, builder: builder)
+            return
+        }
+
         /// A product of one target is that target under another name; several
         /// targets are a group that exports all of them.
         if targets.count == 1, let target = targets.first {
@@ -104,6 +109,49 @@ extension SwiftPM.Generator {
                         Starlark.Label.named(":\(ruleName(of: target, in: package))")
                     }
                 },
+                tags: Self.manual,
+                visibility: .public))
+    }
+
+    /// A library SwiftPM links as a dylib, `lib<product>.dylib`.
+    ///
+    /// Bazel has no rule that turns a `swift_library` into one, so the dylib is
+    /// the `cc_binary` a `cc_import` can take, linked from the product's targets.
+    /// The product a consumer names is the facade over that: it carries the
+    /// targets' modules to compile against and only the dylib to link, so what
+    /// is linked is the shared copy rather than the objects once more.
+    func buildDynamicLibrary(
+        _ product: SwiftPM.PackageProduct,
+        targets: [String],
+        package: SwiftPM.Package,
+        builder: CodeBuilder)
+    {
+        let labels = targets.sorted().map { target in
+            Starlark.Label.named(":\(ruleName(of: target, in: package))")
+        }
+        let library = "lib\(product.name).dylib"
+        let imported = "\(product.name)_dylib"
+
+        builder.call(
+            Rules.Cc.Rule.cc_binary(
+                name: library,
+                deps: .build { labels },
+                linkshared: true,
+                tags: Self.manual,
+                visibility: .public))
+
+        builder.call(
+            Rules.Cc.Rule.cc_import(
+                name: imported,
+                shared_library: .named(":\(library)"),
+                tags: Self.manual,
+                visibility: .public))
+
+        builder.call(
+            Rules.Workspace.Rule.swiftpm_dynamic_library(
+                name: product.name,
+                deps: .build { labels },
+                dylib: .named(":\(imported)"),
                 tags: Self.manual,
                 visibility: .public))
     }

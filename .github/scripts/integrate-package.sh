@@ -290,6 +290,17 @@ if [ "$name" = Platform ]; then
     bazel test --test_output=errors //Packages/Platform:PlatformTests_maccatalyst
 fi
 
+# A dynamic library product is linked as a dylib, and nothing in a passing
+# test says so: the program prints whether the module it calls was loaded from
+# `libGreeterKit.dylib`, and the two builds must print the same thing.
+if [ "$name" = DynamicLibrary ]; then
+    phase "Compare program output with SwiftPM"
+    expected=$(cd "$package" && swift run dynamic-probe)
+    actual=$(bazel run //Packages/DynamicLibrary:dynamic-probe 2> /dev/null)
+    grep -q "dynamic: true" <<< "$expected" || fail "SwiftPM did not load the module as a dylib: $expected"
+    [ "$expected" = "$actual" ] || fail "the programs disagree: SwiftPM printed '$expected', Bazel printed '$actual'"
+fi
+
 # A program is not a test: the rules that build one carry `manual`, so `//...`
 # never builds it. Running it is what says it links and works.
 if [ -n "$programs" ]; then

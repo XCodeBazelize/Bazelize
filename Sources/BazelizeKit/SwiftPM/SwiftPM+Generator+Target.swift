@@ -143,12 +143,13 @@ extension SwiftPM.Generator {
 
     /// The rule that stands for a target.
     ///
-    /// A product may carry the name of a target while grouping several of them.
-    /// SwiftPM allows that; two rules cannot share one name, so the product
-    /// keeps the name a consumer writes and the target's own rule is suffixed.
+    /// A product may carry the name of a target while grouping several of them,
+    /// or while linking its one target as a dylib. SwiftPM allows that; two rules
+    /// cannot share one name, so the product keeps the name a consumer writes and
+    /// the target's own rule is suffixed.
     func ruleName(of target: String, in package: SwiftPM.Package) -> String {
         let grouped = package.manifest.products
-            .filter { $0.kind == .library && $0.targets.count > 1 }
+            .filter { $0.kind == .library && ($0.targets.count > 1 || $0.isDynamicLibrary) }
             .map(\.name)
 
         return grouped.contains(target) ? "\(target)_target" : target

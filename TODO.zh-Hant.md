@@ -11,15 +11,6 @@ bazelize 的 SwiftPM 這一側還沒做的事，以及為什麼。fixture corpus
 
 ## A. 產生器行為
 
-### A4. 待實驗：dynamic library product 會變成一般 library
-
-manifest 仍帶著 `{"library": ["dynamic"]}`，但 `PackageProduct.kind` 把所有 library
-product 都折成 `.library`。所以生成的 product 與 automatic library 一樣，只是一個
-alias 或 `swift_library_group`，也沒有 note 說 SwiftPM 原本要求的是 dynamic library。
-
-目前還沒有決定完整的 dylib rule、product facade、transitive linking 與 packaging
-契約。實驗就是選定一種做法，看它留下哪些仍不清楚的地方。
-
 ## B. 覆蓋率
 
 ### B2. 待實驗：`.xcmappingmodel`，從 Xcode 產生的 mapping model 開始

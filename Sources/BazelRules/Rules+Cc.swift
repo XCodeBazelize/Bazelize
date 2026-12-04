@@ -5,6 +5,8 @@ import Starlark
 
 extension Rules {
     public enum Cc: String, LoadableRule {
+        /// Links C/C++ and Swift libraries into an executable or a shared library.
+        case cc_binary
         /// Imports prebuilt C/C++ libraries.
         case cc_import
         /// Compiles C/C++ sources into a library.
@@ -34,6 +36,28 @@ extension Rules.Cc {
     /// )
     /// ```
     public enum Rule {
+        /// Builds a `cc_binary` target.
+        ///
+        /// `linkshared` makes it a dynamic library rather than an executable.
+        ///
+        /// Reference: [Bazel `cc_binary`](https://bazel.build/reference/be/c-cpp#cc_binary)
+        public static func cc_binary(
+            name: String,
+            deps: Starlark.Value? = nil,
+            linkshared: Bool? = nil,
+            tags: [String]? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Cc.cc_binary.call {
+                Attr.name(name)
+                Attr.deps(deps)
+                Attr.linkshared(linkshared)
+                Attr.tags(tags)
+                Attr.visibility(visibility)
+            }
+        }
+
         public static func cc_import(
             name: String,
             shared_library: Starlark.Label? = nil,
@@ -41,6 +65,7 @@ extension Rules.Cc {
             interface_library: Starlark.Label? = nil,
             hdrs: Starlark.Value? = nil,
             system_provided: Bool? = nil,
+            tags: [String]? = nil,
             visibility: Starlark.Statement.Argument.Visibility? = nil)
             -> Starlark.Statement.Call
         {
@@ -51,6 +76,7 @@ extension Rules.Cc {
                 Attr.interface_library(interface_library)
                 Attr.hdrs(hdrs)
                 Attr.system_provided(system_provided)
+                Attr.tags(tags)
                 Attr.visibility(visibility)
             }
         }
