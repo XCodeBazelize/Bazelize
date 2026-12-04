@@ -65,7 +65,9 @@ everything below is the same either way. The difference is what a package input
 adds: its own test targets, as a test-only `swift_library` of their sources plus
 platform-compatible Apple test bundles. `bazel test //...` selects
 `macos_unit_test` on the default macOS host; an explicit Apple Simulator target
-platform selects the generated iOS, tvOS, watchOS, or visionOS variant.
+platform selects the generated iOS, tvOS, watchOS, or visionOS variant. A package
+that lists `.macCatalyst` also gets a `<Target>_maccatalyst` variant, which is
+asked for by name (see below).
 
 ```text
 App/
@@ -221,7 +223,7 @@ No test pins how a package's rules are produced either.
 | binary target (artifact bundle) | `native_binary` over the variant this machine can run, picked by the triples the bundle names |
 | binary target (remote artifact) | SwiftPM unpacks it under `.build/artifacts`; bazelize links it into `Artifacts/<Target>/` and imports it as above |
 | executable target | `swift_binary` |
-| test target of the package handed in | a testonly library of its sources (`<Target>_library`): `swift_library`, or `objc_library` when the target holds no Swift — plus runtime test variants for macOS and every Apple Simulator, and build-only iOS/tvOS/watchOS/visionOS device bundles; each variant uses that platform's package `minimum_os_version` |
+| test target of the package handed in | a testonly library of its sources (`<Target>_library`): `swift_library`, or `objc_library` when the target holds no Swift — plus test variants for macOS, every Apple Simulator and, when the package lists `.macCatalyst`, Mac Catalyst (`<Target>_maccatalyst`), and build-only iOS/tvOS/watchOS/visionOS device bundles; each variant uses that platform's package `minimum_os_version` |
 | executable product | `alias` to the target's binary |
 | library product, one target | `alias` |
 | library product, several targets | `swift_library_group` |
@@ -276,14 +278,25 @@ runner that boots an available Simulator and passes the bundle to
 `xcodebuild test-without-building`.
 
 GitHub-hosted runners have an upstream visionOS Simulator attach/boot failure
-([actions/runner-images#13129](https://github.com/actions/runner-images/issues/13129)).
-CI therefore executes the macOS, iOS, tvOS, and watchOS variants and compiles
-the visionOS Simulator variant; run the visionOS command above on a working
-local Simulator for runtime coverage.
+([actions/runner-images#13129](https://github.com/actions/runner-images/issues/13129)),
+and CI boots no Simulator at all. It executes the macOS and Mac Catalyst variants
+and only compiles the visionOS Simulator variant and the iOS, tvOS, watchOS, and
+visionOS device bundles (`.github/workflows/platform-builds.yml`); run the
+Simulator commands above on a local machine for runtime coverage.
 
-Mac Catalyst remains unavailable because apple_support defines its target
+Mac Catalyst is not a Bazel platform: apple_support defines its target
 environment but publishes no Catalyst platform or Swift/C++ toolchain, and
-rules_apple has no Catalyst unit-test rule. Physical-device execution requires a
+rules_apple has no Catalyst unit-test rule. A test target of a package that lists
+`.macCatalyst` therefore gets a `<Target>_maccatalyst` rule that transitions onto
+the macOS toolchain with the `macabi` triple; a wildcard does not build it, so ask
+for it by name:
+
+```sh
+bazel test //Packages/Platform:PlatformTests_maccatalyst
+```
+
+The README's "Mac Catalyst" section describes the rule and what it does not carry
+over yet. Physical-device execution requires a
 connected, provisioned device and a device runner. Bazelize therefore exposes
 device bundles for honest build validation without reporting a runtime test:
 

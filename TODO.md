@@ -157,18 +157,26 @@ bundles the platform stub, not a fabricated `main`.
 
 ## B. Coverage
 
-### B1. Root-package tests run on macOS and iOS Simulator — done
+There is no B3: the number stays unused so that B4 onward keep the names other
+documents and issues cite.
 
-Each root-package test target now has platform-compatible macOS and iOS
-Simulator bundle variants. `bazel test //...` keeps the existing macOS target
-and label; `--platforms=@apple_support//platforms:ios_sim_arm64` skips it and
-runs the iOS variant. `spm/Platform` proves the simulator execution reaches an
-iOS-only dependency and reads a test resource through `Bundle.module`.
+### B1. Root-package tests have a variant per platform — done
 
-The tvOS and watchOS Simulator variants run through the generated runner. The
-visionOS Simulator variant and every device variant are built and not
-executed, and Mac Catalyst is unavailable upstream; `docs/SPM.md` and the
-comments beside the lane in `.github/workflows/swift.yml` say why for each.
+Each root-package test target has platform-compatible variants. `bazel test
+//...` keeps the existing macOS target and label;
+`--platforms=@apple_support//platforms:ios_sim_arm64` skips it and selects the
+iOS Simulator variant, and the tvOS and watchOS Simulator variants run through
+the generated runner. A package that lists `.macCatalyst` also gets
+`<Target>_maccatalyst`, asked for by name, which runs on the macOS toolchain
+with the `macabi` triple (README, "Mac Catalyst").
+
+CI boots no Simulator (#187): it executes the macOS and Mac Catalyst variants
+of `spm/Platform`, and compiles the visionOS Simulator variant and the device
+variants without running them (`.github/workflows/platform-builds.yml`). The
+iOS, tvOS and watchOS Simulator variants are generated and selectable, but no
+CI job runs them; `spm/Platform` showed that they reach an iOS-only dependency
+and read a test resource through `Bundle.module` while CI still ran them.
+`docs/SPM.md` says why the visionOS and device variants only build.
 
 ### B2. `.xcmappingmodel` — not planned
 
