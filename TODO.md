@@ -42,19 +42,6 @@ No complete mapping has been chosen for the dylib-producing rule, product
 facade, transitive linking, and packaging behaviour. The experiment is to pick
 one and see which of those it leaves unclear.
 
-### A8. To try: an iMessage app has no fixture
-
-App Clips, iMessage extensions, sticker packs, tvOS app extensions and iMessage
-apps are generated, and a sticker pack is embedded in any app's `PlugIns`. One
-case is not, and is to try:
-
-- **An iMessage app has no fixture.** Tuist has no product for
-  `com.apple.product-type.application.messages`. It was verified by hand: a
-  Tuist project whose target was retyped in `project.pbxproj` and stripped of
-  sources builds with `xcodebuild`, and its generated `ios_imessage_application`
-  builds with Bazel into the same layout — the extension in `PlugIns` and the
-  stub executable. Nothing in CI repeats that.
-
 ### A9. To try: a watch-only iOS container is not generated
 
 Xcode copies its platform's `MessagesApplicationStub` into the container
