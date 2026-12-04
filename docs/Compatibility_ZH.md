@@ -10,7 +10,8 @@ plist 的 `$(xxx)`：專案自己宣告的（pbxproj／xcconfig）與 Xcode 從 
 都在 Swift 層取代掉了，剩下 `plisttool` 自己認的那幾個原樣交給 rules_apple。
 只存在於 CI 環境或 secret 的設定仍然解不出來——那種 key 會被丟掉並具名回報。
 
-CI（`.github/workflows/swift.yml`）目前沒跑的：
+Compatibility lane（`.github/workflows/compatibility.yml`）目前沒跑的，在該檔裡以
+註解保留：
 
 - **MacPass**：Carthage 依賴宣告的 deployment target 是 10.9–10.15，低於 Xcode 27
   接受的 12.0，`carthage bootstrap` 在第一個套件就失敗、`Carthage/Build` 從來沒被

@@ -58,7 +58,8 @@ package 的 BUILD 不在那裡，而在
 一樣。Package 輸入多出來的是自己的測試 targets：一個放原始碼、test-only 的
 `swift_library`，加上符合平台的 Apple test bundles。`bazel test //...` 在預設 macOS
 host 會選到 `macos_unit_test`；明確指定 Apple Simulator target platform 時則選到
-生成的 iOS、tvOS、watchOS 或 visionOS variant。
+生成的 iOS、tvOS、watchOS 或 visionOS variant。列了 `.macCatalyst` 的 package 另外會
+有 `<Target>_maccatalyst` variant，要用名稱指定（見下）。
 
 ```text
 App/
@@ -199,7 +200,7 @@ target 的 `deps` 需要改。測試也不釘 package 的規則是怎麼產生�
 | binary target（artifact bundle） | `native_binary`，取 bundle 宣告的 triple 裡本機跑得動的那個 variant |
 | binary target（遠端 artifact） | SwiftPM 解壓到 `.build/artifacts`，bazelize 再連結成 `Artifacts/<Target>/`，然後同上 |
 | executable target | `swift_binary` |
-| 傳進來那個 package 的測試 target | 一個 testonly 的原始碼 library（`<Target>_library`）：`swift_library`，target 裡沒有 Swift 時則是 `objc_library`——再加上 macOS 與所有 Apple Simulator 的 runtime test variants，以及 build-only 的 iOS／tvOS／watchOS／visionOS device bundles；各 variant 的 `minimum_os_version` 取該 package 對該平台要求的版本 |
+| 傳進來那個 package 的測試 target | 一個 testonly 的原始碼 library（`<Target>_library`）：`swift_library`，target 裡沒有 Swift 時則是 `objc_library`——再加上 macOS、所有 Apple Simulator，以及 package 列了 `.macCatalyst` 時的 Mac Catalyst（`<Target>_maccatalyst`）test variants，以及 build-only 的 iOS／tvOS／watchOS／visionOS device bundles；各 variant 的 `minimum_os_version` 取該 package 對該平台要求的版本 |
 | executable product | `alias` 指向該 target 的 binary |
 | library product，單一 target | `alias` |
 | library product，多個 target | `swift_library_group` |
@@ -252,15 +253,25 @@ tvOS、watchOS 與 visionOS runners，因此 Bazelize 會生成 runner：啟動�
 Simulator，再把 test bundle 交給 `xcodebuild test-without-building`。
 
 GitHub-hosted runner 有尚未解決的 visionOS Simulator attach／boot 問題
-（[actions/runner-images#13129](https://github.com/actions/runner-images/issues/13129)）。
-因此 CI 會實際執行 macOS、iOS、tvOS、watchOS variants，並編譯 visionOS
-Simulator variant；visionOS runtime coverage 請在可正常運作的本機 Simulator
+（[actions/runner-images#13129](https://github.com/actions/runner-images/issues/13129)），
+而且 CI 完全不啟動 Simulator。它會執行 macOS 與 Mac Catalyst variants，只編譯
+visionOS Simulator variant 與 iOS、tvOS、watchOS、visionOS 的 device bundles
+（`.github/workflows/platform-builds.yml`）；Simulator 的 runtime coverage 請在本機
 執行上面的指令。
 
-Mac Catalyst 仍無法支援：apple_support 雖定義了它的 target environment，卻沒有提供
-Catalyst platform 或 Swift/C++ toolchain，rules_apple 也沒有 Catalyst unit-test
-rule。實機執行則需要已連線並完成 provisioning 的裝置與 device runner。Bazelize
-會提供 device bundles，讓 build 驗證是真的、又不會假報 runtime test：
+Mac Catalyst 不是 Bazel platform：apple_support 雖定義了它的 target environment，卻
+沒有提供 Catalyst platform 或 Swift/C++ toolchain，rules_apple 也沒有 Catalyst
+unit-test rule。因此列了 `.macCatalyst` 的 package，其測試 target 會得到
+`<Target>_maccatalyst` rule，它 transition 到 macOS toolchain 並使用 `macabi`
+triple；wildcard 不會建置它，要用名稱指定：
+
+```sh
+bazel test //Packages/Platform:PlatformTests_maccatalyst
+```
+
+README 的「Mac Catalyst」一節說明這個 rule 與它尚未帶過去的部分。實機執行則需要已連線
+並完成 provisioning 的裝置與 device runner。Bazelize 會提供 device bundles，讓 build
+驗證是真的、又不會假報 runtime test：
 
 ```sh
 bazel build //Packages/Package:Tests_ios_device_bundle \

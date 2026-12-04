@@ -132,17 +132,22 @@ stub 的 rule，而非自行編造 `main`。
 
 ## B. 覆蓋率
 
-### B1. Root package tests 會在 macOS 與 iOS Simulator 執行 —— 已完成
+沒有 B3：這個編號刻意空著，讓 B4 之後的編號維持其他文件與 issue 引用的名稱。
 
-每個 root-package test target 現在都有符合平台的 macOS 與 iOS Simulator bundle
-variants。`bazel test //...` 保留既有 macOS target 與 label；
-`--platforms=@apple_support//platforms:ios_sim_arm64` 會跳過它並執行 iOS variant。
-`spm/Platform` 證明 simulator execution 會使用 iOS-only dependency，並透過
-`Bundle.module` 讀取 test resource。
+### B1. Root package tests 每個平台都有 variant —— 已完成
 
-tvOS 與 watchOS Simulator variants 會透過生成的 runner 執行。visionOS Simulator
-variant 與所有實體裝置 variants 只建置、不執行，Mac Catalyst 則是 upstream 尚未提供；
-各自的原因記在 `docs/SPM.md` 與 `.github/workflows/swift.yml` 中該 lane 旁的註解。
+每個 root-package test target 都有符合平台的 variants。`bazel test //...` 保留既有
+macOS target 與 label；`--platforms=@apple_support//platforms:ios_sim_arm64` 會跳過它並
+選到 iOS Simulator variant，tvOS 與 watchOS Simulator variants 則透過生成的 runner
+執行。列了 `.macCatalyst` 的 package 另外會有 `<Target>_maccatalyst`，要用名稱指定，
+它在 macOS toolchain 上以 `macabi` triple 執行（README「Mac Catalyst」）。
+
+CI 不啟動任何 Simulator（#187）：它執行 `spm/Platform` 的 macOS 與 Mac Catalyst
+variants，並只編譯、不執行 visionOS Simulator variant 與各實體裝置 variants
+（`.github/workflows/platform-builds.yml`）。iOS、tvOS、watchOS 的 Simulator variants
+會生成也能指定，但沒有任何 CI job 執行它們；CI 還在跑它們時，`spm/Platform` 證明過
+它們會使用 iOS-only dependency，並透過 `Bundle.module` 讀取 test resource。
+visionOS 與實體裝置 variants 為何只建置，記在 `docs/SPM.md`。
 
 ### B2. `.xcmappingmodel` —— 不打算做
 
