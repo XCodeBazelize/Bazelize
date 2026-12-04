@@ -20,14 +20,6 @@ alias 或 `swift_library_group`，也沒有 note 說 SwiftPM 原本要求的是 
 目前還沒有決定完整的 dylib rule、product facade、transitive linking 與 packaging
 契約。實驗就是選定一種做法，看它留下哪些仍不清楚的地方。
 
-### A9. 待實驗：watch-only iOS container 不生成
-
-Xcode 將平台的 `MessagesApplicationStub` 複製進 container（`watch2AppContainer`），
-而非連結出執行檔。生成的 `ios_application` 會因缺少 `_main` 而連結失敗，無法忠實
-重現這種 stub 打包。generator 會發出 note，仍照常生成內部 watch app，讓它可以獨立
-build。container 沒有 CI fixture；Xcode build 與 Bazel 連結失敗已手動驗證。要支援它，
-需要能打包平台 stub 的 rule，而非自行編造 `main`；實驗就是寫出這樣的 rule。
-
 ## B. 覆蓋率
 
 ### B2. 待實驗：`.xcmappingmodel`，從 Xcode 產生的 mapping model 開始

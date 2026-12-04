@@ -64,6 +64,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
 
+          # Xcode's watch-only container: the platform's stub executable around the
+          # watch app. The watch targets build for their own platform, so no `-sdk`.
+          xcodebuild \
+            -project Example.xcodeproj \
+            -scheme WatchContainer \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/xcode" \
+            CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+
           xcodebuild \
             -project Example.xcodeproj \
             -scheme MacBundle \
@@ -100,6 +111,11 @@ jobs:
             grep 'ProductProbe.ipa$')
           mkdir -p "$RUNNER_TEMP/bazel-ios"
           unzip -q "$ios_bundle" -d "$RUNNER_TEMP/bazel-ios"
+          bazel build //Targets/WatchContainer --config=Debug --ios_multi_cpus=sim_arm64 --remote_download_outputs=all
+          container=$(bazel cquery //Targets/WatchContainer --config=Debug --ios_multi_cpus=sim_arm64 --output=files |
+            grep 'WatchContainer.ipa$')
+          mkdir -p "$RUNNER_TEMP/bazel-container"
+          unzip -q "$container" -d "$RUNNER_TEMP/bazel-container"
 
       - name: Compare Product Bundle
         run: |
@@ -114,6 +130,12 @@ jobs:
             --reference "$RUNNER_TEMP/xcode/Build/Products/Debug-iphonesimulator/ProductProbe.app" \
             --generated "$RUNNER_TEMP/bazel-ios/Payload/ProductProbe.app" \
             --baseline .github/scripts/bundle-differences.json
+
+      - name: Compare watch app container
+        run: |
+          python3 .github/scripts/verify-watch-container.py \
+            --reference "$RUNNER_TEMP/xcode/Build/Products/Debug-iphonesimulator/WatchContainer.app" \
+            --generated "$RUNNER_TEMP/bazel-container/Payload/WatchContainer.app"
 
       # The symbols a catalog becomes are source the target compiles, so they are
       # compared as source: Xcode writes its copy into DerivedSources, and the two

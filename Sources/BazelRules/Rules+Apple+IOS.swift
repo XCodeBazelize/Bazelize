@@ -224,20 +224,23 @@ extension Rules.Apple.IOS {
         ///
         /// An iMessage app has no code of its own: what it ships is the one
         /// extension it carries — an iMessage extension or a sticker pack —
-        /// which is why `extension` is what it takes instead of `deps`.
+        /// which is why `extension` is what it takes instead of `deps`. With the
+        /// patched rules_apple it takes `watch_application` instead, and is the
+        /// watch-only container Xcode builds around the platform's stub.
         public static func ios_imessage_application(
             name: String,
             app_icons: Starlark.Value? = nil,
             bundle_id: String? = nil,
             bundle_name: String? = nil,
             entitlements: Starlark.Label? = nil,
-            extension: Starlark.Label,
+            extension: Starlark.Label? = nil,
             families: [String]? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
             strings: Starlark.Value? = nil,
-            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            visibility: Starlark.Statement.Argument.Visibility? = nil,
+            watch_application: Starlark.Label? = nil)
             -> Starlark.Statement.Call
         {
             Rules.Apple.IOS.ios_imessage_application.call {
@@ -253,6 +256,7 @@ extension Rules.Apple.IOS {
                 Attr.resources(resources)
                 Attr.strings(strings)
                 Attr.visibility(visibility)
+                Attr.watch_application(watch_application)
             }
         }
 

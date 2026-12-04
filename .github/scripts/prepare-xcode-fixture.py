@@ -16,6 +16,8 @@ RETYPED = {
                               'com.apple.product-type.app-extension.intents-service'),
     'IMessageProbe': ('com.apple.product-type.application',
                       'com.apple.product-type.application.messages'),
+    'WatchContainer': ('com.apple.product-type.application',
+                       'com.apple.product-type.application.watchapp2-container'),
 }
 
 

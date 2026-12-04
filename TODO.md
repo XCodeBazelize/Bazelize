@@ -25,17 +25,6 @@ No complete mapping has been chosen for the dylib-producing rule, product
 facade, transitive linking, and packaging behaviour. The experiment is to pick
 one and see which of those it leaves unclear.
 
-### A9. To try: a watch-only iOS container is not generated
-
-Xcode copies its platform's `MessagesApplicationStub` into the container
-(`watch2AppContainer`) rather than linking an executable. The generated
-`ios_application` failed to link with an undefined `_main`; it cannot faithfully
-reproduce that stub packaging. The generator emits a note and still generates the
-contained watch app, which can be built independently. This container has no CI
-fixture; its Xcode build and the Bazel link failure were verified manually.
-Support needs a rule that bundles the platform stub, not a fabricated `main`;
-the experiment is to write one.
-
 ## B. Coverage
 
 ### B2. To try: `.xcmappingmodel`, from a mapping model Xcode generates
