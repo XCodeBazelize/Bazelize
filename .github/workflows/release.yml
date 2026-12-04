@@ -46,6 +46,9 @@ jobs:
     needs: [validate]
     if: needs.validate.outputs.run_id != ''
     runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     permissions:
       actions: read
       contents: write
@@ -56,7 +59,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Download the validated universal binary
+      - name: Download the validated arm64 binary
         uses: actions/download-artifact@v8
         with:
           name: bazelize
@@ -64,37 +67,58 @@ jobs:
           run-id: ${{ needs.validate.outputs.run_id }}
           github-token: ${{ github.token }}
 
-      - name: Verify version and prepare assets and notes
+      # One architecture per build: asking SwiftPM for two at once makes it use
+      # `swiftbuild`, which on Xcode 26.6 generates no `PackageResources` for
+      # `.embedInCode`, so BazelizeKit does not compile. The arm64 slice is the
+      # binary the verified Swift run built; only x86_64 is built here.
+      - name: Build the x86_64 binary and join the universal one
         run: |
           chmod +x validated/bazelize
+          swift build -c release --triple x86_64-apple-macosx
+          mkdir -p binaries
+          cp validated/bazelize binaries/bazelize-arm64
+          cp "$(swift build -c release --triple x86_64-apple-macosx --show-bin-path)/bazelize" \
+            binaries/bazelize-x86_64
+          lipo -create binaries/bazelize-arm64 binaries/bazelize-x86_64 \
+            -output binaries/bazelize-universal
+
+      # The x86_64 slices run under Rosetta on this ARM runner.
+      - name: Make sure Rosetta is installed
+        run: |
+          arch -x86_64 /usr/bin/true 2>/dev/null \
+            || sudo softwareupdate --install-rosetta --agree-to-license
+          arch -x86_64 /usr/bin/true
+
+      - name: Verify version and prepare assets and notes
+        run: |
           python3 .github/scripts/release.py package \
-            --tag "$RELEASE_TAG" --binary validated/bazelize --output dist
+            --tag "$RELEASE_TAG" --output dist \
+            --arm64 binaries/bazelize-arm64 \
+            --x86-64 binaries/bazelize-x86_64 \
+            --universal binaries/bazelize-universal
           python3 .github/scripts/release.py notes \
             --tag "$RELEASE_TAG" --sha "$RELEASE_SHA" \
             --repository "$GITHUB_REPOSITORY" --output dist/notes.md
 
       - name: Verify downloadable assets before publishing
         run: |
+          assets=(dist/bazelize-macos-arm64.tar.gz dist/bazelize-macos-x86_64.tar.gz
+                  dist/bazelize-macos-universal.tar.gz dist/SHA256SUMS)
           if existing=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
             if [ "$existing" = false ]; then
               echo "Release already published"
               exit 0
             fi
-            gh release upload "$RELEASE_TAG" \
-              dist/bazelize-macos-universal.tar.gz dist/SHA256SUMS --clobber
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
             gh release edit "$RELEASE_TAG" --notes-file dist/notes.md
           else
             gh release create "$RELEASE_TAG" --draft --verify-tag \
               --target "$RELEASE_SHA" --title "$RELEASE_TAG" \
-              --notes-file dist/notes.md \
-              dist/bazelize-macos-universal.tar.gz dist/SHA256SUMS
+              --notes-file dist/notes.md "${assets[@]}"
           fi
           gh release download "$RELEASE_TAG" --dir downloaded \
-            --pattern bazelize-macos-universal.tar.gz --pattern SHA256SUMS
-          (
-            cd downloaded
-            shasum -a 256 -c SHA256SUMS
-            tar -xzf bazelize-macos-universal.tar.gz
-            test "$(./bazelize --version)" = "${RELEASE_TAG#v}"
-          )
+            --pattern 'bazelize-macos-*.tar.gz' --pattern SHA256SUMS
+          (cd downloaded && shasum -a 256 -c SHA256SUMS)
+          python3 .github/scripts/release.py verify \
+            --tag "$RELEASE_TAG" --directory downloaded
           gh release edit "$RELEASE_TAG" --draft=false --latest
