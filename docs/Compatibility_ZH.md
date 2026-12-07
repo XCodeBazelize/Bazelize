@@ -16,8 +16,8 @@ Compatibility lane（`.github/workflows/compatibility.yml`）目前沒跑的，�
 - **MacPass**：Carthage 依賴宣告的 deployment target 是 10.9–10.15，低於 Xcode 27
   接受的 12.0，`carthage bootstrap` 在第一個套件就失敗、`Carthage/Build` 從來沒被
   寫出來，app 因此什麼都連不到。lane 設定改不動這件事。
-- **CodeEdit**：Swift 6.3 拒絕舊編譯器接受的 `self` 在所有 stored property 初始化前使用，
-  `xcodebuild` 同樣失敗。
+- **CodeEdit**：先前量測時，Swift 6.3 拒絕舊編譯器接受的 `self` 在所有 stored property
+  初始化前使用，`xcodebuild` 同樣失敗。
 - **UTM**：五個 macOS target 的 deployment target 是 11.3，低於 Xcode 27 接受的 12.0；
   sysroot 要靠 `scripts/build_dependencies.sh` 從原始碼建，或從需登入的 GitHub Actions 下載，
   lane 兩者都做不到。
@@ -29,8 +29,14 @@ Compatibility lane（`.github/workflows/compatibility.yml`）目前沒跑的，�
 NetNewsWire（不產生 application rule）、Mastodon（釘住的 Nuke 在 Xcode 27 失敗）與
 Swiftfin（SwiftPM resolution 失敗）也量測過，只在該檔留下 revision 供重現。
 
-多數 lane 的 runner 是 Xcode 26.6（Swift 6.3）；Maccy 與 xcproj 格式的 iOS lane 跑在
-`xcode-27` image（Xcode 27.x），本機也是 27（6.4）。Xcode 26 與 27 兩者對 build tool plugin 的差別：
+目前 CI 的 SwiftPM build、test、run jobs 都使用 ARM `xcode-27` image，明確選定
+Xcode 27.2（`DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer`），並使用
+SwiftPM 預設的 `swiftbuild`，沒有 build-system override。Bazelize 本身最低需要
+Swift 6.4（Xcode 27 世代）；host tests 也在 ARM runner 執行。
+
+以下是先前 Xcode 26 與 27 世代的歷史量測，不代表目前 CI 的工具鏈配置：當時多數 lane
+使用 Xcode 26.6（Swift 6.3），Maccy 與 xcproj 格式的 iOS lane 使用 `xcode-27` image，
+本機使用 Swift 6.4。當時觀察到的 build tool plugin 差別：
 
 - 6.3 用 product 名查 plugin 的 tool，6.4 接受 target 名。
 - 6.3 不為 C 系 target 跑 build tool plugin，而且**回報成功**——沒有產物也沒有錯誤。

@@ -7,16 +7,17 @@ permissions:
   contents: read
 
 jobs:
-  # A mixed Swift/C target needs a SwiftPM that builds one (Swift 6.5), which is
-  # newer than the Xcode every other lane pins, so it has a lane of its own
-  # rather than a place in the matrix above: the older toolchains never read its
-  # manifest. Nothing is downloaded: the lane takes the runner's default Xcode
-  # and runs only when its Swift is 6.5 or newer, saying so when it does not.
+  # A mixed Swift/C target needs Swift 6.5, newer than the pinned Xcode 27.2
+  # toolchain, so it has its own lane: older toolchains never read its manifest.
+  # Nothing is downloaded. The lane checks the selected Swift and runs only
+  # when it is 6.5 or newer, saying so when it skips the fixture.
   # Both SwiftPM and Bazel must see the same single `Unified` module.
   MixedLanguage:
     name: MixedLanguage (Swift 6.5)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v6
 

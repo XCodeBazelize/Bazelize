@@ -10,7 +10,8 @@ Bazelize generates Bazel workspaces from Xcode projects and Swift packages.
 mint install XCodeBazelize/Bazelize
 ```
 
-Bazelize runs on macOS 26 or later and builds with Swift 6.2 or later.
+Bazelize runs on macOS 26 or later and builds with Swift 6.4 or later
+(the Xcode 27 generation). SwiftPM builds use that toolchain's default `swiftbuild`.
 
 To build from a checkout instead, `make install` copies the release binary to
 `$(PREFIX)/bin`, which is `~/.local/bin` unless you pass `PREFIX`; that directory has
@@ -290,7 +291,7 @@ For changes matching the Swift workflow's path filters, PRs and pushes to
 `master`/`main` run the Swift suite, local SwiftPM fixtures, both Xcode project
 formats, and native/generated product comparisons. Documentation-only changes
 outside those paths do not trigger it; `MixedLanguage` additionally requires
-the runner's default Swift to be 6.5 or newer and otherwise skips its fixture.
+the selected toolchain's Swift to be 6.5 or newer and otherwise skips its fixture.
 Platform host tests stay with the local fixture; one more job
 compiles the visionOS Simulator and the iOS, tvOS, watchOS, and visionOS device
 bundles. CI boots no Simulator: the only tests that execute are macOS ones, the
@@ -350,12 +351,13 @@ fixture reports its own result in its shard's job summary. Workflow queueing
 does not reserve hosted runners: GitHub can still cancel a job before any steps
 run if its runner pool is exhausted.
 
-Host tests run on `macos-26-intel` with Xcode 26.6 selected explicitly. The CLI
-artifact is arm64 only, built once on `macos-26` and checked before upload, and
-every job that runs it (the local SwiftPM fixtures, the compile-only SDK
-variants, controlled bundle comparison, the Xcode fixture lanes, and the Xcode
-27 JSON lane) is on an ARM runner. Shared caches include the runner architecture
-and toolchain, so a job restores only outputs of its own architecture.
+Host tests and all jobs that build or run the CLI use the ARM `xcode-27` image
+with Xcode 27.2 selected explicitly through
+`DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer`. SwiftPM build,
+test, and run commands use the default `swiftbuild`, with no build-system override.
+The CLI artifact is arm64 only, built once and checked before upload. Shared
+caches include the runner architecture and toolchain, so a job restores only
+outputs of its own architecture.
 
 The Xcode-format parity check generates independent workspace roots and preserves
 both roots. It compares all generated files and executable bits, excluding only

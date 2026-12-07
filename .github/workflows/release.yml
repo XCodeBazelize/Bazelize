@@ -45,10 +45,10 @@ jobs:
   release:
     needs: [validate]
     if: needs.validate.outputs.run_id != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     permissions:
       actions: read
       contents: write
@@ -67,10 +67,9 @@ jobs:
           run-id: ${{ needs.validate.outputs.run_id }}
           github-token: ${{ github.token }}
 
-      # One architecture per build: asking SwiftPM for two at once makes it use
-      # `swiftbuild`, which on Xcode 26.6 generates no `PackageResources` for
-      # `.embedInCode`, so BazelizeKit does not compile. The arm64 slice is the
-      # binary the verified Swift run built; only x86_64 is built here.
+      # Reuse the exact arm64 binary from the verified Swift run rather than
+      # rebuilding it for release; build only the missing x86_64 slice here,
+      # then join both slices into the universal binary.
       - name: Build the x86_64 binary and join the universal one
         run: |
           chmod +x validated/bazelize

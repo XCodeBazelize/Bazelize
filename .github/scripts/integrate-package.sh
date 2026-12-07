@@ -6,9 +6,8 @@
 #
 # A fixture object names the package (`name`) and optionally what it is about:
 # `programs` (newline-separated `bazel run` arguments), `config` (a trait
-# config to test both ways), `traits` (comma-separated), `notes` (the generator
-# note it expects, as an extended regex) and `swiftpm` (arguments for `swift
-# build` and `swift test`).
+# config to test both ways), `traits` (comma-separated), and `notes` (the generator
+# note it expects, as an extended regex).
 #
 # Each fixture runs in its own process, so a failing check stops that fixture
 # and the next one still runs; any failure fails the whole run. This must stay
@@ -57,7 +56,6 @@ programs=$(field programs)
 config=$(field config)
 traits=$(field traits)
 notes=$(field notes)
-swiftpm=$(field swiftpm)
 
 package="$root/spm/$name"
 app="$package/App"
@@ -94,8 +92,6 @@ fail() {
 # Which packages those are is read from the manifest rather than the directory
 # tree: a test target names its own `path`, so `Tests/` being absent says
 # nothing about whether there are tests to run.
-# `swiftpm` holds several arguments, so it is split on purpose here.
-# shellcheck disable=SC2086
 swiftpm_build_and_test() {
     local status=0 manifest member model
     while read -r manifest; do
@@ -108,11 +104,11 @@ swiftpm_build_and_test() {
             status=1
         elif ! jq -e '[.targets[] | select(.type != "plugin")] | length > 0' <<< "$model" > /dev/null; then
             echo "only plugins here, nothing to build"
-        elif ! (cd "$package/$member" && swift build $swiftpm); then
+        elif ! (cd "$package/$member" && swift build); then
             echo "::error::swift build failed for $name/$member"
             status=1
         elif jq -e '[.targets[] | select(.type == "test")] | length > 0' <<< "$model" > /dev/null &&
-            ! (cd "$package/$member" && swift test $swiftpm); then
+            ! (cd "$package/$member" && swift test); then
             echo "::error::swift test failed for $name/$member"
             status=1
         fi

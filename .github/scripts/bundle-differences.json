@@ -29,7 +29,6 @@
       "plist:Contents/Info.plist:/CFBundleIdentifier": "SwiftPM and Bazelize derive resource bundle identifiers differently",
       "plist:Contents/Info.plist:/CFBundleShortVersionString": "the generated rules_apple fragment carries a default version that SwiftPM omits",
       "plist:Contents/Info.plist:/CFBundleVersion": "the generated rules_apple fragment carries a default version that SwiftPM omits",
-      "plist:Contents/Info.plist:/LSMinimumSystemVersion": "SwiftPM of Xcode 26.6 writes 10.13 into a resource bundle while the generated bundle records the macOS version the package is built for; Xcode 27 SwiftPM writes that version too, so remove this entry when CI moves to it",
       "plist:Contents/Resources/Main.storyboardc/Info.plist:/NSViewControllerIdentifiersToUUIDs/NSViewController-B8D-0N-5wS": "ibtool assigns a fresh storyboard object identifier on each independent compilation"
     },
     "TargetResource_TargetResourceTests.bundle": {
@@ -38,8 +37,7 @@
       "plist:Contents/Info.plist:/CFBundleDevelopmentRegion": "SwiftPM records the package default localization while the generated fragment does not",
       "plist:Contents/Info.plist:/CFBundleIdentifier": "SwiftPM and Bazelize derive resource bundle identifiers differently",
       "plist:Contents/Info.plist:/CFBundleShortVersionString": "the generated rules_apple fragment carries a default version that SwiftPM omits",
-      "plist:Contents/Info.plist:/CFBundleVersion": "the generated rules_apple fragment carries a default version that SwiftPM omits",
-      "plist:Contents/Info.plist:/LSMinimumSystemVersion": "SwiftPM of Xcode 26.6 writes 10.13 into a resource bundle while the generated bundle records the macOS version the package is built for; Xcode 27 SwiftPM writes that version too, so remove this entry when CI moves to it"
+      "plist:Contents/Info.plist:/CFBundleVersion": "the generated rules_apple fragment carries a default version that SwiftPM omits"
     },
     "MacBundle.bundle": {
       "executable:Contents/Info.plist": "rules_apple archives the processed product plist as executable while Xcode records it as data",

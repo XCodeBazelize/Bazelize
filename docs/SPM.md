@@ -189,6 +189,11 @@ Every SwiftPM step is the installed toolchain's `swift` command: `swift package
 resolve` for the checkouts and `swift package dump-package` per checkout for the
 manifests. Not libSwiftPM, which this package no longer depends on at all.
 
+Building Bazelize itself requires Swift 6.4 or newer (the Xcode 27 generation).
+CI uses the ARM `xcode-27` image with Xcode 27.2 selected explicitly; SwiftPM
+build, test, and run commands use its default `swiftbuild` without a build-system
+override. Consumer fixture manifests retain their own tools versions.
+
 - Those two are all that is left of SwiftPM here: a build tool plugin is run by
   a host bazelize generates and Bazel builds, so no step of generation needs a
   SwiftPM build system.
@@ -265,8 +270,9 @@ No test pins how a package's rules are produced either.
 Mixed targets support an unconditional `bridgingHeader`; a conditional one is
 reported rather than generated. `spm/MixedLanguage` checks one-module imports,
 callbacks and downstream consumers with SwiftPM and Bazel. Its CI job uses the
-runner's default Xcode and skips the fixture when Swift is older than 6.5; it
-does not install a newer toolchain to obtain that coverage.
+ARM `xcode-27` image with Xcode 27.2 selected explicitly and skips the fixture
+when Swift is older than 6.5; it does not install a newer toolchain to obtain
+that coverage. Xcode 27.2's Swift 6.4 skips this fixture.
 
 ### Selecting a package test platform
 

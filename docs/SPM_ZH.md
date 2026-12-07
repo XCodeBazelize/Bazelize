@@ -171,6 +171,11 @@ Bazel 手上已經有的原始碼。
 取得 checkouts、每個 checkout 一次 `swift package dump-package` 讀 manifest。不是
 libSwiftPM——本 package 現在完全不依賴它。
 
+建置 Bazelize 本身需要 Swift 6.4 以上（Xcode 27 世代）。CI 使用 ARM `xcode-27`
+image 並明確選定 Xcode 27.2；SwiftPM build、test、run 指令使用其預設的
+`swiftbuild`，沒有 build-system override。消費端 fixture manifest 保留各自的
+tools version。
+
 - 這兩步就是 SwiftPM 在這裡剩下的全部：build tool plugin 由 bazelize 產生、
   Bazel 建置的 host 執行，所以產生流程沒有任何一步需要 SwiftPM 的 build system。
 - 要依賴它就得釘一個對上 toolchain 的 branch，而 libSwiftPM 自己聲明 API 不穩定、
@@ -240,8 +245,9 @@ target 的 `deps` 需要改。測試也不釘 package 的規則是怎麼產生�
 
 混合語言 target 支援無條件的 `bridgingHeader`；有條件的則回報、不產生。
 `spm/MixedLanguage` 用 SwiftPM 與 Bazel 檢查單一 module 的 import、callback 與下游
-使用端。它的 CI job 使用 runner 預設 Xcode，Swift 低於 6.5 時會跳過 fixture，
-不會為了取得這部分 coverage 安裝較新的 toolchain。
+使用端。它的 CI job 使用 ARM `xcode-27` image 並明確選定 Xcode 27.2，Swift 低於
+6.5 時會跳過 fixture，不會為了取得這部分 coverage 安裝較新的 toolchain。
+Xcode 27.2 的 Swift 6.4 會跳過此 fixture。
 
 ### 選擇 package test 平台
 
