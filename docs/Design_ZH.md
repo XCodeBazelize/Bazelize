@@ -12,9 +12,8 @@
 
 ### 解析 `xcodeproj`
 
-我們能透過 [XcodeProj](https://github.com/tuist/XcodeProj) 去解析，得到其 `Xcode Target` 設定，最後填入到對應的 `rules`。
-
-(後續實作方向: `Xcode Target` -> 中間層 -> generate code)
+`XcodeLoader` 透過 [XcodeProj](https://github.com/tuist/XcodeProj) 解析專案，
+填入 `Xcode` model；`BazelizeKit` 再讀取該 model 產生 Bazel rules。
 
 > `Xcode Target` 將視為 [Bazel Packages](https://docs.bazel.build/versions/4.2.1/build-ref.html#packages)
 
@@ -36,7 +35,7 @@
 
 首先我先來談談程式碼部分，我們的程式碼會套用在特殊的 rule 上，如 `xxx_library`。
 
-(`xxx_library` 一個 rule 只能處理一種語言，所以我們由原始碼的語言決定要產生哪個 rule)
+原始碼的語言決定要產生哪個 library rule：
 
  * 只有 Swift -> `swift_library`
  * 只有 C 家族(`.c`/`.m`/`.mm`/`.cc`) -> `objc_library`
@@ -48,7 +47,7 @@
 
 ### `Xcode Target` type
 
-我們先從 `Xcode Target` type 暸解起，初步我們會先實作較為常見的幾種 type。
+target 的 product type 決定主要的 bundle 或 executable rule。
 
 見 [PBXProductType][product_type]
 
@@ -111,7 +110,8 @@ alias(
 └── Targets
     └── Target2
         ├── BUILD
-        └── xxx.m
+        └── Sources
+            └── xxx.m
 ```
 
 ```bazel
@@ -119,7 +119,7 @@ alias(
 objc_library(
     name = "Target2_objc", # Target2 + _objc
     srcs = [
-        "xxx.m",
+        "Sources/xxx.m",
     ]
 )
 alias(
@@ -144,7 +144,8 @@ ios_framework(
 └── Targets
     └── Target1
         ├── BUILD
-        └── xxx.swift
+        └── Sources
+            └── xxx.swift
 ```
 
 
@@ -153,7 +154,7 @@ ios_framework(
 swift_library(
     name = "Target1_swift",
     srcs = [
-        "xxx.swift",
+        "Sources/xxx.swift",
     ],
     deps = [
         "//Targets/Target2:Target2_library"
@@ -182,19 +183,25 @@ ios_application(
 
 ## 預期專案結構
 
-產生出來的檔案全部寫在 `--output` 指定的目錄底下，輸入的專案目錄不會被修改。
+產生出來的檔案全部寫在 `--output` 指定的目錄底下，輸入的專案目錄不會被修改。輸出根目錄本身會跨次保留
+(SwiftPM 與 Bazel 的 resolved 狀態放在那裡，`.bazelrc`／`user.bazelrc` 也可能有專案自己的設定)；
+每次執行只會從頭重建 `Targets/`、`Prebuilt/` 與 `Packages/`，離開 graph 的 target 或 dependency
+不會留下過期的 rule。
 
 ```bash
 <output>
 ├── MODULE.bazel            # bzlmod，非 WORKSPACE
 ├── BUILD                   # mode flag / config_setting / lint / format / plugins / xcodeproj
-├── .bazelrc                # 只負責 import 下面三個
+├── .bazelrc                # 專案所有:既有內容保留,下面每個產生的 import 只出現一次
 ├── config.bazelrc          # Debug/Release ... 等 config
 ├── traits.bazelrc          # SwiftPM trait
 ├── languages.bazelrc       # 語言相關 flag
+├── cache.bazelrc           # disk／repository／remote cache 設定
+├── user.bazelrc            # 選用,使用者所有,不會被產生;最後才 `try-import`,本機設定因此優先
 ├── .bazelignore
 ├── .bazelversion
 ├── lint.sh
+├── lint-ci.sh
 ├── format.sh
 ├── plugins.sh              # bazel run //:plugins 執行的 script
 ├── plugin-host.swift       # bazelize 自己實作的 build tool plugin host
@@ -204,7 +211,8 @@ ios_application(
 │   ├── bazel
 │   ├── list-config.sh
 │   ├── list-trait.sh
-│   └── list-language.sh
+│   ├── list-language.sh
+│   └── *.bzl               # 產生的 target 會 load 的 rule(apple_simulator_test、asset_symbols、maccatalyst*)
 ├── Prebuilt                # .framework/.xcframework/靜態動態 library import
 │   └── BUILD
 ├── Targets                 # 只有在輸入是 xcodeproj 時才會有
@@ -216,15 +224,17 @@ ios_application(
 │       ├── BUILD
 │       ├── Sources
 │       └── Generated
-├── Packages                # SwiftPM
+├── Packages                # SwiftPM;每次執行都重建
 │   ├── BUILD
+│   ├── swiftpm_resource_bundle.bzl
+│   ├── swiftpm_dynamic_library.bzl
 │   └── <Package>
 │       ├── BUILD
 │       ├── Sources
 │       │   └── <Target>
 │       └── Generated
-├── Package.swift           # 合成的 manifest，不是輸入的那一份
-└── Package.resolved        # 由輸入保留下來
+├── Package.swift           # 輸入含有 SwiftPM 套件時合成
+└── Package.resolved        # 指向輸入那份的 symlink,或第一次執行時以 Xcode 的 pins 作為初始內容
 ```
 
 ---
@@ -293,9 +303,7 @@ prefix `INFOPLIST_KEY_`
 
 ---
 
-## 建議事項
-
- * Xcode Target -> 中間層實作
+## 產生細節
 
 ### 多語言 Target
 
@@ -319,7 +327,7 @@ alias(
 
 plugin 都是 builtin plugin(`Sources/BazelizeKit/Plugin/`)：
 `PluginBuildifier`、`PluginGitRepository`、`PluginSwiftPM`、`PluginApple`、`PluginSwift`、
-`PluginXcodeProj`、`PluginPlistFragment`、`PluginLinker`，由 `Kit.builtinPlugins` 註冊。
+`PluginXcodeProj`、`PluginSubprocess`、`PluginPlistFragment`、`PluginLinker`，由 `Kit.builtinPlugins` 註冊。
 plugin 可以補 `MODULE.bazel` 的 dependency、per-target 的 deps，以及產生結束後的 tip。
 
 ---

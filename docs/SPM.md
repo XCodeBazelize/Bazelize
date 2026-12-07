@@ -62,7 +62,7 @@ The package BUILD files were not there; they were in
 The input is an `.xcodeproj`, or a `Package.swift` — a package handed in directly
 is loaded as the one local package of a project with nothing else in it, so
 everything below is the same either way. The difference is what a package input
-adds: its own test targets, as a test-only `swift_library` of their sources plus
+adds: its own test targets, as a test-only library of their sources plus
 platform-compatible Apple test bundles. `bazel test //...` selects
 `macos_unit_test` on the default macOS host; an explicit Apple Simulator target
 platform selects the generated iOS, tvOS, watchOS, or visionOS variant. A package
@@ -72,14 +72,18 @@ asked for by name (see below).
 ```text
 App/
 ├── MODULE.bazel              # no rspm
-├── Package.swift             # kept: the only way to rebuild .build/checkouts
-├── Package.resolved          # kept: the only source of pins
+├── Package.swift             # generated: manifest of the project's dependencies
+├── Package.resolved          # linked from the input root when present; otherwise
+│                             # seeded once from Xcode's pins, then owned by SwiftPM
 ├── .bazelrc                  # kept: user flags plus generated rc imports
 ├── config.bazelrc            # generated: configurations, and the deployment
 │                             # floor — the project's targets decide it, or the
 │                             # package graph's own when a package was handed in
 ├── traits.bazelrc            # generated: one config per package trait
 ├── languages.bazelrc         # generated: one config per localization
+├── cache.bazelrc             # generated: cache flags from `bazelize.yaml` and the CLI,
+│                             # rewritten each run; `user.bazelrc` stays the user's
+├── user.bazelrc              # optional, user-owned; imported last for local overrides
 ├── .bazelignore              # SwiftPM's working directory, kept out of Bazel
 ├── .bazelversion
 ├── BUILD
@@ -94,6 +98,8 @@ App/
 ├── Targets/<XcodeTarget>/    # unchanged
 └── Packages/                 # ★ new
     ├── BUILD                 # trait flags, config settings and their groups
+    ├── swiftpm_resource_bundle.bzl   # materializes macOS resource bundle directories
+    ├── swiftpm_dynamic_library.bzl   # rule behind a dynamic library product
     └── <PackageName>/
         ├── BUILD             # the rules for every target of that package
         ├── Generated/        # resource bundle accessors, module maps, plists
@@ -166,13 +172,16 @@ The alternative — one `git_repository` per remote package, pinned to the
 revision in `Package.resolved` — is hermetic but reintroduces external repos
 and fetches sources Bazel already has on disk.
 
-`Package.swift` and `Package.resolved` therefore stay in the output. The sources
-a rule globs live in `.build/checkouts`, and `swift package resolve` in the
-output directory is the only thing that can put them back — on a fresh clone, or
-after `.build` is cleaned. They are not there for Bazel to read, which is what
-rspm needed them for: a mandatory `swift = "//:Package.swift"` label whose
-directory its module extension ran SwiftPM in, on every evaluation of the
-extension.
+The generated `Package.swift` declares the project's remote and local packages.
+`Package.resolved` is linked from the input root when one exists there; otherwise,
+Xcode's pins seed it only when the output has none. Subsequent resolution owns
+those pins. For an Xcode input, `swift package resolve` runs in the output and
+restores `.build/checkouts` there. For a package input, it runs in the original
+package root, whose `.build/checkouts` supply the sources; resolving that root
+also fetches dependencies used only by its tests. Run resolution in that same
+directory after a fresh clone or cleaning `.build`. Bazel does not read these
+manifests or pins: rspm formerly required a `swift = "//:Package.swift"` label
+whose directory its module extension ran SwiftPM in on every evaluation.
 
 ### Who runs SwiftPM
 
@@ -218,19 +227,21 @@ No test pins how a package's rules are produced either.
 |---|---|
 | Swift target | `swift_library` |
 | clang target (C/ObjC/C++) | `objc_library` + `swift_interop_hint`, and a module map when the package ships none |
+| clang + Swift in one target (tools version 6.5 or newer) | `mixed_language_library`: one module whose Swift and C-family halves see each other, imported once by a Swift, C-family or cross-package consumer; a mixed executable or macro target is reported, since its C-family sources would not be compiled |
 | system-library target | `cc_library` + `swift_interop_hint` over the module map the package ships |
 | binary target (xcframework) | `apple_dynamic_xcframework_import` / `apple_static_xcframework_import` |
 | binary target (artifact bundle) | `native_binary` over the variant this machine can run, picked by the triples the bundle names |
 | binary target (remote artifact) | SwiftPM unpacks it under `.build/artifacts`; bazelize links it into `Artifacts/<Target>/` and imports it as above |
 | executable target | `swift_binary` |
-| test target of the package handed in | a testonly library of its sources (`<Target>_library`): `swift_library`, or `objc_library` when the target holds no Swift — plus test variants for macOS, every Apple Simulator and, when the package lists `.macCatalyst`, Mac Catalyst (`<Target>_maccatalyst`), and build-only iOS/tvOS/watchOS/visionOS device bundles; each variant uses that platform's package `minimum_os_version` |
+| test target of the package handed in | a testonly library of its sources (`<Target>_library`): `swift_library`, `mixed_language_library` when the target mixes languages, or `objc_library` when the target holds no Swift — plus test variants for macOS, every Apple Simulator and, when the package lists `.macCatalyst`, Mac Catalyst (`<Target>_maccatalyst`), and build-only iOS/tvOS/watchOS/visionOS device bundles; each variant uses that platform's package `minimum_os_version`. Only the macOS bundle carries the dylib of a dynamic library product it reaches (in `Frameworks`) |
 | executable product | `alias` to the target's binary |
-| library product, one target | `alias` |
-| library product, several targets | `swift_library_group` |
-| `.process` / `.copy` resources | `apple_resource_bundle` + `Generated/<Target>ResourceBundleAccessor.swift`, or a `.h`/`.m` pair for a C-family target |
-| resources of a target a program links | the same bundle built once more as a directory the executable carries in its runfiles: `apple_resource_bundle` only propagates to an Apple bundler, and a command line tool has none |
+| library product, automatic or `.static`, one target | `alias` |
+| library product, automatic or `.static`, several targets | `swift_library_group` |
+| library product, `.dynamic` | `cc_binary(linkshared)` building `lib<Product>.dylib`, a `cc_import` of it, and a `swiftpm_dynamic_library` facade under the product's name: dependents compile against the targets' modules and link only the dylib |
+| `.process` / `.copy` resources | `apple_resource_bundle` + `Generated/<Target>ResourceBundleAccessor.swift`, or a `.h`/`.m` pair for a C-family target; in a macOS configuration the bundle is instead built by `macos_bundle` as `<Name>.bundle/Contents/{Info.plist,Resources}`, the layout SwiftPM and Xcode produce, while every other platform keeps `apple_resource_bundle`'s flat one |
+| resources of a target a program links | the materialized macOS bundle directory also travels in the executable's runfiles: `apple_resource_bundle` only propagates to an Apple bundler, and a command line tool has none |
 | `.embedInCode` resources | `Generated/<Target>EmbeddedResources.swift`: the bytes as `PackageResources`, and nothing in a bundle |
-| auto-discovered resources (xib/xcassets/metal/xcstrings/`.lproj`) | as above; a `.metal` file takes the target's headers into the resource group, because the bundler compiles them as Metal headers |
+| auto-discovered resources (xib/xcassets/xcdatamodel(d)/xcmappingmodel/metal/xcstrings/`.lproj`) | as above; Core Data models and mapping models are compiled by the bundler (`.mom`/`.momd`, `.cdm`); a `.metal` file takes the target's headers into the resource group, because the bundler compiles them as Metal headers |
 | `defines` | `-D` flags, not the `defines` attribute, which would propagate to every dependent; `.define("A", to: "1")` is one flag, `-DA=1` |
 | `headerSearchPath` | `includes`, and the headers there stay inputs even when `exclude` drops the directory |
 | `linkedLibrary` / `linkedFramework` | `linkopts` |
@@ -244,12 +255,18 @@ No test pins how a package's rules are produced either.
 | Swift warnings in an external dependency | `-suppress-warnings`; that dependency's `treatAllWarnings` / `treatWarning` settings do not apply. Root and local path packages keep their own warning controls, as in SwiftPM |
 | build tool plugin, own package | host, plugin and tools all built and run by Bazel (`bazel run //:plugins`); what it writes is globbed into the target that asked for it |
 | build tool plugin, dependency | not run; the plugin is named at the end of the run |
-| command plugin | nothing: it runs when someone asks for it by name, never during a build |
+| command plugin | an on-demand `sh_binary` wrapper: `bazel run //Packages/<Package>:<verb> -- <arguments>` runs the Bazel-built plugin through the workspace host; a collision with a product name appends `_command` until unique. Requested permissions are printed; no sandbox enforces them |
 | macro target | `swift_compiler_plugin`, and `plugins` on whatever declares the macro |
 | traits (SE-0450) | a `bool_flag` each, defaulting to what the manifests resolve to, with a `--config=<Package>.<Trait>` that turns one on; a trait that is on defines its own name for that package's Swift sources, the way SwiftPM compiles it |
 | `.when(platforms:)` on a setting or a dependency | a `select` on `@platforms//os`, so the target platform decides it at build time; several platforms are a `config_setting_group`, and Mac Catalyst additionally matches Apple support's Catalyst constraint |
 | `.when(traits:)` on a setting or a dependency | a `select` on that trait's flag — a condition naming several traits is a `config_setting_group` |
 | `.when(configuration:)` on a setting | a `select` on Bazel's compilation mode |
+
+Mixed targets support an unconditional `bridgingHeader`; a conditional one is
+reported rather than generated. `spm/MixedLanguage` checks one-module imports,
+callbacks and downstream consumers with SwiftPM and Bazel. Its CI job uses the
+runner's default Xcode and skips the fixture when Swift is older than 6.5; it
+does not install a newer toolchain to obtain that coverage.
 
 ### Selecting a package test platform
 
@@ -362,7 +379,7 @@ output of `swift package dump-package` and `describe`).
 | SystemLibraryTarget | 2 |
 | PluginTarget | 1 |
 
-No macro targets, and no mixed-language targets (SwiftPM does not allow them).
+No macro targets, and no mixed-language targets (SwiftPM before 6.5 does not allow them).
 Nothing in the corpus exercises a macro or a source-generating plugin by being
 built, so what covers those is `spm/`: one package per thing SwiftPM can do,
 with tests that only pass if that thing was generated correctly.
@@ -605,7 +622,9 @@ Resolution is SwiftPM's and needs a registry configured for the scope. A run
 that cannot resolve carries on with whatever is already unpacked and says so at
 the end, rather than losing a dependency quietly.
 
-`spm/RegistryPackage` is the fixture. It is not a CI lane: no registry is
-reachable from this repository, so the fixture carries what one would have
-served and the test puts it where SwiftPM would have. Fetching, checksum
-verification and version selection are therefore not covered here.
+`spm/RegistryPackage` has an offline Bazel build/test CI lane. No registry is
+reachable from this repository, so CI seeds the fixture's checked-in registry
+contents under the generated workspace's `.build/registry/downloads`, using the
+same setup as the unit test, and skips the native SwiftPM build/test control.
+Fetching, checksum verification and version selection are therefore not covered
+here.

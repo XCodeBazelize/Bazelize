@@ -55,11 +55,12 @@ product that exposed #68.
 
 `ConfigurationCondition` runs native debug/release and Bazel default/optimized
 tests, including checking that the release compilation selects only its release
-define. `Platform` keeps its native/macOS control and condition checks in the
-fixture lane; separate SDK jobs execute iOS/tvOS/watchOS Simulator tests and
-compile visionOS Simulator and physical-device bundles. These compile-only jobs
-do not claim runtime coverage. Every fixture's generated Starlark is checked
-after its existing generation rather than generated again solely for lint.
+define. `Platform` keeps its native/macOS control, Mac Catalyst tests, and
+condition checks in the fixture lane; separate SDK steps compile visionOS
+Simulator and iOS, tvOS, watchOS, and visionOS physical-device test bundles.
+CI boots no Simulator and runs none of those bundles. Every fixture's generated
+Starlark is checked after its existing generation rather than generated again
+solely for lint.
 
 `TargetResource`'s `ModelToModel2.xcmappingmodel` was generated with Xcode 27.2's
 Mapping Model template, with `Model.xcdatamodel` as the source and

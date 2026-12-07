@@ -2,7 +2,7 @@
 
 ## 目標
 
-這是目前理想中 `bazelize` 執行完成後的輸出目錄結構。
+這是 `bazelize` 執行完成後產生的輸出目錄結構。
 
 - tree layout 以 `.xcodeproj` 相對路徑為準
 - tree layout 不依照 Xcode logical groups 呈現
@@ -14,17 +14,20 @@
 $Output/ <- Bazel Root
     BUILD
     MODULE.bazel
-    Package.swift <- 如果有 SwiftPM 則產生
-    Package.resolved <- 專案有的話沿用
+    Package.swift <- 輸入含有 SwiftPM 套件時合成
+    Package.resolved <- 連結輸入的檔案或以 Xcode pins 初始化；保留
 
-    .bazelrc <- import 下面三個
+    .bazelrc <- 保留；先 import 四份生成的 rc，再 import user.bazelrc
     config.bazelrc
     traits.bazelrc
     languages.bazelrc
+    cache.bazelrc
+    user.bazelrc <- 選用，使用者管理並保留
     .bazelignore
     .bazelversion
 
     lint.sh
+    lint-ci.sh
     format.sh
     plugins.sh
     plugin-host.swift
@@ -45,6 +48,8 @@ $Output/ <- Bazel Root
 
     Packages/
         BUILD
+        swiftpm_resource_bundle.bzl
+        swiftpm_dynamic_library.bzl
         $Package1/
             BUILD
             Sources/
@@ -55,6 +60,12 @@ $Output/ <- Bazel Root
         BUILD
         A.xcframework
 ```
+
+workspace root 與專案自己管理的檔案會保留。`Targets/`、`Prebuilt/` 與 `Packages/`
+每次都會重建。四份生成的 rc 可以覆寫；`.bazelrc` 保留專案設定，確保每個生成的
+import 只出現一次，再載入選用的 `user.bazelrc`，讓本機設定優先。
+SwiftPM 與 Bazel 狀態也會保留，包括 `.build/`、`Package.resolved`、
+`MODULE.bazel.lock` 與 `bazel-*`。
 
 ## Target Layout
 

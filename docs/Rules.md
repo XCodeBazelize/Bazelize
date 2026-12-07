@@ -29,3 +29,7 @@
    and constraints such as `@apple_support//constraints:catalyst`.
  * [platforms](https://github.com/bazelbuild/platforms) — `@platforms//os:<name>` constraints.
  * [rules_apple_linker](https://github.com/keith/rules_apple_linker) — optional `zld`/`lld` linker plugin.
+ * Rules written into the generated workspace, because no ruleset provides them:
+   `tools/*.bzl` (`apple_simulator_test`, `asset_symbols`, `maccatalyst_application`,
+   `maccatalyst_unit_test`) and, for `SwiftPM`, `Packages/swiftpm_resource_bundle.bzl` and
+   `Packages/swiftpm_dynamic_library.bzl` (a library product linked as a dylib).
