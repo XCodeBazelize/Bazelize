@@ -13,17 +13,6 @@ bazelize 的 SwiftPM 這一側還沒做的事，以及為什麼。fixture corpus
 
 ## B. 覆蓋率
 
-### B2. 待實驗：`.xcmappingmodel`，從 Xcode 產生的 mapping model 開始
-
-它的原始檔是 Core Data 的 XML persistent store，只有 Xcode 的 modeler 寫得
-出來；手寫的 `xcmapping.xml` 會被 `mapc` 拒絕（`Unknown store type, format,
-or version`）。實驗從 Xcode 產生的 mapping model 開始，再往下用生成的 workspace
-build 它。它對 bazelize 來說沒有特別之處：glob 與分組的路徑與 `.xcdatamodeld`
-完全相同，而後者有 fixture 也有斷言；真正會編譯它的是 rules_apple 自己的 action。
-
-migration 真正立足的東西 —— 有版本的 `.xcdatamodeld`、兩個版本都在 bundle 裡、
-兩版之間能推導出 mapping —— 已經覆蓋了。
-
 ## C. 流程
 
 ### C1. 子套件沒有測試 —— 刻意如此

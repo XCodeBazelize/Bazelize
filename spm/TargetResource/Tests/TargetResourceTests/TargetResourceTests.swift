@@ -78,3 +78,8 @@ func bothVersionsOfTheDataModelAreCompiled() {
     #expect(migration?.from == 1)
     #expect(migration?.to == 2)
 }
+
+@Test
+func anXcodeMappingModelIsCompiledIntoTheBundle() {
+    #expect(TargetResource.bundled.contains("ModelToModel2.cdm"))
+}

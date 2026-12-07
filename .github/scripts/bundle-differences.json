@@ -15,6 +15,7 @@
       "executable:Contents/Resources/Model.momd/Model2.mom": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
       "executable:Contents/Resources/Model.momd/Model2.omo": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
       "executable:Contents/Resources/Model.momd/VersionInfo.plist": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
+      "executable:Contents/Resources/ModelToModel2.cdm": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
       "executable:Contents/Resources/Panel.nib": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
       "executable:Contents/Resources/PrivacyInfo.xcprivacy": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
       "executable:Contents/Resources/de.lproj/Localizable.strings": "rules_apple archives the files of a bundle it embeds from a directory as executable while SwiftPM records them as data",
