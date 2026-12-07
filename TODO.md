@@ -16,19 +16,6 @@ experiment: the pull request that settles it removes the item.
 
 ## B. Coverage
 
-### B2. To try: `.xcmappingmodel`, from a mapping model Xcode generates
-
-Its source is a Core Data XML persistent store that only Xcode's modeler
-writes; a hand-written `xcmapping.xml` is rejected by `mapc` (`Unknown store
-type, format, or version`). The experiment starts from a mapping model Xcode
-generates, and goes on to build it through the generated workspace. Nothing
-about it is particular to bazelize: it is globbed and grouped exactly as
-`.xcdatamodeld` is, which is built and asserted, and what would compile it is
-rules_apple's own action.
-
-What migration is actually built on — a versioned `.xcdatamodeld` with both
-versions in the bundle and a mapping derivable between them — is covered.
-
 ## C. Process
 
 ### C1. Sub-packages have no tests — by design

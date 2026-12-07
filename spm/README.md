@@ -34,7 +34,7 @@ would not tell us anything.
 | `TargetPath` | `path:`, where neither the target nor its tests are under `Sources/` |
 | `TargetExclude` | `exclude:` naming a directory and a single file, neither of which may be compiled — in a package that declares no products at all |
 | `TargetEmbed` | `.embedInCode`, the one rule with no bundle at all: the file's bytes are a generated source |
-| `TargetResource` | every other resource rule: `.copy` of a directory and of a single file, `.process`, an explicit localization, two `.lproj` directories, an asset catalogue, a xib, a storyboard, a data model with two versions, a shader that includes a header, a string catalogue, a privacy manifest, a test target's own resources, and the `.docc` SwiftPM ignores |
+| `TargetResource` | every other resource rule: `.copy` of a directory and of a single file, `.process`, an explicit localization, two `.lproj` directories, an asset catalogue, a xib, a storyboard, a data model with two versions and an Xcode-generated mapping model between them, a shader that includes a header, a string catalogue, a privacy manifest, a test target's own resources, and the `.docc` SwiftPM ignores |
 | `RegistryPackage` | a dependency named by registry identity (`.package(id:)`), unpacked where SwiftPM unpacks a registry download — CI builds/tests the generated workspace using the offline download below |
 
 Every package of a fixture builds and — where it has tests — passes them, the
@@ -61,13 +61,13 @@ compile visionOS Simulator and physical-device bundles. These compile-only jobs
 do not claim runtime coverage. Every fixture's generated Starlark is checked
 after its existing generation rather than generated again solely for lint.
 
-`.xcmappingmodel` is the one resource kind with no fixture: its source is a
-Core Data XML persistent store that only Xcode's modeler writes — a hand-written
-one is rejected by `mapc` — so there is nothing to check in. Nothing about it is
-particular to bazelize either: it is globbed and grouped exactly as
-`.xcdatamodeld` is, which is built and asserted, and what would compile it is
-rules_apple's own action. The versioned model covers what migration is built
-on: both versions in the bundle, with a mapping derivable between them.
+`TargetResource`'s `ModelToModel2.xcmappingmodel` was generated with Xcode 27.2's
+Mapping Model template, with `Model.xcdatamodel` as the source and
+`Model2.xcdatamodel` as the destination. Its `xcmapping.xml` is Xcode's Core Data
+XML persistent store, kept as generated. The fixture requires the compiled
+`ModelToModel2.cdm` in both the SwiftPM/Xcode and generated Bazel bundles;
+the existing versioned-model assertion still checks both versions and an
+inferred migration between them.
 
 ## The registry fixture
 
