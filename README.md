@@ -532,10 +532,9 @@ line rule applies that deployment floor only to the host and its dependencies.
 Plugin protocol messages remain binary, and build commands retain their
 arguments, environment overrides, working directory, and failure diagnostics.
 
-Regenerate repository dependency catalogs with `swift run RepoEnumGenerator`.
-The generator reads `RepoSources.yml` and writes `Generated/` by default.
-The former `repo-enum` package plugin is no longer present; the Makefile's
-`update-repo-enums` target still names it, so use the executable directly.
+Regenerate repository dependency catalogs with `make update-repo-enums` or
+`swift run RepoEnumGenerator`. The generator reads `RepoSources.yml` and writes
+`Generated/` by default.
 
 ### Unsupported targets
 

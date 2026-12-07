@@ -41,7 +41,7 @@ bazelize: install
 
 .PHONY: update-repo-enums
 update-repo-enums:
-	swift package plugin --allow-network-connections all --allow-writing-to-package-directory repo-enum
+	swift run RepoEnumGenerator
 	
 .PHONY: replace
 replace: update-repo-enums
