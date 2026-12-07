@@ -24,11 +24,11 @@ jobs:
   # lane clones what it measures at the revision it was measured against.
   IntegrateApp:
     name: IntegrateApp (${{ matrix.name }})
-    # An app whose revision needs a newer SDK than the default image ships names
-    # the image it is measured against; everything else stays on one image.
-    runs-on: ${{ matrix.runner || 'macos-26' }}
+    runs-on: xcode-27
     needs: [artifact]
     timeout-minutes: 120
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -75,25 +75,22 @@ jobs:
           # It needs no setup: the xcconfig its README has you copy is read by
           # Xcode, not by what bazelize generates.
           #
-          # The revision is pinned behind the app's head on purpose: the runner
-          # ships Xcode 26.6, and the app adopted iOS 27 API (`defaultTabBarPlacement`)
-          # in the commit after this one. This is the newest revision that
-          # builds against the SDK this lane has.
+          # The revision was pinned when the runner shipped Xcode 26.6: the app
+          # adopted iOS 27 API (`defaultTabBarPlacement`) in the next commit.
+          # Keep that measured revision as the corpus moves to Xcode 27.2.
           - name: IceCubesApp
             repo: https://github.com/Dimillian/IceCubesApp
             rev: b2db3033fbf67a97b54d25d6dac2df8a029b26b1
             project: IceCubesApp.xcodeproj
             target: //Targets/IceCubesApp
 
-          # Measured against Xcode 27 locally, and run on the `xcode-27` image
-          # because the revision needs it: `19c3d828` adopted SwiftUI's
+          # Measured against Xcode 27 locally: `19c3d828` adopted SwiftUI's
           # `.reorderable()` / `ReorderDifference`, which the macOS 26 SDK does
           # not have, and the app's `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`
           # sources are rejected by that older toolchain's concurrency checking.
           # Its asset catalog holds filenames with spaces and parentheses, which
           # is what shell-safe asset-symbol generation is measured against.
           - name: Maccy
-            runner: xcode-27
             repo: https://github.com/p0deje/Maccy
             rev: 19c3d8282f50316779085964b5148b76d4bb88ce
             project: Maccy.xcodeproj
@@ -294,9 +291,11 @@ jobs:
   # assumptions unrelated to generated build fidelity.
   IntegrateExternalPackage:
     name: IntegrateExternalPackage (${{ matrix.name }})
-    runs-on: macos-26
+    runs-on: xcode-27
     needs: [artifact]
     timeout-minutes: 120
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     strategy:
       fail-fast: false
       max-parallel: 2

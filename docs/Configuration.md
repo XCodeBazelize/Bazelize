@@ -99,7 +99,7 @@ results. When omitted, Bazel's own upload policy applies.
 ### Release catalog
 
 `BazelDep+Buildifier.swift` is generated from `RepoSources.yml` by
-`swift run RepoEnumGenerator` (also `make update-repo-enums`), and carries each
+`swift run RepoEnumGenerator` (or `make update-repo-enums`), and carries each
 release's SHA-256 digests as GitHub's release API reports them.
 
 A release is generated only when both hold:

@@ -14,9 +14,8 @@
 
 ### Parsing `xcodeproj`
 
-The project is parsed by [XcodeProj](https://github.com/tuist/XcodeProj) to get the `Xcode Target` settings, and then filled into the corresponding `rules`.
-
-(Follow-up implementation direction: `Xcode Target` -> middle layer -> generate code)
+`XcodeLoader` parses the project through [XcodeProj](https://github.com/tuist/XcodeProj)
+into the `Xcode` model. `BazelizeKit` reads that model to generate Bazel rules.
 
 > `Xcode Target` is treated as [Bazel Packages](https://docs.bazel.build/versions/4.2.1/build-ref.html#packages)
 
@@ -38,7 +37,7 @@ See [Dependency](Dependency.md)
 
 First, let's talk about the code part. Our code will be applied to special rules, such as `xxx_library`.
 
-A `xxx_library` rule only covers one language, so the language of the sources decides which rule we emit:
+The source languages decide which library rule we emit:
 
  * Swift only -> `swift_library`
  * C family (`.c`/`.m`/`.mm`/`.cc`) only -> `objc_library`
@@ -50,7 +49,7 @@ A `xxx_library` rule only covers one language, so the language of the sources de
 
 ### `Xcode Target` type
 
-We will start with the `Xcode Target` type, and then we will implement the most common types.
+The target's product type determines its main bundle or executable rule.
 
 See [PBXProductType][product_type].
 
@@ -115,7 +114,8 @@ Directory layout:
 └── Targets
     └── Target2
         ├── BUILD
-        └── xxx.m
+        └── Sources
+            └── xxx.m
 ```
 
 ```bazel
@@ -123,7 +123,7 @@ Directory layout:
 objc_library(
     name = "Target2_objc", # Target2 + _objc
     srcs = [
-        "xxx.m",
+        "Sources/xxx.m",
     ],
 )
 alias(
@@ -148,7 +148,8 @@ Directory layout:
 └── Targets
     └── Target1
         ├── BUILD
-        └── xxx.swift
+        └── Sources
+            └── xxx.swift
 ```
 
 
@@ -157,7 +158,7 @@ Directory layout:
 swift_library(
     name = "Target1_swift",
     srcs = [
-        "xxx.swift",
+        "Sources/xxx.swift",
     ],
     deps = [
         "//Targets/Target2:Target2_library",
@@ -187,19 +188,26 @@ ios_application(
 ## Expected output layout
 
 Everything generated is written under the directory given by `--output`; the input
-project directory is never modified.
+project directory is never modified. The output root itself is preserved across runs
+(SwiftPM and Bazel keep resolved state there, and `.bazelrc` / `user.bazelrc` may hold
+project-owned settings); only `Targets/`, `Prebuilt/` and `Packages/` are rebuilt from
+scratch on every run, so a stale rule of a target or dependency that left the graph does
+not survive.
 
 ```bash
 <output>
 ├── MODULE.bazel            # bzlmod, not WORKSPACE
 ├── BUILD                   # mode flag / config_setting / lint / format / plugins / xcodeproj
-├── .bazelrc                # only imports the generated rc files below
+├── .bazelrc                # project-owned: its content is kept, and each generated import below occurs once
 ├── config.bazelrc          # Debug/Release ... configs
 ├── traits.bazelrc          # SwiftPM traits
 ├── languages.bazelrc       # language-related flags
+├── cache.bazelrc           # disk / repository / remote cache settings
+├── user.bazelrc            # optional, user-owned, never generated; `try-import`ed last so local overrides win
 ├── .bazelignore
 ├── .bazelversion
 ├── lint.sh
+├── lint-ci.sh
 ├── format.sh
 ├── plugins.sh              # the script `bazel run //:plugins` runs
 ├── plugin-host.swift       # bazelize's own build tool plugin host
@@ -209,7 +217,8 @@ project directory is never modified.
 │   ├── bazel
 │   ├── list-config.sh
 │   ├── list-trait.sh
-│   └── list-language.sh
+│   ├── list-language.sh
+│   └── *.bzl               # rules the generated targets load (apple_simulator_test, asset_symbols, maccatalyst*)
 ├── Prebuilt                # .framework/.xcframework/static and dynamic library imports
 │   └── BUILD
 ├── Targets                 # only when the input is an xcodeproj
@@ -221,15 +230,17 @@ project directory is never modified.
 │       ├── BUILD
 │       ├── Sources
 │       └── Generated
-├── Packages                # SwiftPM
+├── Packages                # SwiftPM; rebuilt on every run
 │   ├── BUILD
+│   ├── swiftpm_resource_bundle.bzl
+│   ├── swiftpm_dynamic_library.bzl
 │   └── <Package>
 │       ├── BUILD
 │       ├── Sources
 │       │   └── <Target>
 │       └── Generated
-├── Package.swift           # the synthesized manifest, not the input's
-└── Package.resolved        # kept from the input
+├── Package.swift           # synthesized when the input has SwiftPM packages
+└── Package.resolved        # symlink to the input's, or seeded from Xcode's pins on the first run
 ```
 
 ---
@@ -300,9 +311,7 @@ platforms.
 
 ---
 
-## Recommendations
-
- * Implement `Xcode Target` -> middle layer
+## Generation details
 
 ### Mixed-language targets
 
@@ -327,7 +336,7 @@ alias(
 
 Every plugin is a builtin plugin (`Sources/BazelizeKit/Plugin/`):
 `PluginBuildifier`, `PluginGitRepository`, `PluginSwiftPM`, `PluginApple`, `PluginSwift`,
-`PluginXcodeProj`, `PluginPlistFragment`, `PluginLinker`, registered by `Kit.builtinPlugins`.
+`PluginXcodeProj`, `PluginSubprocess`, `PluginPlistFragment`, `PluginLinker`, registered by `Kit.builtinPlugins`.
 A plugin can add dependencies to `MODULE.bazel`, add per-target deps, and print a tip
 when generation ends.
 

@@ -2,9 +2,9 @@
 
 中文版：[TODO.zh-Hant.md](TODO.zh-Hant.md)
 
-What the SwiftPM side of bazelize does not do yet, and why. The fixture corpus
-builds, tests, and runs the supported package shapes through both SwiftPM and
-the generated Bazel workspace.
+Outstanding SwiftPM work for bazelize. Supported package shapes, fixture coverage,
+and known limitations are documented in [SwiftPM](docs/SPM.md) and the
+[fixture guide](spm/README.md).
 
 Ordered by what a user would hit first. Finished items, and ones decided against
 or left to the user, are removed; their record is in git history and the issues.
@@ -12,34 +12,4 @@ Item numbers are identifiers other documents and issues cite, so none is
 renumbered or reused, and gaps are expected. An item marked "to try" is an
 experiment: the pull request that settles it removes the item.
 
-## A. Generator behaviour
-
-## B. Coverage
-
-## C. Process
-
-### C1. Sub-packages have no tests — by design
-
-Fixtures with no tests are not padded with assertions that prove nothing. On
-the Bazel side, CI asks `bazel query 'tests(//...)'` before invoking
-`bazel test //...`; executable-only packages such as `spm/ExecutableResource`
-are built and run by their dedicated program step without turning an empty test
-selection into a lane failure.
-
-Thirteen sub-packages (`vendor-kit`, `Alt`, `Other`, `Stamping`, `Marking`,
-`Products`, `Macro/Provider`, `Trait/Dependency`, `TraitGraph/*Dependency`,
-`DependencyCondition/Extras`, `DependencyCondition/LinuxOnly`) likewise have
-nothing of their own to assert.
-
-The SwiftPM side asks the manifest rather than the directory tree: the lane
-reads `swift package dump-package` to decide whether a package has anything to
-build and whether it has a test target. `spm/TargetPath` keeps its tests in
-`Code/Tests`, and they run on both sides.
-
-### C3. `TargetEmbed` is run with `--build-system native`
-
-On the toolchain that lane was written against, `swiftbuild` generated no
-`PackageResources` for `.embedInCode` at all — Xcode 27's does — while `native`
-has generated it all along. The lane names the build system that implements the
-rule rather than inheriting whichever the runner ships, which is why that rule
-has a package of its own.
+No pending items are currently tracked here.

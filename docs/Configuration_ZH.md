@@ -86,7 +86,7 @@ action 產物。依團隊政策明確設定是否上傳；`false` 只讀取遠�
 
 ### Release catalog
 
-`BazelDep+Buildifier.swift` 由 `swift run RepoEnumGenerator`（亦可執行
+`BazelDep+Buildifier.swift` 由 `swift run RepoEnumGenerator`（或
 `make update-repo-enums`）依 `RepoSources.yml` 產生，內含 GitHub release API
 回報的各 asset SHA-256 digest。
 

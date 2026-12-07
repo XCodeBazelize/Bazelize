@@ -42,6 +42,11 @@ package beside the one bazelize is pointed at included: those are dependencies
 with sources of their own, and one that stopped building should be found here
 rather than in whatever it broke.
 
+CI uses the ARM `xcode-27` image with Xcode 27.2 selected explicitly. SwiftPM
+build, test, and run commands use its default `swiftbuild` without a build-system
+override. Bazelize itself requires Swift 6.4 (the Xcode 27 generation) or newer;
+fixture manifests retain their own tools versions to cover consumer packages.
+
 The `SwiftSettings` CI lane also runs
 `python3 .github/scripts/check-package-warnings.py ./bazelize`. It creates a
 temporary Git dependency with warning-producing Swift sources and warning
@@ -55,11 +60,12 @@ product that exposed #68.
 
 `ConfigurationCondition` runs native debug/release and Bazel default/optimized
 tests, including checking that the release compilation selects only its release
-define. `Platform` keeps its native/macOS control and condition checks in the
-fixture lane; separate SDK jobs execute iOS/tvOS/watchOS Simulator tests and
-compile visionOS Simulator and physical-device bundles. These compile-only jobs
-do not claim runtime coverage. Every fixture's generated Starlark is checked
-after its existing generation rather than generated again solely for lint.
+define. `Platform` keeps its native/macOS control, Mac Catalyst tests, and
+condition checks in the fixture lane; separate SDK steps compile visionOS
+Simulator and iOS, tvOS, watchOS, and visionOS physical-device test bundles.
+CI boots no Simulator and runs none of those bundles. Every fixture's generated
+Starlark is checked after its existing generation rather than generated again
+solely for lint.
 
 `TargetResource`'s `ModelToModel2.xcmappingmodel` was generated with Xcode 27.2's
 Mapping Model template, with `Model.xcdatamodel` as the source and
@@ -170,13 +176,6 @@ runtime either. The generated `tools/bazel` wrapper also exposes them as
 
 `App/` is generated, and is not checked in.
 
-`TargetEmbed` is run with `swift test --build-system native`. On the toolchain
-that lane was written against, `swiftbuild` generated nothing for
-`.embedInCode` — Xcode 27's does — while `native` has generated it all along,
-so the lane names the build system that implements the rule rather than
-inheriting whichever the runner ships. Its Bazel side is built the same way as
-every other fixture.
-
 `MixedLanguage` is a mixed Swift/C/Objective-C target and needs SwiftPM from a
 Swift 6.5 toolchain (`// swift-tools-version: 6.5`), so it has its own
 `MixedLanguage` CI job rather than a lane in `IntegratePackage`, and the older
@@ -212,10 +211,11 @@ than guessed. A mixed executable or macro target is reported: its C-family
 sources are not compiled, so put them in a library the program depends on. The
 fixture does not claim every feature of the mixed-target proposal.
 
-The `MixedLanguage` CI job downloads no toolchain. It uses the runner's default
-Xcode and runs the fixture only when `swift --version` reports 6.5 or newer;
-otherwise the job reports a notice and skips every step after the check. Locally,
-run it with a Swift 6.5 toolchain selected:
+The `MixedLanguage` CI job downloads no toolchain. It selects Xcode 27.2 on the
+ARM `xcode-27` image and runs the fixture only when `swift --version` reports
+6.5 or newer; otherwise the job reports a notice and skips every step after the
+check. Xcode 27.2's Swift 6.4 skips this fixture. Locally, run it with a Swift
+6.5 toolchain selected:
 
 ```sh
 cd spm/MixedLanguage

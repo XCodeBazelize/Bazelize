@@ -56,7 +56,7 @@ package 的 BUILD 不在那裡，而在
 輸入可以是 `.xcodeproj`，也可以是 `Package.swift`——直接傳進來的 package 會被當成
 「一個什麼都沒有的 project 底下唯一那個本地 package」來載入，所以以下結構兩種輸入都
 一樣。Package 輸入多出來的是自己的測試 targets：一個放原始碼、test-only 的
-`swift_library`，加上符合平台的 Apple test bundles。`bazel test //...` 在預設 macOS
+library，加上符合平台的 Apple test bundles。`bazel test //...` 在預設 macOS
 host 會選到 `macos_unit_test`；明確指定 Apple Simulator target platform 時則選到
 生成的 iOS、tvOS、watchOS 或 visionOS variant。列了 `.macCatalyst` 的 package 另外會
 有 `<Target>_maccatalyst` variant，要用名稱指定（見下）。
@@ -64,13 +64,17 @@ host 會選到 `macos_unit_test`；明確指定 Apple Simulator target platform 
 ```text
 App/
 ├── MODULE.bazel              # 不再有 rspm
-├── Package.swift             # 保留：重建 .build/checkouts 的唯一途徑
-├── Package.resolved          # 保留：pin 的唯一來源
+├── Package.swift             # 生成：宣告專案依賴的 manifest
+├── Package.resolved          # input root 有檔案時連結它；否則只用 Xcode 的 pin
+│                             # 初始化一次，後續歸 SwiftPM 管理
 ├── .bazelrc                  # 保留：使用者 flag 加上生成 rc 的 import
 ├── config.bazelrc            # 生成：configuration，以及 deployment floor——由專案
-│                             # 自己的 target 決定；直接傳 package 時則取該 graph 的
+│                             # 自己的 target 決定；直接傳 package 時則取該 graph 的 floor
 ├── traits.bazelrc            # 生成：每個 package trait 一個 config
 ├── languages.bazelrc         # 生成：每個 localization 一個 config
+├── cache.bazelrc             # 生成：由 `bazelize.yaml` 與 CLI 產生的 cache flag，每次
+│                             # 重寫；`user.bazelrc` 仍歸使用者所有
+├── user.bazelrc              # 選用，使用者所有；最後載入以覆寫生成設定
 ├── .bazelignore              # 把 SwiftPM 的工作目錄排除在 Bazel 之外
 ├── .bazelversion
 ├── BUILD
@@ -85,6 +89,8 @@ App/
 ├── Targets/<XcodeTarget>/    # 完全不變
 └── Packages/                 # ★ 新增
     ├── BUILD                 # trait flag、config_setting 與它們的 group
+    ├── swiftpm_resource_bundle.bzl   # 將 macOS resource bundle 實體化為目錄
+    ├── swiftpm_dynamic_library.bzl   # dynamic library product 背後的規則
     └── <PackageName>/
         ├── BUILD             # 該 package 全部 target 的規則（我們產生）
         ├── Generated/        # resource bundle accessor、module map、plist
@@ -151,17 +157,24 @@ manifest 所在的位置，就地讀取。
 的 revision 釘住：那是 hermetic 的，但又把 external repo 帶回來，還會重抓一份
 Bazel 手上已經有的原始碼。
 
-所以 `Package.swift` 和 `Package.resolved` 留在產物裡。規則 glob 的原始碼位於
-`.build/checkouts`，而唯一能把它們放回去的就是在產物目錄裡跑
-`swift package resolve`——新 clone、或清掉 `.build` 之後都是。它們不是給 Bazel 讀的，
-那是 rspm 需要它們的理由：`swift = "//:Package.swift"` 是 mandatory label，它的
-module extension 每次評估都在那個 label 所在目錄跑 SwiftPM。
+生成的 `Package.swift` 宣告專案的 remote 與 local packages。Input root 有
+`Package.resolved` 時會連結它；否則只有 output 尚無檔案時才用 Xcode 的 pin 初始化，
+後續 pin 由解析流程管理。Xcode 輸入會在 output 跑 `swift package resolve`，把
+`.build/checkouts` 還原在那裡；package 輸入則在原始 package root 跑，原始碼來自該處的
+`.build/checkouts`，而且解析 root 才會抓到只有測試使用的依賴。新 clone 或清掉 `.build`
+之後，也要在同一個目錄解析。Bazel 不讀這些 manifest 或 pin；以前的 rspm 才需要
+`swift = "//:Package.swift"` label，module extension 每次評估都在它所在目錄跑 SwiftPM。
 
 ### SwiftPM 由誰執行
 
 每一步 SwiftPM 都是使用者安裝的 toolchain 的 `swift` 指令：`swift package resolve`
 取得 checkouts、每個 checkout 一次 `swift package dump-package` 讀 manifest。不是
 libSwiftPM——本 package 現在完全不依賴它。
+
+建置 Bazelize 本身需要 Swift 6.4 以上（Xcode 27 世代）。CI 使用 ARM `xcode-27`
+image 並明確選定 Xcode 27.2；SwiftPM build、test、run 指令使用其預設的
+`swiftbuild`，沒有 build-system override。消費端 fixture manifest 保留各自的
+tools version。
 
 - 這兩步就是 SwiftPM 在這裡剩下的全部：build tool plugin 由 bazelize 產生、
   Bazel 建置的 host 執行，所以產生流程沒有任何一步需要 SwiftPM 的 build system。
@@ -195,19 +208,21 @@ target 的 `deps` 需要改。測試也不釘 package 的規則是怎麼產生�
 |---|---|
 | Swift target | `swift_library` |
 | clang target（C/ObjC/C++） | `objc_library` + `swift_interop_hint`，package 沒帶 module map 時我們產生一份 |
+| 同一個 target 內 clang 加 Swift（tools version 6.5 以上） | `mixed_language_library`：Swift 與 C 系兩半互相看得到的單一 module，Swift、C 系或跨 package 的使用端都只 import 一次；混合的 executable 或 macro target 會被回報，因為它的 C 系原始碼不會被編譯 |
 | system-library target | `cc_library` + `swift_interop_hint`，用 package 自己帶的 module map |
 | binary target（xcframework） | `apple_dynamic_xcframework_import` / `apple_static_xcframework_import` |
 | binary target（artifact bundle） | `native_binary`，取 bundle 宣告的 triple 裡本機跑得動的那個 variant |
 | binary target（遠端 artifact） | SwiftPM 解壓到 `.build/artifacts`，bazelize 再連結成 `Artifacts/<Target>/`，然後同上 |
 | executable target | `swift_binary` |
-| 傳進來那個 package 的測試 target | 一個 testonly 的原始碼 library（`<Target>_library`）：`swift_library`，target 裡沒有 Swift 時則是 `objc_library`——再加上 macOS、所有 Apple Simulator，以及 package 列了 `.macCatalyst` 時的 Mac Catalyst（`<Target>_maccatalyst`）test variants，以及 build-only 的 iOS／tvOS／watchOS／visionOS device bundles；各 variant 的 `minimum_os_version` 取該 package 對該平台要求的版本 |
+| 傳進來那個 package 的測試 target | 一個 testonly 的原始碼 library（`<Target>_library`）：`swift_library`，target 混合語言時是 `mixed_language_library`，target 裡沒有 Swift 時則是 `objc_library`——再加上 macOS、所有 Apple Simulator，以及 package 列了 `.macCatalyst` 時的 Mac Catalyst（`<Target>_maccatalyst`）test variants，以及 build-only 的 iOS／tvOS／watchOS／visionOS device bundles；各 variant 的 `minimum_os_version` 取該 package 對該平台要求的版本。只有 macOS bundle 會帶上它所用到的 dynamic library product 的 dylib（放在 `Frameworks`） |
 | executable product | `alias` 指向該 target 的 binary |
-| library product，單一 target | `alias` |
-| library product，多個 target | `swift_library_group` |
-| `.process` / `.copy` resources | `apple_resource_bundle` + `Generated/<Target>ResourceBundleAccessor.swift`；C 系 target 則是一組 `.h`/`.m` |
-| 被程式連結到的 target 的 resources | 同一份 bundle 另外建成一個目錄，放進該執行檔的 runfiles：`apple_resource_bundle` 只會傳給 Apple bundler，而 command line tool 沒有 |
+| library product，automatic 或 `.static`，單一 target | `alias` |
+| library product，automatic 或 `.static`，多個 target | `swift_library_group` |
+| library product，`.dynamic` | `cc_binary(linkshared)` 建出 `lib<Product>.dylib`、對它的 `cc_import`，以及以 product 名稱命名的 `swiftpm_dynamic_library` facade：使用端用各 target 的 module 編譯，只連結那份 dylib |
+| `.process` / `.copy` resources | `apple_resource_bundle` + `Generated/<Target>ResourceBundleAccessor.swift`；C 系 target 則是一組 `.h`/`.m`；macOS configuration 下 bundle 改由 `macos_bundle` 建成 `<Name>.bundle/Contents/{Info.plist,Resources}`，即 SwiftPM 與 Xcode 產出的結構，其他平台仍用 `apple_resource_bundle` 的扁平結構 |
+| 被程式連結到的 target 的 resources | 實體化的 macOS bundle 目錄也放進該執行檔的 runfiles：`apple_resource_bundle` 只會傳給 Apple bundler，而 command line tool 沒有 |
 | `.embedInCode` resources | `Generated/<Target>EmbeddedResources.swift`：把 bytes 變成 `PackageResources`，bundle 裡什麼都不放 |
-| auto-discovered resources（xib／xcassets／metal／xcstrings／`.lproj`） | 同上；有 `.metal` 時該 target 的 header 也一起進 resource group，因為 bundler 會把它們當 Metal header 編 |
+| auto-discovered resources（xib／xcassets／xcdatamodel(d)／xcmappingmodel／metal／xcstrings／`.lproj`） | 同上；Core Data model 與 mapping model 由 bundler 編譯（`.mom`／`.momd`、`.cdm`）；有 `.metal` 時該 target 的 header 也一起進 resource group，因為 bundler 會把它們當 Metal header 編 |
 | `defines` | `-D` flag，不用 `defines` 屬性——那會往每個下游傳；`.define("A", to: "1")` 是一個 flag：`-DA=1` |
 | `headerSearchPath` | `includes`，而且該目錄被 `exclude` 丟掉時 header 仍然留作輸入 |
 | `linkedLibrary` / `linkedFramework` | `linkopts` |
@@ -221,12 +236,18 @@ target 的 `deps` 需要改。測試也不釘 package 的規則是怎麼產生�
 | 外部依賴的 Swift warning | `-suppress-warnings`，不套用該依賴的 `treatAllWarnings` / `treatWarning` 設定；root 與本地 path package 保留自己的 warning 控制，與 SwiftPM 一致 |
 | build tool plugin（自己的 package） | host、plugin 與工具都由 Bazel 建置並執行（`bazel run //:plugins`）；它寫出來的東西由規則 glob 進「要求它的那個 target」 |
 | build tool plugin（依賴的 package） | 不執行；結束時把該 plugin 的名字講出來 |
-| command plugin | 不處理：它是有人指名才跑，build 永遠用不到 |
+| command plugin | 按需執行的 `sh_binary` wrapper：`bazel run //Packages/<Package>:<verb> -- <arguments>` 透過 workspace host 執行 Bazel 建置的 plugin；與 product 名稱衝突時重複加上 `_command` 直到唯一。會印出要求的權限，不以 sandbox 限制它 |
 | macro target | `swift_compiler_plugin`，並在宣告該 macro 的 target 上加 `plugins` |
 | traits（SE-0450） | 一個 trait 一個 `bool_flag`，預設值就是 manifest 解析出來的結果，旁邊配一個會把它打開的 `--config=<Package>.<Trait>`；開著的 trait 會為該 package 的 Swift 原始碼定義同名條件，跟 SwiftPM 一樣 |
 | setting 或依賴上的 `.when(platforms:)` | 變成掛在 `@platforms//os` 上的 `select`，由 build 當下的 target platform 決定；多個 platform 產生 `config_setting_group`，Mac Catalyst 另外比對 Apple support 的 Catalyst constraint |
 | setting 或依賴上的 `.when(traits:)` | 變成掛在該 trait flag 上的 `select`；條件寫了多個 trait 就產生 `config_setting_group` |
 | setting 上的 `.when(configuration:)` | 變成掛在 Bazel compilation mode 上的 `select` |
+
+混合語言 target 支援無條件的 `bridgingHeader`；有條件的則回報、不產生。
+`spm/MixedLanguage` 用 SwiftPM 與 Bazel 檢查單一 module 的 import、callback 與下游
+使用端。它的 CI job 使用 ARM `xcode-27` image 並明確選定 Xcode 27.2，Swift 低於
+6.5 時會跳過 fixture，不會為了取得這部分 coverage 安裝較新的 toolchain。
+Xcode 27.2 的 Swift 6.4 會跳過此 fixture。
 
 ### 選擇 package test 平台
 
@@ -328,7 +349,7 @@ package 自己宣告的 platform floor 是**故意忽略**的——逐 package �
 | SystemLibraryTarget | 2 |
 | PluginTarget | 1 |
 
-沒有 macro target，也沒有混合語言 target（SwiftPM 本來就不允許）。語料裡沒有任何
+沒有 macro target，也沒有混合語言 target（SwiftPM 6.5 之前本來就不允許）。語料裡沒有任何
 東西會「靠建起來」驗證 macro 或會產生原始碼的 plugin，這兩件事由
 `spm/` 守著——一個主題一個 package，測試只有在那件事產對了才會過。
 
@@ -544,6 +565,7 @@ identity 或裸名稱都解得到。
 resolve 本身是 SwiftPM 的事，需要該 scope 設定好 registry。resolve 不成功的那次 run
 會以已經解壓的內容繼續做完，並在結尾講出來，而不是安靜地少一個 dependency。
 
-fixture 是 `spm/RegistryPackage`。它不是 CI lane：這個 repository 連不到任何
-registry，所以 fixture 自帶 registry 會提供的內容，由測試放到 SwiftPM 會放的位置。
-fetch、checksum 驗證與版本選擇因此不在覆蓋範圍內。
+`spm/RegistryPackage` 有離線的 Bazel build/test CI lane。這個 repository 連不到任何
+registry，所以 CI 把 fixture 簽入的 registry 內容放進生成 workspace 的
+`.build/registry/downloads`，沿用 unit test 的設置，並跳過原生 SwiftPM build/test
+對照。fetch、checksum 驗證與版本選擇因此不在覆蓋範圍內。

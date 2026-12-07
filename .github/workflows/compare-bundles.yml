@@ -12,8 +12,10 @@ jobs:
   # trees and stable contents must match. Every accepted difference is named
   # in the checked-in baseline, and any new or stale difference fails.
   CompareBundles:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v6
 

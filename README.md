@@ -10,7 +10,8 @@ Bazelize generates Bazel workspaces from Xcode projects and Swift packages.
 mint install XCodeBazelize/Bazelize
 ```
 
-Bazelize runs on macOS 26 or later and builds with Swift 6.2 or later.
+Bazelize runs on macOS 26 or later and builds with Swift 6.4 or later
+(the Xcode 27 generation). SwiftPM builds use that toolchain's default `swiftbuild`.
 
 To build from a checkout instead, `make install` copies the release binary to
 `$(PREFIX)/bin`, which is `~/.local/bin` unless you pass `PREFIX`; that directory has
@@ -198,7 +199,7 @@ App/                        # --output
 ├── Packages/
 │   ├── BUILD               # trait flags and the conditions rules select on
 │   └── <Package>/          # BUILD, Sources/ symlinks, Generated/
-├── Package.swift           # generated: the manifest SwiftPM resolves checkouts from
+├── Package.swift           # synthesized manifest for the input's SwiftPM dependencies
 └── Package.resolved        # kept: the only source of pins
 ```
 
@@ -286,9 +287,12 @@ actool generates the primary and alternate declarations in the final Info.plist.
 
 ### Integration corpus
 
-Ordinary PR checks and pushes to `master`/`main` run the Swift suite, every local
-SwiftPM fixture, both Xcode project formats, and native/generated product
-comparisons. Platform host tests stay with the local fixture; one more job
+For changes matching the Swift workflow's path filters, PRs and pushes to
+`master`/`main` run the Swift suite, local SwiftPM fixtures, both Xcode project
+formats, and native/generated product comparisons. Documentation-only changes
+outside those paths do not trigger it; `MixedLanguage` additionally requires
+the selected toolchain's Swift to be 6.5 or newer and otherwise skips its fixture.
+Platform host tests stay with the local fixture; one more job
 compiles the visionOS Simulator and the iOS, tvOS, watchOS, and visionOS device
 bundles. CI boots no Simulator: the only tests that execute are macOS ones, the
 fixture's own and the SwiftPM fixtures', and the iOS test bundles of the Xcode
@@ -347,12 +351,13 @@ fixture reports its own result in its shard's job summary. Workflow queueing
 does not reserve hosted runners: GitHub can still cancel a job before any steps
 run if its runner pool is exhausted.
 
-Host tests run on `macos-26-intel` with Xcode 26.6 selected explicitly. The CLI
-artifact is arm64 only, built once on `macos-26` and checked before upload, and
-every job that runs it (the local SwiftPM fixtures, the compile-only SDK
-variants, controlled bundle comparison, the Xcode fixture lanes, and the Xcode
-27 JSON lane) is on an ARM runner. Shared caches include the runner architecture
-and toolchain, so a job restores only outputs of its own architecture.
+Host tests and all jobs that build or run the CLI use the ARM `xcode-27` image
+with Xcode 27.2 selected explicitly through
+`DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer`. SwiftPM build,
+test, and run commands use the default `swiftbuild`, with no build-system override.
+The CLI artifact is arm64 only, built once and checked before upload. Shared
+caches include the runner architecture and toolchain, so a job restores only
+outputs of its own architecture.
 
 The Xcode-format parity check generates independent workspace roots and preserves
 both roots. It compares all generated files and executable bits, excluding only
@@ -377,9 +382,10 @@ code generation, or toolchain/rules pins. The PR checklist links to the workflow
 so this step is visible. Tag validation checks the tagged commit after the tag
 is pushed and does not replace pre-merge validation. Once both Swift and
 Compatibility succeed for that exact tag and commit, the Release workflow
-publishes the verified binary. Exact external revisions and measured exclusions
-live in `.github/workflows/compatibility.yml`; they never follow upstream branch
-heads.
+packages the validated arm64 binary together with x86_64 and universal builds.
+It verifies the downloadable assets before publication.
+Exact external revisions and measured exclusions live in
+`.github/workflows/compatibility.yml`; they never follow upstream branch heads.
 
 Bazel downloads and action outputs use separate caches. Only the repository's
 default branch writes shared caches; PRs and tags restore that mainline baseline.
@@ -402,6 +408,12 @@ The fixture's `MacBundle.bundle` similarly compares the complete Xcode and
 platform, dependencies, exported symbols, and rpaths. Known differences are
 named in a checked-in baseline; a new difference or one that disappears fails
 CI until the baseline is updated.
+
+The controlled watch-only iOS container is also compared with Xcode's product:
+the validator checks bundle entries, selected container/watch plist keys, and
+the platform stub's arm64 code. It permits Xcode's extra stub icon assets and
+`PkgInfo`, and excludes code-signature entries. It does not launch the container
+or watch app, or compare every nested file's content.
 
 What the corpus has taught about specific projects (iina's dylib feed, MacPass's
 Carthage dependencies, plist `$(…)` handling) and about the Swift 6.3 and 6.4
@@ -522,17 +534,21 @@ line rule applies that deployment floor only to the host and its dependencies.
 Plugin protocol messages remain binary, and build commands retain their
 arguments, environment overrides, working directory, and failure diagnostics.
 
-Repository dependency catalogs are regenerated with `swift run RepoEnumGenerator`
-or `make update-repo-enums`. This replaces the forwarding `repo-enum` package
-plugin: SwiftPM command plugins cannot import the subprocess library.
+Regenerate repository dependency catalogs with `make update-repo-enums` or
+`swift run RepoEnumGenerator`. The generator reads `RepoSources.yml` and writes
+`Generated/` by default.
 
 ### Unsupported targets
 
 A target whose product type — or, for an application, whose platform — has no
 rule here stops generation with an error naming it. A workspace that silently
-omits a target is a workspace that builds the wrong thing. A target that has no
-sources of its own is still reported as a note and skipped: there is nothing to
-bundle.
+omits a target is a workspace that builds the wrong thing. A target that needs
+compiled sources but has none is reported as a note and skipped. Sticker packs,
+iMessage apps, watchOS 2 apps, and watch-only iOS containers can be generated
+without sources of their own because they bundle resources or embedded products.
+An iMessage app or watchOS 2 app must carry exactly one matching extension; a
+watch-only container must carry a watch app. Missing required embedded products
+are reported as notes and those products are skipped.
 
 ### Config
 

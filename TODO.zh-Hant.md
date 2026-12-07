@@ -2,38 +2,11 @@
 
 英文版：[TODO.md](TODO.md)。兩份內容相同。
 
-bazelize 的 SwiftPM 這一側還沒做的事，以及為什麼。fixture corpus 會把支援的套件
-形狀分別透過 SwiftPM 與生成的 Bazel workspace 建置、測試並實際執行。
+bazelize 的 SwiftPM 待辦。支援的套件形狀、fixture 覆蓋範圍與已知限制記載於
+[SwiftPM 文件](docs/SPM_ZH.md)與 [fixture 指南](spm/README.md)。
 
 依「使用者最先踩到什麼」排序。已完成、決定不做或交給使用者的項目會移除，紀錄在 git
 歷史與 issue。項目編號是其他文件與 issue 會引用的識別碼，所以不重新編號、也不重用，
 缺號是正常的。標示「待實驗」的項目是實驗：處理掉它的 pull request 會一併移除該項。
 
-## A. 產生器行為
-
-## B. 覆蓋率
-
-## C. 流程
-
-### C1. 子套件沒有測試 —— 刻意如此
-
-沒有測試的 fixture 不會為了湊數塞入證明不了任何事的斷言。Bazel 這側的 CI 會先問
-`bazel query 'tests(//...)'`，有結果才執行 `bazel test //...`；
-`spm/ExecutableResource` 這類只有 executable 的套件照常建置，並由專用 program step
-實際執行，不再因空的 test selection 讓 lane 失敗。
-
-13 個子套件（`vendor-kit`、`Alt`、`Other`、`Stamping`、`Marking`、`Products`、
-`Macro/Provider`、`Trait/Dependency`、`TraitGraph/*Dependency`、
-`DependencyCondition/Extras`、`DependencyCondition/LinuxOnly`）同樣沒有自己的內容
-需要斷言。
-
-SwiftPM 這側問的是 manifest 而不是目錄：lane 讀取 `swift package dump-package`，
-判斷套件有沒有東西要建置、有沒有 test target。`spm/TargetPath` 把測試放在
-`Code/Tests`，兩側都會執行。
-
-### C3. `TargetEmbed` 用 `--build-system native` 跑
-
-在當初寫那條 lane 的工具鏈上，`swiftbuild` 完全不產 `.embedInCode` 需要的
-`PackageResources` —— Xcode 27 的會 —— 而 `native` 一直都會產。那條 lane 指名
-實作了這條規則的 build system，而不是繼承 runner 當下附的那個；這也正是那條規則
-被拆成獨立套件的原因。
+目前沒有列在此處的待辦項目。

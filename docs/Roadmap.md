@@ -2,7 +2,7 @@
 
 ## Goal
 
-This is the ideal output tree after running `bazelize`.
+This is the generated output layout after running `bazelize`.
 
 - Tree layout is based on filesystem paths relative to `.xcodeproj`
 - Tree layout does not follow Xcode logical groups
@@ -14,17 +14,20 @@ This is the ideal output tree after running `bazelize`.
 $Output/ <- Bazel Root
     BUILD
     MODULE.bazel
-    Package.swift <- generated if have SwiftPM
-    Package.resolved <- kept from the project if it has one
+    Package.swift <- synthesized when the input has SwiftPM packages
+    Package.resolved <- linked from the input or seeded from Xcode pins; kept
 
-    .bazelrc <- imports the three below
+    .bazelrc <- preserved; imports the four generated rc files, then user.bazelrc
     config.bazelrc
     traits.bazelrc
     languages.bazelrc
+    cache.bazelrc
+    user.bazelrc <- optional, user-owned, preserved
     .bazelignore
     .bazelversion
 
     lint.sh
+    lint-ci.sh
     format.sh
     plugins.sh
     plugin-host.swift
@@ -45,6 +48,8 @@ $Output/ <- Bazel Root
 
     Packages/
         BUILD
+        swiftpm_resource_bundle.bzl
+        swiftpm_dynamic_library.bzl
         $Package1/
             BUILD
             Sources/
@@ -55,6 +60,13 @@ $Output/ <- Bazel Root
         BUILD
         A.xcframework
 ```
+
+The workspace root and project-owned files are preserved. `Targets/`,
+`Prebuilt/`, and `Packages/` are rebuilt on each run. The four generated rc files
+may be overwritten; `.bazelrc` keeps project settings and ensures each generated
+import occurs once, followed by the optional `user.bazelrc` import for local
+overrides. SwiftPM and Bazel state, including `.build/`, `Package.resolved`,
+`MODULE.bazel.lock`, and `bazel-*`, is kept.
 
 ## Target Layout
 
