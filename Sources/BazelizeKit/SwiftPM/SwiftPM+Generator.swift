@@ -84,7 +84,7 @@ extension SwiftPM {
             notes.append(message)
         }
 
-        init(output: Path, workspace: Workspace, deployment: Deployment) {
+        init(output: Path, workspace: consuming Workspace, deployment: Deployment) {
             self.output = output
             self.workspace = workspace
             self.deployment = deployment

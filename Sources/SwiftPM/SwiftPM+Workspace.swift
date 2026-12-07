@@ -39,7 +39,7 @@ extension SwiftPM {
     }
 
     /// Everything the generator needs about one project's package graph.
-    package struct Workspace {
+    package struct Workspace: ~Copyable {
         package let packages: [Package]
 
         /// Where SwiftPM unpacked the binary targets it fetched.
