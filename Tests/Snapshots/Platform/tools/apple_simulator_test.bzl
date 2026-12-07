@@ -1,4 +1,4 @@
-# Generated using Bazelize 0.1.0 - https://github.com/XCodeBazelize/Bazelize
+# Generated using Bazelize 0.2.0 - https://github.com/XCodeBazelize/Bazelize
 
 """Runs an Apple test bundle in its matching simulator."""
 
