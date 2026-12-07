@@ -47,7 +47,7 @@ enum Listing {
 
     /// The traits of every package in the workspace, which of them a build gets
     /// by default, and what to say to change that.
-    static func traits(workspace: SwiftPM.Workspace) -> String {
+    static func traits(workspace: borrowing SwiftPM.Workspace) -> String {
         let declaring = workspace.packages
             .filter { !$0.manifest.traits.isEmpty }
             .sorted { $0.directory < $1.directory }
@@ -132,7 +132,8 @@ enum Listing {
     /// the `build:<name>` lines by name, and the ones that name no
     /// configuration.
     private static func configurations(
-        in output: Path) throws -> (configs: [String: [String]], always: [String])
+        in output: Path) throws
+        -> (configs: [String: [String]], always: [String])
     {
         var configs: [String: [String]] = [:]
         var always: [String] = []

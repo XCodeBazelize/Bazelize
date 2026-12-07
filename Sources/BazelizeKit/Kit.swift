@@ -166,19 +166,19 @@ extension Kit {
             deployment: deployment)
         try await generator.generate(locals: locals)
         packageGenerator = generator
-        workspaceTips = workspace.notes
+        workspaceTips = generator.workspace.notes
         packageTips = workspaceTips + generator.notes
-        pluginSPM.packageDirectoryByProduct = workspace.packageDirectoryByProduct
+        pluginSPM.packageDirectoryByProduct = generator.workspace.packageDirectoryByProduct
         /// Which packages this run actually wrote rules for: a product traced
         /// to anything else is a label nothing declares.
-        pluginSPM.generatedPackageDirectories = Set(workspace.packages.map(\.directory))
+        pluginSPM.generatedPackageDirectories = Set(generator.workspace.packages.map(\.directory))
         /// A project decides its own deployment target, and a package that asks
         /// for more than it provides is reported rather than allowed to raise
         /// everything else. A package handed in directly has no project targets
         /// to read, and then the graph's own floor is the only answer there is.
-        try generateConfig(packages: project.targets.isEmpty ? workspace.deploymentFloors : [:])
+        try generateConfig(packages: project.targets.isEmpty ? generator.workspace.deploymentFloors : [:])
 
-        let count = workspace.packages.count
+        let count = generator.workspace.packages.count
         Log.codeGenerate.info("Generate \(count, privacy: .public) Swift packages")
     }
 
