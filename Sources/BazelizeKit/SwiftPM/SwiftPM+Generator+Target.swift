@@ -171,6 +171,29 @@ extension SwiftPM.Generator {
         return false
     }
 
+    func isTest(_ target: String, in package: SwiftPM.Package) -> Bool {
+        if case .test = kinds[package.directory]?[target] { return true }
+        return false
+    }
+
+    /// Whether a test target of the package imports the macro as a module,
+    /// which is how a test of its expansion reaches it.
+    func isTestedMacro(_ macro: String, in package: SwiftPM.Package) -> Bool {
+        package.manifest.targets.contains { target in
+            isTest(target.name, in: package) && target.dependencies.contains { dependency in
+                switch dependency.kind {
+                case .target(let name), .byName(let name): name == macro
+                case .product: false
+                }
+            }
+        }
+    }
+
+    /// The test-only library a macro is also compiled as when a test imports it.
+    static func macroLibraryName(_ rule: String) -> String {
+        "\(rule)_library"
+    }
+
     /// Swift module names are identifiers; a package name is not.
     static func moduleName(_ name: String) -> String {
         String(name.map { character in

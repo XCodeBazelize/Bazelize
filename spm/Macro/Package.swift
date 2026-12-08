@@ -37,4 +37,12 @@ let package = Package(
         .testTarget(
             name: "StringifyTests",
             dependencies: ["Stringify"]),
+        /// Imports the macro target as a module, which only a test of the same
+        /// package may: its expansion is checked without a compiler loading it.
+        .testTarget(
+            name: "StringifyMacrosTests",
+            dependencies: [
+                "StringifyMacros",
+                .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
+            ]),
     ])

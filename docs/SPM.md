@@ -261,7 +261,7 @@ No test pins how a package's rules are produced either.
 | build tool plugin, own package | host, plugin and tools all built and run by Bazel (`bazel run //:plugins`); what it writes is globbed into the target that asked for it |
 | build tool plugin, dependency | not run; the plugin is named at the end of the run |
 | command plugin | an on-demand `sh_binary` wrapper: `bazel run //Packages/<Package>:<verb> -- <arguments>` runs the Bazel-built plugin through the workspace host; a collision with a product name appends `_command` until unique. Requested permissions are printed; no sandbox enforces them |
-| macro target | `swift_compiler_plugin`, and `plugins` on whatever declares the macro |
+| macro target | `swift_compiler_plugin`, and `plugins` on whatever declares the macro; when a test target of the same package imports it as a module (a test of its expansion), also a test-only `swift_library` over the same sources, `<Macro>_library`, which that test links |
 | traits (SE-0450) | a `bool_flag` each, defaulting to what the manifests resolve to, with a `--config=<Package>.<Trait>` that turns one on; a trait that is on defines its own name for that package's Swift sources, the way SwiftPM compiles it |
 | `.when(platforms:)` on a setting or a dependency | a `select` on `@platforms//os`, so the target platform decides it at build time; several platforms are a `config_setting_group`, and Mac Catalyst additionally matches Apple support's Catalyst constraint |
 | `.when(traits:)` on a setting or a dependency | a `select` on that trait's flag — a condition naming several traits is a `config_setting_group` |

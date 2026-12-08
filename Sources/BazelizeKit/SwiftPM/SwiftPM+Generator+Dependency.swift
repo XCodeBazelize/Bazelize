@@ -20,15 +20,22 @@ extension SwiftPM.Generator {
             package.manifest.products.map { ($0.name, $0) },
             uniquingKeysWith: { first, _ in first })
 
+        /// A macro reaches its users through `plugins`; only a test imports it
+        /// as a module, which is what tests of its expansion do.
+        func localLabels(_ name: String) -> [String] {
+            let rule = ruleName(of: name, in: package)
+            guard isMacro(name, in: package) else { return [":\(rule)"] }
+            return isTest(target.name, in: package) ? [":\(Self.macroLibraryName(rule))"] : []
+        }
+
         func dependencyLabels(_ dependency: SwiftPM.TargetDependency) -> [String] {
             switch dependency.kind {
             case .target(let name):
-                guard localTargets.contains(name), !isMacro(name, in: package) else { return [] }
-                return [":\(ruleName(of: name, in: package))"]
+                guard localTargets.contains(name) else { return [] }
+                return localLabels(name)
             case .byName(let name):
                 if localTargets.contains(name) {
-                    guard !isMacro(name, in: package) else { return [] }
-                    return [":\(ruleName(of: name, in: package))"]
+                    return localLabels(name)
                 }
                 if localProducts[name] != nil { return [":\(name)"] }
                 return label(product: name, package: nil, from: package).map { [$0] } ?? []
@@ -104,7 +111,8 @@ extension SwiftPM.Generator {
         of aliases: [String: String],
         product: String,
         package name: String?,
-        from package: SwiftPM.Package) -> [String]
+        from package: SwiftPM.Package)
+        -> [String]
     {
         guard let owner = self.package(ofProduct: product, package: name, from: package) else {
             Log.codeGenerate.warning("""
@@ -158,7 +166,8 @@ extension SwiftPM.Generator {
     func package(
         ofProduct product: String,
         package name: String?,
-        from consumer: SwiftPM.Package) -> SwiftPM.Package?
+        from consumer: SwiftPM.Package)
+        -> SwiftPM.Package?
     {
         if let name {
             let identities = [name] + consumer.manifest.dependencies

@@ -237,7 +237,7 @@ target 的 `deps` 需要改。測試也不釘 package 的規則是怎麼產生�
 | build tool plugin（自己的 package） | host、plugin 與工具都由 Bazel 建置並執行（`bazel run //:plugins`）；它寫出來的東西由規則 glob 進「要求它的那個 target」 |
 | build tool plugin（依賴的 package） | 不執行；結束時把該 plugin 的名字講出來 |
 | command plugin | 按需執行的 `sh_binary` wrapper：`bazel run //Packages/<Package>:<verb> -- <arguments>` 透過 workspace host 執行 Bazel 建置的 plugin；與 product 名稱衝突時重複加上 `_command` 直到唯一。會印出要求的權限，不以 sandbox 限制它 |
-| macro target | `swift_compiler_plugin`，並在宣告該 macro 的 target 上加 `plugins` |
+| macro target | `swift_compiler_plugin`，並在宣告該 macro 的 target 上加 `plugins`；同 package 的測試 target 把它當 module import 時（測試 macro 展開），另外以相同原始碼產生 test-only 的 `swift_library` `<Macro>_library`，由該測試連結 |
 | traits（SE-0450） | 一個 trait 一個 `bool_flag`，預設值就是 manifest 解析出來的結果，旁邊配一個會把它打開的 `--config=<Package>.<Trait>`；開著的 trait 會為該 package 的 Swift 原始碼定義同名條件，跟 SwiftPM 一樣 |
 | setting 或依賴上的 `.when(platforms:)` | 變成掛在 `@platforms//os` 上的 `select`，由 build 當下的 target platform 決定；多個 platform 產生 `config_setting_group`，Mac Catalyst 另外比對 Apple support 的 Catalyst constraint |
 | setting 或依賴上的 `.when(traits:)` | 變成掛在該 trait flag 上的 `select`；條件寫了多個 trait 就產生 `config_setting_group` |

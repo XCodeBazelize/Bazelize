@@ -325,6 +325,13 @@ jobs:
             repo: https://github.com/pointfreeco/swift-dependencies
             rev: b476cc5761057d8d857de063fe7ac8daecf5c06b
             target: //Packages/swift-dependencies:Dependencies
+          # A test target that imports its package's macro target as a module
+          # to check expansions: generated as a plugin only, it did not build.
+          # `SerializationJSON` builds `Serialization` and the macro plugin.
+          - name: swift-serialization
+            repo: https://github.com/swiftlang/swift-serialization
+            rev: 45e924d9be32a9e86d4e3d8a59cc2ffac8cfadf2
+            target: //Packages/swift-serialization:SerializationJSON
           # Two packages that each found a generator bug, kept so it cannot
           # come back. Both pass `swift build` at these revisions, and both
           # failed the generated build before the fix named beside them.
