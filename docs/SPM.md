@@ -189,7 +189,10 @@ Every SwiftPM step is the installed toolchain's `swift` command: `swift package
 resolve` for the checkouts and `swift package dump-package` per checkout for the
 manifests. Not libSwiftPM, which this package no longer depends on at all.
 
-Building Bazelize itself requires Swift 6.4 or newer (the Xcode 27 generation).
+Building Bazelize itself requires Swift 6.4 or newer (the Xcode 27 generation),
+and the built tool requires macOS 27: `dump-package` manifests, plugin messages,
+and the other JSON it handles go through swift-serialization, which needs it.
+YAML configuration is still read with Yams.
 CI uses the ARM `xcode-27` image with Xcode 27.2 selected explicitly; SwiftPM
 build, test, and run commands use its default `swiftbuild` without a build-system
 override. Consumer fixture manifests retain their own tools versions.

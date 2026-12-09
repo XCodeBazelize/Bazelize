@@ -7,6 +7,7 @@
 
 import Commands
 import Foundation
+import NewCodable
 @preconcurrency import PathKit
 import SwiftPM
 import Util
@@ -206,11 +207,11 @@ extension SwiftPM {
         }
 
         do {
-            return try JSONDecoder().decode(Manifest.self, from: data)
+            return try NewJSONDecoder().decode(Manifest.self, from: data.bytes)
         } catch {
             Log.codeGenerate.warning("""
             Cannot read the manifest of \(root.lastComponent, privacy: .public): \
-            \(error.localizedDescription, privacy: .public)
+            \(String(describing: error), privacy: .public)
             """)
             return nil
         }

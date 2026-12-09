@@ -1,4 +1,5 @@
 import Foundation
+import NewCodable
 import PathKit
 import Testing
 @testable import BazelizeKit
@@ -22,7 +23,7 @@ struct PackageMaterializationTests {
             "exclude":["\(excluded)","Hidden.swift"]
         }]}
         """.utf8)
-        let manifest = try JSONDecoder().decode(SwiftPM.Manifest.self, from: data)
+        let manifest = try NewJSONDecoder().decode(SwiftPM.Manifest.self, from: data.bytes)
         let target = try #require(manifest.targets.first)
         let package = SwiftPM.Package(
             directory: "Probe", root: fixture.packageRoot, manifest: manifest, isLocal: true, isRoot: true)

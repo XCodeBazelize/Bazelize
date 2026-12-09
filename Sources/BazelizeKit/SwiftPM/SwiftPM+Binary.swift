@@ -7,6 +7,7 @@
 
 import BazelRules
 import Foundation
+import NewCodable
 @preconcurrency import PathKit
 import Starlark
 import Util
@@ -37,9 +38,12 @@ extension SwiftPM {
     }
 
     /// `info.json`: what an artifact bundle says it holds.
-    struct ArtifactBundleInfo: Decodable {
-        struct Artifact: Decodable {
-            struct Variant: Decodable {
+    @CommonDecodable
+    struct ArtifactBundleInfo {
+        @CommonDecodable
+        struct Artifact {
+            @CommonDecodable
+            struct Variant {
                 /// Where the program is, inside the bundle.
                 let path: String
                 /// The triples it was built for; absent means anywhere.
@@ -167,7 +171,7 @@ extension SwiftPM.Generator {
     static func executable(inArtifactBundle bundle: Path) -> String? {
         guard
             let data = try? Data(contentsOf: (bundle + "info.json").url),
-            let info = try? JSONDecoder().decode(SwiftPM.ArtifactBundleInfo.self, from: data)
+            let info = try? NewJSONDecoder().decode(SwiftPM.ArtifactBundleInfo.self, from: data.bytes)
         else {
             return nil
         }

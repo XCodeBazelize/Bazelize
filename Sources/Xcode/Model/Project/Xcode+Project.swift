@@ -1,5 +1,6 @@
 import BasicContainers
 import Foundation
+import NewCodable
 import PathKit
 
 // MARK: - Xcode.Project
@@ -157,57 +158,39 @@ extension Xcode.Project {
     }
 }
 
-// MARK: - Encoding
+// MARK: - Xcode.Project + CommonEncodable
 
-extension Xcode.Project {
-    enum CodingKeys: String, CodingKey {
-        case name
-        case workspacePath
-        case projectPath
-        case preferConfig
-        case configs
-        case packages
-        case targets
-    }
-
-    /// Encodes the project as `Encodable` synthesis did, borrowing every target.
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(name, forKey: .name)
-        try container.encode(workspacePath, forKey: .workspacePath)
-        try container.encode(projectPath, forKey: .projectPath)
-        try container.encodeIfPresent(preferConfig, forKey: .preferConfig)
-        try container.encode(configs, forKey: .configs)
-        try container.encode(packages, forKey: .packages)
-        var targetContainer = container.nestedUnkeyedContainer(forKey: .targets)
-        for index in targets.indices {
-            try targets[index].encode(to: targetContainer.superEncoder())
+extension Xcode.Project: CommonEncodable {
+    /// Borrows every target in place: the project owns them and they are
+    /// noncopyable.
+    public func encode(to encoder: inout some CommonEncoder & ~Copyable & ~Escapable) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { s throws(CodingError.Encoding) in
+            try s.encode(key: "configs") { e throws(CodingError.Encoding) in
+                try e.encodeSortedDictionary(configs)
+            }
+            try s.encode(key: "name", value: name)
+            try s.encode(key: "packages", value: packages)
+            if let preferConfig { try s.encode(key: "preferConfig", value: preferConfig) }
+            try s.encode(key: "projectPath", value: projectPath)
+            try s.encode(key: "targets") { e throws(CodingError.Encoding) in
+                try e.encodeArray(elementCount: targets.count) { a throws(CodingError.Encoding) in
+                    for index in targets.indices {
+                        try a.encode(targets[index])
+                    }
+                }
+            }
+            try s.encode(key: "workspacePath", value: workspacePath)
         }
     }
 
-    /// The project as JSON. A noncopyable value cannot conform to `Encodable`,
-    /// so the encoder is handed a value that borrows the project for the
-    /// duration of the call.
-    public func jsonData(using encoder: JSONEncoder) throws -> Data {
-        try BorrowedEncoding.encode(using: encoder) { try encode(to: $0) }
-    }
-}
-
-// MARK: - BorrowedEncoding
-
-/// An `Encodable` that runs a non-escaping encoding body, only for as long as
-/// the `JSONEncoder` call that receives it.
-private struct BorrowedEncoding: Encodable {
-    let body: (any Encoder) throws -> Void
-
-    static func encode(using encoder: JSONEncoder, _ body: (any Encoder) throws -> Void) throws -> Data {
-        try withoutActuallyEscaping(body) { body in
-            try encoder.encode(BorrowedEncoding(body: body))
+    /// The project as the pretty-printed JSON `bazelize dump` prints, with keys
+    /// sorted and slashes left unescaped.
+    public func jsonString() throws(CodingError.Encoding) -> String {
+        let encoder = NewJSONEncoder(options: .init(withoutEscapingSlashes: true))
+        let compact = try encoder.encode(self) { bytes throws(CodingError.Encoding) in
+            bytes.withUnsafeBytes { Array($0) }
         }
-    }
-
-    func encode(to encoder: any Encoder) throws {
-        try body(encoder)
+        return PrettyJSON.format(compact)
     }
 }
 

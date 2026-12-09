@@ -5,11 +5,12 @@ import PackageDescription
 
 let package = Package(
     name: "Bazelize",
-    /// `Xcode.Target` is noncopyable and kept in swift-collections' `UniqueArray`,
-    /// which needs `libswiftCompatibilitySpan`. macOS ships it from 26 on; an older
-    /// floor makes the standalone binary load a library only an app bundle carries.
+    /// swift-serialization, which replaces Foundation's `Codable` for every JSON
+    /// Bazelize reads or writes, needs macOS 27. That also covers `Xcode.Target`
+    /// living in swift-collections' `UniqueArray`, whose `libswiftCompatibilitySpan`
+    /// macOS ships from 26 on.
     platforms: [
-        .macOS(.v26),
+        .macOS("27"),
     ],
     products: [
         .executable(name: "bazelize", targets: ["Bazelize"]),
@@ -25,6 +26,8 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-subprocess", from: "1.0.0"),
 
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
+
+        .package(url: "https://github.com/swiftlang/swift-serialization", from: "0.0.1"),
     ],
     targets: [
         // Targets are the basic building blocks of a package. A target can define a module or a test suite.
@@ -37,6 +40,7 @@ let package = Package(
                 "BazelizeKit",
                 "Xcode",
                 "XcodeLoader",
+                .product(name: "NewCodable", package: "swift-serialization"),
             ]),
         .executableTarget(
             name: "RepoEnumGenerator",
@@ -76,6 +80,7 @@ let package = Package(
                 "SwiftPMLoader",
                 "Util",
                 "Starlark",
+                .product(name: "NewCodable", package: "swift-serialization"),
             ],
             resources: [
                 .embedInCode("Resources/apple_simulator_test.bzl"),
@@ -85,7 +90,13 @@ let package = Package(
             ]),
         .testTarget(
             name: "BazelizeKitTests",
-            dependencies: ["BazelizeKit", "BazelRules", "PathKit", "Starlark"]),
+            dependencies: [
+                "BazelizeKit",
+                "BazelRules",
+                "PathKit",
+                "Starlark",
+                .product(name: "NewCodable", package: "swift-serialization"),
+            ]),
         .target(
             name: "Commands",
             dependencies: [
@@ -97,6 +108,7 @@ let package = Package(
             name: "RepoEnumCore",
             dependencies: [
                 "Yams",
+                .product(name: "NewCodable", package: "swift-serialization"),
             ]),
 
         .target(
@@ -113,6 +125,7 @@ let package = Package(
             name: "SwiftPM",
             dependencies: [
                 "PathKit",
+                .product(name: "NewCodable", package: "swift-serialization"),
             ]),
         .target(
             name: "SwiftPMLoader",
@@ -122,6 +135,7 @@ let package = Package(
                 "SwiftPM",
                 "Util",
                 "Xcode",
+                .product(name: "NewCodable", package: "swift-serialization"),
             ]),
 
         .target(
@@ -131,6 +145,7 @@ let package = Package(
                 "Util",
 
                 .product(name: "BasicContainers", package: "swift-collections"),
+                .product(name: "NewCodable", package: "swift-serialization"),
             ]),
         .target(
             name: "XcodeLoader",
@@ -142,10 +157,18 @@ let package = Package(
 
                 .product(name: "BasicContainers", package: "swift-collections"),
                 .product(name: "XcodeProj", package: "XcodeProj"),
+                .product(name: "NewCodable", package: "swift-serialization"),
             ]),
         .testTarget(
             name: "XcodeTests",
-            dependencies: ["Xcode", "XcodeLoader", "BazelizeKit", "SwiftPMLoader", "Util"]),
+            dependencies: [
+                "Xcode",
+                "XcodeLoader",
+                "BazelizeKit",
+                "SwiftPMLoader",
+                "Util",
+                .product(name: "NewCodable", package: "swift-serialization"),
+            ]),
         .testTarget(
             name: "RepoEnumCoreTests",
             dependencies: ["RepoEnumCore"]),

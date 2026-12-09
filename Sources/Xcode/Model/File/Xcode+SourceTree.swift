@@ -1,3 +1,5 @@
+import NewCodable
+
 // MARK: - Xcode.SourceTree
 
 extension Xcode {
@@ -24,9 +26,9 @@ extension Xcode {
     }
 }
 
-// MARK: - Xcode.SourceTree + RawRepresentable, Codable
+// MARK: - Xcode.SourceTree + RawRepresentable, CommonEncodable
 
-extension Xcode.SourceTree: RawRepresentable, Codable {
+extension Xcode.SourceTree: RawRepresentable, CommonEncodable {
     public init(rawValue: String) {
         self = switch rawValue {
         case "<group>": .group
