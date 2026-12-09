@@ -1,4 +1,5 @@
 import Foundation
+import NewCodable
 import PathKit
 @testable import BazelizeKit
 
@@ -18,7 +19,7 @@ enum SwiftPMFixture {
         let json = """
         {"name": "Package", "platforms": [], "products": [], "targets": [], "dependencies": []}
         """
-        return try JSONDecoder().decode(SwiftPM.Manifest.self, from: Data(json.utf8))
+        return try NewJSONDecoder().decode(SwiftPM.Manifest.self, from: json.utf8Span)
     }
 
     static func package(_ directory: String = "Example") throws -> SwiftPM.Package {
@@ -37,7 +38,7 @@ enum SwiftPMFixture {
             deployment: .init(project: [:]))
     }
 
-    static func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
-        try JSONDecoder().decode(type, from: Data(json.utf8))
+    static func decode<T: CommonDecodable>(_ type: T.Type, _ json: String) throws -> T {
+        try NewJSONDecoder().decode(type, from: json.utf8Span)
     }
 }

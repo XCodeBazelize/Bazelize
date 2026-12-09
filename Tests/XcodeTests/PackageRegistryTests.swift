@@ -1,4 +1,5 @@
 import Foundation
+import NewCodable
 import PathKit
 import SwiftPMLoader
 import Testing
@@ -79,7 +80,7 @@ struct PackageRegistryTests {
         ]}
         """
 
-        let manifest = try JSONDecoder().decode(SwiftPM.Manifest.self, from: Data(json.utf8))
+        let manifest = try NewJSONDecoder().decode(SwiftPM.Manifest.self, from: json.utf8Span)
 
         #expect(manifest.dependencies.map(\.identity) == ["apple.swift-argument-parser"])
         #expect(manifest.dependencies.first?.traits == ["default"])

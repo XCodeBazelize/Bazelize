@@ -1,4 +1,5 @@
 import Foundation
+import NewCodable
 
 // MARK: - Xcode.Target
 
@@ -43,32 +44,25 @@ extension Xcode {
     }
 }
 
-extension Xcode.Target {
-    enum CodingKeys: String, CodingKey {
-        case name
-        case productName
-        case productType
-        case preferConfig
-        case configs
-        case metadata
-        case buildPhases
-        case files
-        case dependencies
-    }
+// MARK: - Xcode.Target + CommonEncodable
 
-    /// Encodes the fields `Encodable` synthesis encoded before the target became
-    /// noncopyable, which `Encodable` cannot describe.
-    func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(name, forKey: .name)
-        try container.encodeIfPresent(productName, forKey: .productName)
-        try container.encodeIfPresent(productType?.rawValue, forKey: .productType)
-        try container.encodeIfPresent(preferConfig, forKey: .preferConfig)
-        try container.encode(configs, forKey: .configs)
-        try container.encode(metadata, forKey: .metadata)
-        try container.encode(buildPhases, forKey: .buildPhases)
-        try container.encode(files, forKey: .files)
-        try container.encode(dependencies, forKey: .dependencies)
+extension Xcode.Target: CommonEncodable {
+    /// Borrows the target: it is noncopyable, so a `Foundation` `Encodable`
+    /// could not describe it.
+    public func encode(to encoder: inout some CommonEncoder & ~Copyable & ~Escapable) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { s throws(CodingError.Encoding) in
+            try s.encode(key: "buildPhases", value: buildPhases)
+            try s.encode(key: "configs") { e throws(CodingError.Encoding) in
+                try e.encodeSortedDictionary(configs)
+            }
+            try s.encode(key: "dependencies", value: dependencies)
+            try s.encode(key: "files", value: files)
+            try s.encode(key: "metadata", value: metadata)
+            try s.encode(key: "name", value: name)
+            if let preferConfig { try s.encode(key: "preferConfig", value: preferConfig) }
+            if let productName { try s.encode(key: "productName", value: productName) }
+            if let productType { try s.encode(key: "productType", value: productType.rawValue) }
+        }
     }
 }
 

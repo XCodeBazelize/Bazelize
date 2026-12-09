@@ -6,9 +6,10 @@
 //
 
 import Foundation
+import NewCodable
 import PathKit
 
-// MARK: - PluginSPM
+// MARK: - PluginSwiftPM
 
 /// The manifests SwiftPM resolves the project's packages from.
 ///
@@ -198,20 +199,13 @@ final class PluginSwiftPM: PluginBuiltin {
         let resolved = projectPath + "project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
         guard
             let data = try? Data(contentsOf: URL(fileURLWithPath: resolved.string)),
-            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let pins = json["pins"] as? [[String: Any]]
+            let pins = try? NewJSONDecoder().decode(PackageResolved.self, from: data.bytes).pins
         else {
             return [:]
         }
 
         return pins.reduce(into: [String: String]()) { result, pin in
-            guard
-                let identity = pin["identity"] as? String,
-                let state = pin["state"] as? [String: Any],
-                let revision = state["revision"] as? String
-            else {
-                return
-            }
+            guard let identity = pin.identity, let revision = pin.state?.revision else { return }
             result[identity] = revision
         }
     }()
@@ -335,5 +329,28 @@ final class PluginSwiftPM: PluginBuiltin {
         let upward = Array(repeating: "..", count: baseComponents.count - commonCount)
         let downward = Array(targetComponents.dropFirst(commonCount))
         return (upward + downward).joined(separator: "/")
+    }
+}
+
+// MARK: PluginSwiftPM.PackageResolved
+
+extension PluginSwiftPM {
+    /// The part of a version 2 or later `Package.resolved` that names each
+    /// pin's revision. An earlier version has no top-level `pins`, and so no
+    /// revisions.
+    @CommonDecodable
+    struct PackageResolved {
+        @CommonDecodable
+        struct Pin {
+            @CommonDecodable
+            struct State {
+                let revision: String?
+            }
+
+            let identity: String?
+            let state: State?
+        }
+
+        let pins: [Pin]?
     }
 }

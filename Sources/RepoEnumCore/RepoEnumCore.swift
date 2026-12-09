@@ -2,6 +2,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+import NewCodable
 import Yams
 
 // MARK: - RepoReleaseAsset
@@ -343,11 +344,13 @@ public struct ChecksummedReleaseEnumFile: Equatable {
 // MARK: - GitHubTagClient
 
 public struct GitHubTagClient: GitHubTagFetching {
-    private struct ResponseTag: Decodable {
+    @CommonDecodable
+    struct ResponseTag {
         let name: String
     }
 
-    private struct ErrorResponse: Decodable {
+    @CommonDecodable
+    struct ErrorResponse {
         let message: String
     }
 
@@ -379,14 +382,14 @@ public struct GitHubTagClient: GitHubTagFetching {
             let (data, response) = try await session.data(for: request)
 
             if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-                let message = (try? JSONDecoder().decode(ErrorResponse.self, from: data).message)
+                let message = (try? NewJSONDecoder().decode(ErrorResponse.self, from: data.bytes).message)
                     ?? HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode)
                 throw RepoEnumGeneratorError.githubRequestFailed(
                     statusCode: httpResponse.statusCode,
                     message: message)
             }
 
-            let tags = try JSONDecoder().decode([ResponseTag].self, from: data)
+            let tags = try NewJSONDecoder().decode([ResponseTag].self, from: data.bytes)
             if tags.isEmpty {
                 break
             }
@@ -417,26 +420,22 @@ public struct GitHubTagClient: GitHubTagFetching {
 // MARK: - GitHubReleaseClient
 
 public struct GitHubReleaseClient: GitHubReleaseFetching {
-    private struct ResponseRelease: Decodable {
-        struct Asset: Decodable {
+    @CommonDecodable
+    struct ResponseRelease {
+        @CommonDecodable
+        struct Asset {
             let name: String
             let digest: String?
         }
 
-        let tagName: String
+        @CodingKey("tag_name") let tagName: String
         let draft: Bool
         let prerelease: Bool
         let assets: [Asset]
-
-        enum CodingKeys: String, CodingKey {
-            case tagName = "tag_name"
-            case draft
-            case prerelease
-            case assets
-        }
     }
 
-    private struct ErrorResponse: Decodable {
+    @CommonDecodable
+    struct ErrorResponse {
         let message: String
     }
 
@@ -468,14 +467,14 @@ public struct GitHubReleaseClient: GitHubReleaseFetching {
 
             let (data, response) = try await session.data(for: request)
             if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-                let message = (try? JSONDecoder().decode(ErrorResponse.self, from: data).message)
+                let message = (try? NewJSONDecoder().decode(ErrorResponse.self, from: data.bytes).message)
                     ?? HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode)
                 throw RepoEnumGeneratorError.githubRequestFailed(
                     statusCode: httpResponse.statusCode,
                     message: message)
             }
 
-            let releases = try JSONDecoder().decode([ResponseRelease].self, from: data)
+            let releases = try NewJSONDecoder().decode([ResponseRelease].self, from: data.bytes)
             if releases.isEmpty { break }
 
             for release in releases where !release.draft && !release.prerelease {
@@ -500,7 +499,8 @@ public struct GitHubReleaseClient: GitHubReleaseFetching {
 
 /// Reads published module versions from the Bazel Central Registry.
 public struct BazelRegistryClient: ModuleVersionFetching {
-    private struct Metadata: Decodable {
+    @CommonDecodable
+    struct Metadata {
         let versions: [String]
         let yanked_versions: [String: String]?
     }
@@ -530,7 +530,7 @@ public struct BazelRegistryClient: ModuleVersionFetching {
                 statusCode: httpResponse.statusCode)
         }
 
-        let metadata = try JSONDecoder().decode(Metadata.self, from: data)
+        let metadata = try NewJSONDecoder().decode(Metadata.self, from: data.bytes)
         let yanked = Set((metadata.yanked_versions ?? [:]).keys)
         return metadata.versions.filter { !yanked.contains($0) }
     }

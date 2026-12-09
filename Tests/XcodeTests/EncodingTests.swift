@@ -1,8 +1,14 @@
-import Foundation
+import NewCodable
 import Testing
 @testable import Xcode
 
 struct EncodingTests {
+    private func json(_ value: some CommonEncodable) throws -> String {
+        try NewJSONEncoder().encode(value) { bytes throws(CodingError.Encoding) in
+            bytes.withUnsafeBytes { String(decoding: $0, as: UTF8.self) }
+        }
+    }
+
     @Test
     func filesEncodingOmitsEmptyCopyFiles() throws {
         let value = Xcode.Files(
@@ -13,22 +19,31 @@ struct EncodingTests {
             copyFiles: [],
             others: [])
 
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        let data = try encoder.encode(value)
-        let json = try #require(String(data: data, encoding: .utf8))
-
-        #expect(json == "{}")
+        #expect(try json(value) == "{}")
     }
 
     @Test(arguments: [0, 1, 6, 7, 10, 12, 13, 16, 999] as [UInt])
     func copyDestinationsKeepNumericJSON(spec: UInt) throws {
-        let json = Data("{\"path\":\"Assets\",\"subfolderSpec\":\(spec)}".utf8)
-        let destination = try JSONDecoder().decode(Xcode.CopyFilesDestination.self, from: json)
-        let encoded = try JSONEncoder().encode(destination)
-        let object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        let destination = Xcode.CopyFilesDestination(
+            path: "Assets",
+            subfolder: nil,
+            subfolderSpec: .init(rawValue: spec))
 
-        #expect(object["subfolderSpec"] as? UInt == spec)
-        #expect(object["path"] as? String == "Assets")
+        #expect(try json(destination) == "{\"path\":\"Assets\",\"subfolderSpec\":\(spec)}")
+    }
+
+    @Test
+    func buildSettingsEncodeKeysSorted() throws {
+        let settings = Xcode.BuildSettings(name: "Debug", setting: ["B": "2", "A": "1", "a": "3"])
+
+        #expect(try json(settings) == "{\"name\":\"Debug\",\"setting\":{\"A\":\"1\",\"B\":\"2\",\"a\":\"3\"}}")
+    }
+
+    @Test
+    func requirementsEncodeLikeSynthesizedEnums() throws {
+        #expect(try json(Xcode.RemotePackage.Requirement.exact("1.0.0")) == "{\"exact\":{\"_0\":\"1.0.0\"}}")
+        #expect(
+            try json(Xcode.RemotePackage.Requirement.range(from: "1.0.0", to: "2.0.0"))
+                == "{\"range\":{\"from\":\"1.0.0\",\"to\":\"2.0.0\"}}")
     }
 }

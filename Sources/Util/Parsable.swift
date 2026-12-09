@@ -28,16 +28,6 @@ extension Parsable {
     }
 }
 
-// MARK: - JSONParsable
-
-public protocol JSONParsable: Parsable { }
-extension JSONParsable {
-    public static func parse(_ content: Data) throws -> Self {
-        let decoder = JSONDecoder()
-        return try decoder.decode(Self.self, from: content)
-    }
-}
-
 // MARK: - YamlParsable
 
 public protocol YamlParsable: Parsable { }

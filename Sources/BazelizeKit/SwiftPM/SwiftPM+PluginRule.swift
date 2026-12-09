@@ -7,9 +7,11 @@
 
 import BazelRules
 import Foundation
+import NewCodable
 @preconcurrency import PathKit
 import Starlark
 import Util
+import Xcode
 
 extension SwiftPM.Generator {
     /// Where the toolchain keeps `PackagePlugin`, spelled the way the tools
@@ -171,16 +173,10 @@ extension SwiftPM.Generator {
             context: builder.context(workDirectoryId: workDirectoryId, tools: [:]),
             rootPackageId: 0)
 
-        let plan: [String: Any] = [
-            "plugin": target.name,
-            "executable": "\(PluginSwiftPM.packagesDirectory)/\(package.directory)/\(rule)",
-            "request": try JSONEncoder().encode(request).base64EncodedString(),
-        ]
-
-        let data = try JSONSerialization.data(
-            withJSONObject: plan,
-            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
-        return String(decoding: data, as: UTF8.self) + "\n"
+        return try planJSON(CommandPlan(
+            executable: "\(PluginSwiftPM.packagesDirectory)/\(package.directory)/\(rule)",
+            plugin: target.name,
+            request: SwiftPM.PluginWire.encode(request).base64EncodedString()))
     }
 
     /// Where a target's plugins write: beside the rules of the package that
@@ -241,28 +237,23 @@ extension SwiftPM.Generator {
         let plan = try executions.enumerated().map { index, execution in
             let workDirectory = pluginWorkDirectory(of: execution.target, in: execution.package)
             let request = try pluginRequest(for: execution, workDirectory: workDirectory)
-            let payload = try JSONEncoder().encode(request)
+            let payload = try SwiftPM.PluginWire.encode(request)
             let firstForTarget = index == 0
                 || executions[index - 1].package.directory != execution.package.directory
                 || executions[index - 1].target.name != execution.target.name
 
-            return [
-                "package": execution.package.directory,
-                "target": execution.target.name,
-                "plugin": execution.usage.name,
-                "executable": binary(
+            return PluginPlan(
+                executable: binary(
                     of: execution.plugin,
                     in: execution.pluginPackage).path,
-                "output": workDirectory.absolute().string,
-                "resetOutput": firstForTarget,
-                "request": payload.base64EncodedString(),
-            ] as [String: Any]
+                output: workDirectory.absolute().string,
+                package: execution.package.directory,
+                plugin: execution.usage.name,
+                request: payload.base64EncodedString(),
+                resetOutput: firstForTarget,
+                target: execution.target.name)
         }
-        var data = try JSONSerialization.data(
-            withJSONObject: plan,
-            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
-        data.append(0x0A)
-        try data.write(to: pluginPlanPath.url)
+        try pluginPlanPath.write(planJSON(plan))
     }
 
     /// Bazel-native commands that describe the generated workspace.
@@ -513,4 +504,40 @@ extension SwiftPM.Generator {
         /// Where it sits in the runner's runfiles.
         let path: String
     }
+}
+
+// MARK: - SwiftPM.Generator + plugin plans
+
+extension SwiftPM.Generator {
+    /// What `plugin_host` reads to run one command plugin. Fields are declared
+    /// in sorted order, which is the order they are written in.
+    @CommonEncodable
+    struct CommandPlan {
+        let executable: String
+        let plugin: String
+        let request: String
+    }
+
+    /// One build tool plugin invocation of `bazel run //:plugins`. Fields are
+    /// declared in sorted order, which is the order they are written in.
+    @CommonEncodable
+    struct PluginPlan {
+        let executable: String
+        let output: String
+        let package: String
+        let plugin: String
+        let request: String
+        let resetOutput: Bool
+        let target: String
+    }
+}
+
+/// A plan as it is written: pretty-printed, slashes unescaped, and ending in a
+/// newline.
+private func planJSON(_ plan: some CommonEncodable) throws(CodingError.Encoding) -> String {
+    let compact = try NewJSONEncoder(options: .init(withoutEscapingSlashes: true))
+        .encode(plan) { bytes throws(CodingError.Encoding) in
+            bytes.withUnsafeBytes { Array($0) }
+        }
+    return PrettyJSON.format(compact) + "\n"
 }

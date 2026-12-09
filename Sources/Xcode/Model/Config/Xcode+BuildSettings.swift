@@ -1,10 +1,11 @@
 import Foundation
+import NewCodable
 import Util
 
 // MARK: - Xcode.BuildSettings
 
 extension Xcode {
-    public struct BuildSettings: Encodable {
+    public struct BuildSettings {
         public let name: String
         private let setting: [String: String]
 
@@ -48,6 +49,19 @@ extension Xcode {
 
         var keys: [String] {
             Array(setting.keys)
+        }
+    }
+}
+
+// MARK: - Xcode.BuildSettings + CommonEncodable
+
+extension Xcode.BuildSettings: CommonEncodable {
+    public func encode(to encoder: inout some CommonEncoder & ~Copyable & ~Escapable) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: 2) { s throws(CodingError.Encoding) in
+            try s.encode(key: "name", value: name)
+            try s.encode(key: "setting") { e throws(CodingError.Encoding) in
+                try e.encodeSortedDictionary(setting)
+            }
         }
     }
 }

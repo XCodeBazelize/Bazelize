@@ -1,4 +1,5 @@
 import Foundation
+import NewCodable
 import PathKit
 import Testing
 @testable import BazelizeKit
@@ -23,7 +24,7 @@ struct PackageDeploymentTests {
         """
 
         // swiftlint:disable:next force_try
-        return try! JSONDecoder().decode(SwiftPM.Manifest.self, from: Data(json.utf8))
+        return try! NewJSONDecoder().decode(SwiftPM.Manifest.self, from: json.utf8Span)
     }
 
     private func package(

@@ -1,7 +1,11 @@
+import NewCodable
+
+// MARK: - Xcode.CopyFilesDestination
+
 extension Xcode {
-    public struct CopyFilesDestination: Codable {
+    public struct CopyFilesDestination {
         /// `PBXCopyFilesBuildPhase.SubFolder`, stored as Xcode's numeric `dstSubfolderSpec`.
-        public enum Subfolder: RawRepresentable, Codable, Equatable {
+        public enum Subfolder: RawRepresentable, CommonEncodable, Equatable {
             case absolutePath
             case wrapper
             case executables
@@ -50,6 +54,18 @@ extension Xcode {
             self.path = path
             self.subfolder = subfolder
             self.subfolderSpec = subfolderSpec
+        }
+    }
+}
+
+// MARK: - Xcode.CopyFilesDestination + CommonEncodable
+
+extension Xcode.CopyFilesDestination: CommonEncodable {
+    public func encode(to encoder: inout some CommonEncoder & ~Copyable & ~Escapable) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { s throws(CodingError.Encoding) in
+            if let path { try s.encode(key: "path", value: path) }
+            if let subfolder { try s.encode(key: "subfolder", value: subfolder) }
+            if let subfolderSpec { try s.encode(key: "subfolderSpec", value: subfolderSpec) }
         }
     }
 }

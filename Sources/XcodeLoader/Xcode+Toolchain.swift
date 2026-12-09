@@ -1,5 +1,6 @@
 import Commands
 import Foundation
+import NewCodable
 import Xcode
 
 // MARK: - Toolchain
@@ -31,7 +32,8 @@ struct Toolchain: Sendable {
 
     // MARK: Private
 
-    struct SDK: Decodable, Sendable {
+    @CommonDecodable
+    struct SDK: Sendable {
         let canonicalName: String
         let sdkVersion: String
         let platform: String
@@ -65,7 +67,7 @@ struct Toolchain: Sendable {
     }
 
     private static func discover() async -> Self {
-        async let sdkQuery = try? JSONDecoder().decode([SDK].self, from: Commands.xcodebuild.installedSDKs())
+        async let sdkQuery = try? NewJSONDecoder().decode([SDK].self, from: Commands.xcodebuild.installedSDKs().bytes)
         async let versionQuery = try? Commands.xcodebuild.xcodeVersion()
         let (sdks, output) = await (sdkQuery, versionQuery)
         let version = output?.split(separator: "\n").first?.split(separator: " ").last

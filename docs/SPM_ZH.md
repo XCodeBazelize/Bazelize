@@ -171,7 +171,9 @@ Bazel 手上已經有的原始碼。
 取得 checkouts、每個 checkout 一次 `swift package dump-package` 讀 manifest。不是
 libSwiftPM——本 package 現在完全不依賴它。
 
-建置 Bazelize 本身需要 Swift 6.4 以上（Xcode 27 世代）。CI 使用 ARM `xcode-27`
+建置 Bazelize 本身需要 Swift 6.4 以上（Xcode 27 世代），建置出的工具需要 macOS 27：
+`dump-package` manifest、plugin 訊息與其他 JSON 都經由 swift-serialization 處理，
+而它需要 macOS 27。YAML 設定仍以 Yams 讀取。CI 使用 ARM `xcode-27`
 image 並明確選定 Xcode 27.2；SwiftPM build、test、run 指令使用其預設的
 `swiftbuild`，沒有 build-system override。消費端 fixture manifest 保留各自的
 tools version。

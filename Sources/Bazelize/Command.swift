@@ -163,14 +163,6 @@ struct DumpCommand: AsyncParsableCommand {
             return
         }
 
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-
-        let data = try dump.jsonData(using: encoder)
-        guard let json = String(data: data, encoding: .utf8) else {
-            throw ValidationError("Failed to encode JSON output.")
-        }
-
-        print(json)
+        print(try dump.jsonString())
     }
 }

@@ -10,8 +10,11 @@ Bazelize generates Bazel workspaces from Xcode projects and Swift packages.
 mint install XCodeBazelize/Bazelize
 ```
 
-Bazelize runs on macOS 26 or later and builds with Swift 6.4 or later
+Bazelize runs on macOS 27 or later and builds with Swift 6.4 or later
 (the Xcode 27 generation). SwiftPM builds use that toolchain's default `swiftbuild`.
+Its JSON is read and written with
+[swift-serialization](https://github.com/swiftlang/swift-serialization), which
+sets the macOS 27 floor.
 
 To build from a checkout instead, `make install` copies the release binary to
 `$(PREFIX)/bin`, which is `~/.local/bin` unless you pass `PREFIX`; that directory has

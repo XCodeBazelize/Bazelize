@@ -1,9 +1,10 @@
+import NewCodable
 import Util
 
 // MARK: - Xcode.Dependencies
 
 extension Xcode {
-    public struct Dependencies: Codable {
+    public struct Dependencies {
         public let targets: [String]
         public let packageProducts: [PackageProductDependency]
         public let frameworks: [String]
@@ -35,25 +36,23 @@ extension Xcode {
     }
 }
 
-extension Xcode.Dependencies {
-    enum CodingKeys: String, CodingKey {
-        case targets
-        case packageProducts
-        case frameworks
-        case sdkDylibs
-        case sdkFrameworks
-        case sdkFrameworkSearchPaths
-        case weakSDKFrameworks
-    }
+// MARK: - Xcode.Dependencies + CommonEncodable
 
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(targets.nonEmpty, forKey: .targets)
-        try container.encodeIfPresent(packageProducts.nonEmpty, forKey: .packageProducts)
-        try container.encodeIfPresent(frameworks.nonEmpty, forKey: .frameworks)
-        try container.encodeIfPresent(sdkDylibs.nonEmpty, forKey: .sdkDylibs)
-        try container.encodeIfPresent(sdkFrameworks.nonEmpty, forKey: .sdkFrameworks)
-        try container.encodeIfPresent(sdkFrameworkSearchPaths.nonEmpty, forKey: .sdkFrameworkSearchPaths)
-        try container.encodeIfPresent(weakSDKFrameworks.nonEmpty, forKey: .weakSDKFrameworks)
+extension Xcode.Dependencies: CommonEncodable {
+    /// Empty lists are omitted, and keys are written in sorted order.
+    public func encode(to encoder: inout some CommonEncoder & ~Copyable & ~Escapable) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { s throws(CodingError.Encoding) in
+            if let frameworks = frameworks.nonEmpty { try s.encode(key: "frameworks", value: frameworks) }
+            if let packageProducts = packageProducts.nonEmpty { try s.encode(key: "packageProducts", value: packageProducts) }
+            if let sdkDylibs = sdkDylibs.nonEmpty { try s.encode(key: "sdkDylibs", value: sdkDylibs) }
+            if let sdkFrameworkSearchPaths = sdkFrameworkSearchPaths.nonEmpty {
+                try s.encode(key: "sdkFrameworkSearchPaths", value: sdkFrameworkSearchPaths)
+            }
+            if let sdkFrameworks = sdkFrameworks.nonEmpty { try s.encode(key: "sdkFrameworks", value: sdkFrameworks) }
+            if let targets = targets.nonEmpty { try s.encode(key: "targets", value: targets) }
+            if let weakSDKFrameworks = weakSDKFrameworks.nonEmpty {
+                try s.encode(key: "weakSDKFrameworks", value: weakSDKFrameworks)
+            }
+        }
     }
 }
