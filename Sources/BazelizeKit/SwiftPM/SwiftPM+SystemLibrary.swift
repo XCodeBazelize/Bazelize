@@ -96,7 +96,7 @@ extension SwiftPM.Generator {
 
             let relative = "\(Self.artifactsRoot)/\(target.name)/include\(index)"
             let link = root + relative
-            if link.isSymlink || link.exists { try? link.delete() }
+            try link.removeIfPresent()
             try link.symlink(source)
 
             return relative

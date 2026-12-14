@@ -26,9 +26,7 @@ extension SwiftPM.Generator {
         let prefix = "\(Self.sourcesRoot)/\(target.name)"
         let link = root + prefix
         try link.parent().mkpath()
-        if link.isSymlink || link.exists {
-            try? link.delete()
-        }
+        try link.removeIfPresent()
 
         /// One link for the whole directory is what a target's sources are, but
         /// a package can keep a symlink pointing back into that directory —

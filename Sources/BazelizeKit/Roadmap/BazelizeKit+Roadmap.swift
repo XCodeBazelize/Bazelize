@@ -19,8 +19,8 @@ extension Bazel {
             let targetsRoot = output + "Targets"
             let prebuiltRoot = output + "Prebuilt"
 
-            try? targetsRoot.delete()
-            try? prebuiltRoot.delete()
+            try targetsRoot.removeIfPresent()
+            try prebuiltRoot.removeIfPresent()
 
             try output.mkpath()
             try linkPackageResolvedIfPresent(project: project)
@@ -206,7 +206,7 @@ extension Bazel {
                 guard !source.isSelfReferentialSymlink else { continue }
 
                 let destination = prebuiltRoot + Path(relativePath).lastComponent
-                try replaceIfNeeded(at: destination)
+                try destination.removeIfPresent()
                 try destination.symlink(source)
             }
         }
@@ -216,13 +216,8 @@ extension Bazel {
             guard source.exists else { return }
 
             let destination = output + "Package.resolved"
-            try replaceIfNeeded(at: destination)
+            try destination.removeIfPresent()
             try destination.symlink(source)
-        }
-
-        private func replaceIfNeeded(at path: Path) throws {
-            guard path.exists || path.isSymlink else { return }
-            try path.delete()
         }
 
         private func materialize(source: Path, destination: Path) throws {
@@ -243,7 +238,7 @@ extension Bazel {
             }
 
             try destination.parent().mkpath()
-            try replaceIfNeeded(at: destination)
+            try destination.removeIfPresent()
             try destination.symlink(source)
         }
     }

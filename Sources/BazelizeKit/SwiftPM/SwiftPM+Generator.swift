@@ -235,7 +235,7 @@ extension SwiftPM {
         /// otherwise remain part of `//...`. The output root itself stays:
         /// SwiftPM and Bazel keep their resolved state beside this directory.
         private func preparePackagesRoot() throws {
-            if packagesDirectory.root.exists { try packagesDirectory.root.delete() }
+            try packagesDirectory.root.removeIfPresent()
             try packagesDirectory.root.mkpath()
             try resourceBundleRulePath.write(Bundle.swiftpmResourceBundle)
             try dynamicLibraryRulePath.write(Bundle.swiftpmDynamicLibrary)

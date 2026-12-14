@@ -79,7 +79,7 @@ extension SwiftPM.Generator {
             let destination = root + prefix
             try destination.mkpath()
             let link = destination + "main.swift"
-            if link.isSymlink || link.exists { try? link.delete() }
+            try link.removeIfPresent()
             try link.symlink(source)
 
             builder.call(
