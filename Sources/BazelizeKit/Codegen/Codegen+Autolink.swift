@@ -46,9 +46,9 @@ extension Target {
 /// The frameworks an SDK ships, which is what makes an import autolinkable.
 actor SDKFrameworks {
     private static let shared = SDKFrameworks()
-    private var cache: [String: Task<Set<String>, Never>] = [:]
+    private var cache: [String: Task<Set<String>, any Error>] = [:]
 
-    static func load(project: borrowing Project) async -> [String: Set<String>] {
+    static func load(project: borrowing Project) async throws -> [String: Set<String>] {
         var names: Set<String> = []
         project.forEachTarget { target in
             if
@@ -60,18 +60,23 @@ actor SDKFrameworks {
         }
         var result: [String: Set<String>] = [:]
         for sdk in names.sorted() {
-            result[sdk] = await shared.names(for: sdk)
+            result[sdk] = try await frameworks(of: sdk)
         }
         return result
     }
 
-    private func names(for sdk: String) async -> Set<String> {
-        if let task = cache[sdk] { return await task.value }
+    /// What `sdk` ships, read once per process.
+    static func frameworks(of sdk: String) async throws -> Set<String> {
+        try await shared.names(for: sdk)
+    }
+
+    private func names(for sdk: String) async throws -> Set<String> {
+        if let task = cache[sdk] { return try await task.value }
         // Cache the in-flight query before awaiting it; concurrent generations
         // share discovery without sharing mutable framework sets.
-        let task = Task { await Self.read(sdk: sdk) }
+        let task = Task { try await Self.read(sdk: sdk) }
         cache[sdk] = task
-        return await task.value
+        return try await task.value
     }
 
     static func sdkName(for platform: SDK?) -> String {
@@ -83,23 +88,46 @@ actor SDKFrameworks {
         }
     }
 
-    private static func read(sdk: String) async -> Set<String> {
-        guard let root = try? await Commands.xcrun.showSDK(sdk: sdk) else { return [] }
+    /// An SDK that cannot be found is not an SDK without frameworks: every
+    /// import it should have autolinked would surface much later as an
+    /// undefined symbol, so the lookup failing stops the run here.
+    ///
+    /// A framework directory the SDK does not have is skipped: only the macOS
+    /// SDK ships `System/iOSSupport`.
+    private static func read(sdk: String) async throws -> Set<String> {
+        let root: Path
+        do {
+            root = try await Commands.xcrun.showSDK(sdk: sdk)
+        } catch {
+            throw SDKLookupError(sdk: sdk, reason: "\(error)")
+        }
         let roots = [
             root + "System/Library/Frameworks",
             root + "System/iOSSupport/System/Library/Frameworks",
         ]
 
         var names = Set<String>()
-        for root in roots {
-            guard let children = try? root.children() else { continue }
-            for child in children where child.extension == "framework" {
+        for root in roots where root.isDirectory {
+            for child in try root.children() where child.extension == "framework" {
                 names.insert(child.lastComponentWithoutExtension)
             }
         }
 
         return names
     }
+}
+
+// MARK: - SDKLookupError
+
+struct SDKLookupError: LocalizedError, CustomStringConvertible {
+    let sdk: String
+    let reason: String
+
+    var description: String {
+        "Could not list the frameworks of the \(sdk) SDK, which C-family imports are autolinked against: \(reason)"
+    }
+
+    var errorDescription: String? { description }
 }
 
 extension String {
