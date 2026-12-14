@@ -20,6 +20,7 @@ extension Target {
         case .macOS: generateMacUnitTest(builder, kit)
         case .tvOS: generateTVUnitTest(builder, kit)
         case .watchOS: generateWatchUnitTest(builder, kit)
+        case .visionOS: generateVisionUnitTest(builder, kit)
         default: break
         }
     }
@@ -56,6 +57,17 @@ extension Target {
                     ":\(name)_library"
                 },
                 minimum_os_version: prefer(\.platform.tvOS),
+                visibility: .public))
+    }
+
+    private func generateVisionUnitTest(_ builder: CodeBuilder, _: Kit) {
+        builder.call(
+            Rules.Apple.VisionOS.Rule.visionos_unit_test(
+                name: name,
+                deps: .build {
+                    ":\(name)_library"
+                },
+                minimum_os_version: prefer(\.platform.visionOS),
                 visibility: .public))
     }
 

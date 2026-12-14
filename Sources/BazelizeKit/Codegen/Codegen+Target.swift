@@ -77,10 +77,10 @@ extension Target {
             generateStrings(builder, kit)
             generateWatchAppContainer(builder, kit)
         case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension:
-            generateBundleProduct(builder, kit)
+            try generateBundleProduct(builder, kit)
         /// Xcode defines an Intents extension for watchOS only.
         case .intentsServiceExtension where platformSDK == .watchOS:
-            generateBundleProduct(builder, kit)
+            try generateBundleProduct(builder, kit)
         case .commandLineTool:
             generateCommandLineApplicationCode(builder, kit)
         case .framework, .staticFramework:
@@ -109,6 +109,7 @@ extension Target {
 enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
     case productType(target: String, productType: String?)
     case applicationPlatform(target: String, sdk: String?)
+    case visionOSExtension(target: String)
 
     var errorDescription: String? { description }
 
@@ -118,6 +119,11 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
             return """
             \(target): \(productType ?? "a target with no product type") is a product type \
             bazelize has no rule for.
+            """
+        case .visionOSExtension(let target):
+            return """
+            \(target): a visionOS app extension has no rule to build it: rules_apple has no \
+            visionOS extension rule.
             """
         case .applicationPlatform(let target, let sdk):
             return """

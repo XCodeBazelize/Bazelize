@@ -23,6 +23,8 @@ extension SwiftPM.ApplePlatform {
             self = .tvOS
         case .watchOS:
             self = .watchOS
+        case .visionOS:
+            self = .visionOS
         case .driverKit:
             self = .driverKit
         case .auto:
@@ -117,6 +119,7 @@ extension SwiftPM.Deployment {
                 (.iOS, target.prefer(\.platform.iOS)),
                 (.tvOS, target.prefer(\.platform.tvOS)),
                 (.watchOS, target.prefer(\.platform.watchOS)),
+                (.visionOS, target.prefer(\.platform.visionOS)),
             ]
         }
 

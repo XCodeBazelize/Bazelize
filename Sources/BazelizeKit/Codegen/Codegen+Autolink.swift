@@ -79,6 +79,7 @@ actor SDKFrameworks {
         case .iOS: return "iphoneos"
         case .tvOS: return "appletvos"
         case .watchOS: return "watchos"
+        case .visionOS: return "xros"
         default: return "macosx"
         }
     }

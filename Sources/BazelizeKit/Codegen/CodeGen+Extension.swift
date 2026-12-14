@@ -10,12 +10,13 @@ import Foundation
 extension Target {
     // MARK: Internal
 
-    func generateExtension(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateExtension(_ builder: CodeBuilder, _ kit: Kit) throws {
         switch platformSDK {
         case .iOS: buildIOS(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
         case .watchOS: buildWatch(builder, kit, applicationExtension: true)
+        case .visionOS: throw UnsupportedTarget.visionOSExtension(target: name)
         default: break
         }
     }
