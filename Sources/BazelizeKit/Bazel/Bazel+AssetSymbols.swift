@@ -54,7 +54,8 @@ extension Bazel {
         # A catalog whose name has a space in it stays one argument.
         #
         # `actool` reports what it compiled on stdout, which Bazel would print
-        # for every target that has a catalog.
+        # for every target that has a catalog, and it reports its errors there
+        # too: the output is kept, and shown on stderr only when `actool` fails.
         _ACTOOL = \"\"\"
         compiled="$PWD/$1"
         symbols="$PWD/$2"
@@ -62,7 +63,11 @@ extension Bazel {
         catalogs=()
         while [ "$1" != -- ]; do catalogs+=("$PWD/$1"); shift; done
         shift
-        /usr/bin/xcrun actool "${catalogs[@]}" --compile "$compiled" --generate-swift-asset-symbols "$symbols" "$@" > /dev/null
+        output=$(/usr/bin/xcrun actool "${catalogs[@]}" --compile "$compiled" --generate-swift-asset-symbols "$symbols" "$@") || {
+            status=$?
+            echo "$output" >&2
+            exit $status
+        }
         \"\"\"
 
         def _platform(ctx):
