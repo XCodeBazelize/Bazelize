@@ -1,17 +1,17 @@
 extension Target {
-    func generateFrameworkProduct(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateFrameworkProduct(_ builder: CodeBuilder, _ kit: Kit) throws {
         if isStaticFramework {
             generateStaticFrameworkCode(builder, kit)
         } else {
             generateStrings(builder, kit)
-            generateFrameworkCode(builder, kit)
+            try generateFrameworkCode(builder, kit)
         }
     }
 
-    func generateFrameworkCode(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateFrameworkCode(_ builder: CodeBuilder, _ kit: Kit) throws {
         switch platformSDK {
         case .macOS: buildMacFramework(builder, kit)
-        case .visionOS: buildVisionFramework(builder, kit)
+        case .visionOS: throw UnsupportedTarget.visionOSFramework(target: name)
         default: buildIOSFramework(builder, kit)
         }
     }
@@ -33,31 +33,6 @@ extension Target {
                     plistDefault(kit)
                 },
                 minimum_os_version: prefer(\.platform.iOS),
-                resources: .build {
-                    bundleResources(project: kit.project)
-                },
-                strings: .build {
-                    if !allStrings.isEmpty {
-                        ":Strings"
-                    }
-                },
-                visibility: .public))
-    }
-
-    private func buildVisionFramework(_ builder: CodeBuilder, _ kit: Kit) {
-        builder.call(
-            Rules.Apple.VisionOS.Rule.visionos_framework(
-                name: name,
-                bundle_id: bundleIdentifier(project: kit.project),
-                deps: .build {
-                    ":\(name)_library"
-                },
-                infoplists: .build {
-                    plistFile(kit)
-                    plist_auto
-                    plistDefault(kit)
-                },
-                minimum_os_version: prefer(\.platform.visionOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },

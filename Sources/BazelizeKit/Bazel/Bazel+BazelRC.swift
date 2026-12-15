@@ -58,6 +58,10 @@ extension Bazel {
         /// project targets to read, and then the graph's own floor is the
         /// answer — without one, every target compiles against the SDK's
         /// default, where a back-port the graph still reaches is unavailable.
+        ///
+        /// visionOS has no flag of its own: apple_support reads it from the generic
+        /// `--minimum_os_version`, which no other platform's compile reads, and
+        /// falls back to the SDK version without it.
         private static func minimumOSFlags(
             project: borrowing Project,
             packages: SwiftPM.Deployment.Floors)
@@ -68,6 +72,7 @@ extension Bazel {
                 ("macos_minimum_os", .macOS, \.platform.macOS),
                 ("tvos_minimum_os", .tvOS, \.platform.tvOS),
                 ("watchos_minimum_os", .watchOS, \.platform.watchOS),
+                ("minimum_os_version", .visionOS, \.platform.visionOS),
             ]
 
             return platforms.compactMap { platform in

@@ -59,32 +59,6 @@ extension Rules.Apple.VisionOS {
             }
         }
 
-        /// Builds a `visionos_framework` target.
-        public static func visionos_framework(
-            name: String,
-            bundle_id: String? = nil,
-            bundle_name: String? = nil,
-            deps: Starlark.Value? = nil,
-            infoplists: Starlark.Value? = nil,
-            minimum_os_version: String? = nil,
-            resources: Starlark.Value? = nil,
-            strings: Starlark.Value? = nil,
-            visibility: Starlark.Statement.Argument.Visibility? = nil)
-            -> Starlark.Statement.Call
-        {
-            Rules.Apple.VisionOS.visionos_framework.call {
-                Attr.name(name)
-                Attr.bundle_id(bundle_id)
-                Attr.bundle_name(bundle_name)
-                Attr.deps(deps)
-                Attr.infoplists(infoplists)
-                Attr.minimum_os_version(minimum_os_version)
-                Attr.resources(resources)
-                Attr.strings(strings)
-                Attr.visibility(visibility)
-            }
-        }
-
         /// Builds a `visionos_ui_test` target.
         public static func visionos_ui_test(
             name: String,

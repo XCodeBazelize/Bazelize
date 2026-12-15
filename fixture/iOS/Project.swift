@@ -381,9 +381,10 @@ let project = Project(
             sources: ["CatalystKitTests/**/*.swift"],
             dependencies: [.target(name: "CatalystKit")],
             settings: settings()),
-        /// visionOS: an application, the static
-        /// library, and a test of that library. `XROS_DEPLOYMENT_TARGET` is what the
-        /// generator reads. `SpatialFramework` is a framework nothing embeds.
+        /// visionOS: an application, the static library, and a test of that
+        /// library. `XROS_DEPLOYMENT_TARGET` is what the generator reads. A visionOS
+        /// framework is not here: rules_apple's visionOS framework rules fail
+        /// analysis, so generation stops on one.
         .target(
             name: "SpatialKit",
             destinations: .visionOS,
@@ -391,15 +392,6 @@ let project = Project(
             bundleId: "com.bazel.SpatialKit",
             deploymentTargets: .visionOS("1.0"),
             sources: ["SpatialKit/**/*.swift"],
-            settings: settings()),
-        .target(
-            name: "SpatialFramework",
-            destinations: .visionOS,
-            product: .framework,
-            bundleId: "com.bazel.SpatialFramework",
-            deploymentTargets: .visionOS("1.0"),
-            infoPlist: .extendingDefault(with: [:]),
-            sources: ["SpatialFramework/**/*.swift"],
             settings: settings()),
         .target(
             name: "VisionApp",

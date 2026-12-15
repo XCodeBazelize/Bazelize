@@ -139,8 +139,6 @@ extension Rules {
 
             /// Builds a visionOS application bundle.
             case visionos_application
-            /// Builds and bundles a visionOS framework.
-            case visionos_framework
             /// Builds and runs a visionOS UI test bundle.
             case visionos_ui_test
             /// Builds and runs a visionOS unit test bundle.
