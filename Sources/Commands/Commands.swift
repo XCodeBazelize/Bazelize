@@ -34,15 +34,21 @@ public enum Commands {
         }
     }
 
-    /// The standard output of a command whose standard error is not of interest.
+    /// The standard output of a command. Its standard error is kept only to
+    /// explain a failure.
     static func text(_ executable: String, _ arguments: [String]) async throws -> String {
         let result = try await Subprocess.run(
             Self.executable(executable),
             arguments: Arguments(arguments),
             output: .string(limit: Int.max),
-            error: .discarded)
+            error: .string(limit: 1024 * 1024))
         guard result.terminationStatus.isSuccess else {
-            throw Failure(executable, arguments, status: result.terminationStatus)
+            let standardError: String? = result.standardError
+            let reason = standardError?.trimmingCharacters(in: .whitespacesAndNewlines)
+            throw Failure(
+                executable, arguments,
+                status: result.terminationStatus,
+                diagnostics: reason?.isEmpty == false ? reason : nil)
         }
         return result.standardOutput
     }
