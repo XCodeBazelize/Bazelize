@@ -63,6 +63,33 @@ and everything else borrows it. `Xcode.Target` is the existing case: the
 dependencies are never duplicated. This is permission, not a requirement;
 models that are shared by value stay copyable.
 
+## Self-review
+
+Before a pull request is opened, and whenever the project is reviewed, answer
+these three questions against the current tree and current upstream releases,
+not against memory or earlier documents. Each answer cites evidence: a
+`file:line`, command output, or a release-notes link.
+
+1. **Pending work.** A gap found while working is recorded where the next
+   reader looks: an item in `TODO.md` and `TODO.zh-Hant.md` with a linked
+   issue. `TODO.md` saying nothing is pending while the code throws
+   `UnsupportedTarget`, reads input it never translates, or a compatibility
+   lane stays disabled for a Bazelize-side reason is a contradiction to
+   resolve. Project input the generator does not translate (for example a
+   run-script phase) is named at the end of the run, never dropped silently.
+2. **Code smells.** Check the change and the code it touches for duplicated
+   per-platform logic, files that own unrelated concerns, `try?` on a path the
+   generated workspace ownership contract depends on, versions or deployment
+   floors hard-coded in more than one place, rules or symbols nothing emits, and
+   breaches of the rules above (`Commands`, `swift-subprocess`, declarative
+   paths). Fix what the change touches; file an issue for the rest.
+3. **Bazel currency.** Compare the versions pinned in
+   `Sources/BazelizeKit/BazelDep/` with the latest stable releases
+   (`make update-repo-enums`, then diff `Generated/`). The emitted
+   `.bazelversion` follows the newest stable Bazel, never a release candidate.
+   When a Bazel or ruleset release adds a feature that replaces something
+   Bazelize emits by hand, adopting it becomes a `TODO.md` item with an issue.
+
 ## Issue language
 
 Every issue this repository files carries both English and 中文, in that order,
