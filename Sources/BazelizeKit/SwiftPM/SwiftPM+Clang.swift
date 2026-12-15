@@ -226,10 +226,7 @@ extension SwiftPM.Generator {
         let relative = "Generated/\(target.name)Interface"
         let linkedRelative = "Generated/\(target.name)LinkedInterface"
         for directory in [relative, linkedRelative] {
-            let path = root + directory
-            if path.exists || path.isSymlink {
-                try? path.delete()
-            }
+            try (root + directory).removeIfPresent()
         }
         let interface = root + relative
         try interface.mkpath()
