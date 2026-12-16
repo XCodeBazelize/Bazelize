@@ -40,14 +40,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A14. CotEditor 把 SwiftPM 資源打包了兩次 — #234
-
-lane 註記列的兩個編譯錯誤無法重現。build 失敗在打包（`Cannot place two files at the
-same location 'CotEditor.app/Contents/Resources/Contents/Info.plist'`）：被 SwiftPM
-`executableTarget` 用到的 library，其 `data` 會多一份 runfiles 用的資源 bundle
-（`SwiftPM+Generator+ResourceReach.swift:25-45`），rules_apple 會把它攤平進每個連結該
-library 的 app。調查：#224。
-
 ### A15. 沒有產生 App Intents metadata — #240
 
 `Sources` 沒有任何地方傳入 rules_apple 的 `app_intents`，含 `AppIntent` 型別的 app

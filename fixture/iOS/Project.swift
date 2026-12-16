@@ -62,6 +62,7 @@ let project = Project(
             url: "https://github.com/Flight-School/AnyCodable",
             requirement: .upToNextMajor(from: "0.6.7")),
         .local(path: "Local1"),
+        .local(path: "../../spm/ExecutableResource"),
     ],
     settings: settings(),
     targets: [
@@ -331,6 +332,16 @@ let project = Project(
             ]),
             sources: ["WatchKinds/Extension/**/*.swift"],
             settings: settings(["APPLICATION_EXTENSION_API_ONLY": "YES"])),
+        .target(
+            name: "ResourceBundleApp",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.ResourceBundleApp",
+            deploymentTargets: .macOS("13.0"),
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["ResourceBundleApp/**/*.swift"],
+            dependencies: [.package(product: "ProbeLibraries")],
+            settings: settings()),
         .target(
             name: "MacBundle",
             destinations: .macOS,

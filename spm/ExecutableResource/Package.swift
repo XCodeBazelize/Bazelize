@@ -6,12 +6,14 @@ let package = Package(
     name: "ExecutableResource",
     products: [
         .executable(name: "resource-probe", targets: ["ResourceProbe"]),
+        .library(name: "ProbeLibraries", targets: ["ProbeSupport", "ProbeCompanion"]),
     ],
     targets: [
         .executableTarget(
             name: "ResourceProbe",
             dependencies: [
                 "ProbeSupport",
+                "ProbeCompanion",
             ],
             resources: [
                 .copy("Copied"),
@@ -24,5 +26,10 @@ let package = Package(
             name: "ProbeSupport",
             resources: [
                 .process("support.txt"),
+            ]),
+        .target(
+            name: "ProbeCompanion",
+            resources: [
+                .process("companion.txt"),
             ]),
     ])

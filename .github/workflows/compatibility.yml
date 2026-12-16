@@ -158,17 +158,14 @@ jobs:
           #   project: PlayCover.xcodeproj
           #   target: //Targets/PlayCover
 
-          # The one kept out by us rather than by the toolchain: Xcode builds
-          # it in 64s, and the generated build does not. Access levels across
-          # the app target and its local packages (`property 'inlineDelimiters'
-          # must be declared public because it matches a requirement in public
-          # protocol`) and an expression the compiler gives up type-checking.
-          # Worth revisiting — it is a bug report, not a dead end.
-          # - name: CotEditor
-          #   repo: https://github.com/coteditor/CotEditor
-          #   rev: 545031e89383b7a20b1b2be4a846fca02dbf9c0f
-          #   project: CotEditor.xcodeproj
-          #   target: //Targets/CotEditor
+          # Local resource libraries are also linked by SwiftPM executables.
+          # Their materialized runfiles bundles must not be flattened into the
+          # app beside the ordinary resource-provider bundles (#234).
+          - name: CotEditor
+            repo: https://github.com/coteditor/CotEditor
+            rev: 545031e89383b7a20b1b2be4a846fca02dbf9c0f
+            project: CotEditor.xcodeproj
+            target: //Targets/CotEditor
     steps:
       - uses: actions/checkout@v6
 

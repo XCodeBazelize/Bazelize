@@ -95,7 +95,21 @@ jobs:
 
       - name: Build Products
         working-directory: fixture/iOS/App
-        run: bazel build //Targets/Example //Targets/MacBundle //Targets/ProductProbe
+        run: bazel build //Targets/Example //Targets/MacBundle //Targets/ProductProbe //Targets/ResourceBundleApp
+
+      - name: Verify Shared Resource Bundles
+        working-directory: fixture/iOS/App
+        run: |
+          archive=$(bazel cquery //Targets/ResourceBundleApp --output=files | grep '\.zip$')
+          bundle=$(mktemp -d "$RUNNER_TEMP/resource-bundle-app.XXXXXX")
+          trap 'rm -rf "$bundle"' EXIT
+          unzip -q "$archive" -d "$bundle"
+          resources="$bundle/ResourceBundleApp.app/Contents/Resources"
+          test ! -e "$resources/Contents"
+          for library in ProbeSupport ProbeCompanion; do
+            test -f "$resources/ExecutableResource_$library.bundle/Contents/Info.plist"
+          done
+          "$bundle/ResourceBundleApp.app/Contents/MacOS/ResourceBundleApp"
 
       # Each embedded product has to land where Xcode puts it, including
       # the watch app and its nested Intents or WatchKit extension.
