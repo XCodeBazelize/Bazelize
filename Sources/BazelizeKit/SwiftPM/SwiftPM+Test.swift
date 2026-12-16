@@ -31,7 +31,7 @@ extension SwiftPM.Generator {
         root: Path,
         generated: PluginGenerated,
         resources: ResourceBundle?,
-        builder: CodeBuilder)
+        builder: CodeBuilder) throws
     {
         let name = ruleName(of: target.name, in: package)
         let library = "\(name)_library"
@@ -66,7 +66,7 @@ extension SwiftPM.Generator {
                     testonly: true,
                     visibility: .private))
         } else if isMixed(target, in: package) {
-            buildMixed(
+            try buildMixed(
                 target,
                 in: package,
                 prefix: prefix,

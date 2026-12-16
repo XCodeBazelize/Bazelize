@@ -6,6 +6,7 @@ import CPair
 import CPairInner
 import CPairInner.Extras
 import CPairParts.CPairPartA
+import CParent
 import CxxLib
 
 public enum Consumer {
@@ -19,6 +20,10 @@ public enum Consumer {
 
     public static var internalValue: Int32 {
         CObject.internalValue()
+    }
+
+    public static var parentHeader: Int32 {
+        parent_header_value()
     }
 
     public static var greeting: String? {
