@@ -154,12 +154,6 @@ rules_apple's rules do (`tvos_static_framework` has no `families`, `hdrs`,
 `strings`; `ios_application` takes 19 parameters, `tvos_application` 10). Whether
 an attribute is missing by design or by omission is not visible from the code.
 
-### D8. The GitHub clients in `RepoEnumCore` are duplicated — #243
-
-`GitHubTagClient` (`RepoEnumCore.swift:346`) and `GitHubReleaseClient` (`:422`)
-repeat headers, the `GITHUB_TOKEN` lookup, error mapping, pagination, and a
-force-unwrapped URL. Decided: one shared paged request, before C6.
-
 ### D9. A static prebuilt framework is imported as dynamic — #244
 
 `Bazel+PrebuiltBUILD.swift` chooses `apple_dynamic_framework_import` and

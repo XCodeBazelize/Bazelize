@@ -135,12 +135,6 @@ model（`:15-1055`）和容錯 decoder（`:1056-1316`）放在同一個檔案。
 `families`、`hdrs`、`strings`；`ios_application` 有 19 個參數，`tvos_application` 10
 個）。從程式看不出某個屬性是刻意不放還是漏掉。
 
-### D8. `RepoEnumCore` 的 GitHub client 重複 — #243
-
-`GitHubTagClient`（`RepoEnumCore.swift:346`）與 `GitHubReleaseClient`（`:422`）重複了
-header、`GITHUB_TOKEN` 讀取、錯誤處理、分頁與強制解包的 URL。已決定：共用一個分頁請求，
-在 C6 之前完成。
-
 ### D9. 靜態的預建 framework 被當成動態匯入 — #244
 
 `Bazel+PrebuiltBUILD.swift` 只看副檔名選擇 `apple_dynamic_framework_import` 與
