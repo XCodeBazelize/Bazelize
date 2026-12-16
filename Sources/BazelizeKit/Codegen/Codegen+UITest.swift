@@ -18,6 +18,7 @@ extension Target {
         case .macOS: generateMacUITest(builder, kit)
         case .tvOS: generateTVUITest(builder, kit)
         case .watchOS: generateWatchUITest(builder, kit)
+        case .visionOS: generateVisionUITest(builder, kit)
         default: break
         }
     }
@@ -60,6 +61,20 @@ extension Target {
                     ":\(name)_library"
                 },
                 minimum_os_version: prefer(\.platform.tvOS),
+                test_host: prefer(\.testTargetName).map { target in
+                    .init("//Targets/\(target):\(target)")
+                },
+                visibility: .public))
+    }
+
+    private func generateVisionUITest(_ builder: CodeBuilder, _: Kit) {
+        builder.call(
+            Rules.Apple.VisionOS.Rule.visionos_ui_test(
+                name: name,
+                deps: .build {
+                    ":\(name)_library"
+                },
+                minimum_os_version: prefer(\.platform.visionOS),
                 test_host: prefer(\.testTargetName).map { target in
                     .init("//Targets/\(target):\(target)")
                 },

@@ -381,6 +381,49 @@ let project = Project(
             sources: ["CatalystKitTests/**/*.swift"],
             dependencies: [.target(name: "CatalystKit")],
             settings: settings()),
+        /// visionOS: an application, the static library, and a test of that
+        /// library. `XROS_DEPLOYMENT_TARGET` is what the generator reads. A visionOS
+        /// framework is not here: rules_apple's visionOS framework rules fail
+        /// analysis, so generation stops on one.
+        .target(
+            name: "SpatialKit",
+            destinations: .visionOS,
+            product: .staticLibrary,
+            bundleId: "com.bazel.SpatialKit",
+            deploymentTargets: .visionOS("1.0"),
+            sources: ["SpatialKit/**/*.swift"],
+            settings: settings()),
+        .target(
+            name: "VisionApp",
+            destinations: .visionOS,
+            product: .app,
+            bundleId: "com.bazel.VisionApp",
+            deploymentTargets: .visionOS("1.0"),
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["VisionApp/**/*.swift"],
+            dependencies: [.target(name: "SpatialKit")],
+            settings: settings()),
+        .target(
+            name: "SpatialKitTests",
+            destinations: .visionOS,
+            product: .unitTests,
+            bundleId: "com.bazel.SpatialKitTests",
+            deploymentTargets: .visionOS("1.0"),
+            infoPlist: .default,
+            sources: ["SpatialKitTests/**/*.swift"],
+            dependencies: [.target(name: "SpatialKit")],
+            settings: settings()),
+        /// An application built for iOS and visionOS: `SDKROOT = auto`, and the
+        /// generator writes `MultiplatformApp_visionos` beside the iOS rule.
+        .target(
+            name: "MultiplatformApp",
+            destinations: [.iPhone, .iPad, .appleVision],
+            product: .app,
+            bundleId: "com.bazel.MultiplatformApp",
+            deploymentTargets: .multiplatform(iOS: "16.2", visionOS: "1.0"),
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MultiplatformApp/**/*.swift"],
+            settings: settings()),
         target(
             "Static",
             product: .staticLibrary,

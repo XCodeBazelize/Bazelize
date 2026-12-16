@@ -1,5 +1,5 @@
 extension Target {
-    func generateBundleProduct(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateBundleProduct(_ builder: CodeBuilder, _ kit: Kit) throws {
         generateStrings(builder, kit)
         generateCopiedProducts(builder, kit)
         generateCopiedFiles(builder, kit)
@@ -10,7 +10,7 @@ extension Target {
         case .xpcService:
             generateXPCService(builder, kit)
         case .appExtension, .tvExtension, .intentsServiceExtension:
-            generateExtension(builder, kit)
+            try generateExtension(builder, kit)
         case .watch2Extension:
             generateWatchKitExtension(builder, kit)
         case .messagesExtension:

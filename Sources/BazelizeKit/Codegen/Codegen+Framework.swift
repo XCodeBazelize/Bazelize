@@ -1,16 +1,17 @@
 extension Target {
-    func generateFrameworkProduct(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateFrameworkProduct(_ builder: CodeBuilder, _ kit: Kit) throws {
         if isStaticFramework {
             generateStaticFrameworkCode(builder, kit)
         } else {
             generateStrings(builder, kit)
-            generateFrameworkCode(builder, kit)
+            try generateFrameworkCode(builder, kit)
         }
     }
 
-    func generateFrameworkCode(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateFrameworkCode(_ builder: CodeBuilder, _ kit: Kit) throws {
         switch platformSDK {
         case .macOS: buildMacFramework(builder, kit)
+        case .visionOS: throw UnsupportedTarget.visionOSFramework(target: name)
         default: buildIOSFramework(builder, kit)
         }
     }

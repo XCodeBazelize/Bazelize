@@ -77,14 +77,14 @@ extension Target {
             generateStrings(builder, kit)
             generateWatchAppContainer(builder, kit)
         case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension:
-            generateBundleProduct(builder, kit)
+            try generateBundleProduct(builder, kit)
         /// Xcode defines an Intents extension for watchOS only.
         case .intentsServiceExtension where platformSDK == .watchOS:
-            generateBundleProduct(builder, kit)
+            try generateBundleProduct(builder, kit)
         case .commandLineTool:
             generateCommandLineApplicationCode(builder, kit)
         case .framework, .staticFramework:
-            generateFrameworkProduct(builder, kit)
+            try generateFrameworkProduct(builder, kit)
         case .staticLibrary:
             generateStaticLibrary(builder, kit)
         case .unitTestBundle:
@@ -109,6 +109,8 @@ extension Target {
 enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
     case productType(target: String, productType: String?)
     case applicationPlatform(target: String, sdk: String?)
+    case visionOSFramework(target: String)
+    case visionOSExtension(target: String)
 
     var errorDescription: String? { description }
 
@@ -118,6 +120,17 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
             return """
             \(target): \(productType ?? "a target with no product type") is a product type \
             bazelize has no rule for.
+            """
+        case .visionOSFramework(let target):
+            return """
+            \(target): a visionOS framework cannot be built yet: rules_apple's visionOS \
+            framework rules lack the platform constraint attributes its application rule \
+            has, and fail analysis. A static framework (MACH_O_TYPE = staticlib) builds.
+            """
+        case .visionOSExtension(let target):
+            return """
+            \(target): a visionOS app extension cannot be built yet: rules_apple does not \
+            export its visionOS extension rule.
             """
         case .applicationPlatform(let target, let sdk):
             return """

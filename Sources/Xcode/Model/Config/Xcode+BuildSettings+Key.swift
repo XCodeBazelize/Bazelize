@@ -68,6 +68,7 @@ extension Xcode.BuildSettings {
         case macOSXDeploymentTarget = "MACOSX_DEPLOYMENT_TARGET"
         case tvOSDeploymentTarget = "TVOS_DEPLOYMENT_TARGET"
         case watchOSDeploymentTarget = "WATCHOS_DEPLOYMENT_TARGET"
+        case visionOSDeploymentTarget = "XROS_DEPLOYMENT_TARGET"
         case driverKitDeploymentTarget = "DRIVERKIT_DEPLOYMENT_TARGET"
         case targetedDeviceFamily = "TARGETED_DEVICE_FAMILY"
 

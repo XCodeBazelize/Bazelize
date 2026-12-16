@@ -7,9 +7,11 @@ extension Target {
         case .iOS:
             if !isMacCatalystOnly { buildIOS(builder, kit) }
             generateCatalystApplication(builder, kit)
+            generateVisionApplication(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
         case .watchOS: buildWatch(builder, kit)
+        case .visionOS: buildVision(builder, kit, name: name)
         case .auto:
             /// No SDK of its own: the device families the project targets are what
             /// is left to read the platform from.
@@ -17,6 +19,7 @@ extension Target {
                 throw UnsupportedTarget.applicationPlatform(target: name, sdk: platformSDK?.rawValue)
             }
             buildIOS(builder, kit)
+            generateVisionApplication(builder, kit)
         default:
             throw UnsupportedTarget.applicationPlatform(target: name, sdk: platformSDK?.rawValue)
         }
@@ -40,6 +43,38 @@ extension Target {
     }
 
     // MARK: Private
+
+    /// A native visionOS application, or the visionOS variant of a multiplatform
+    /// one, which `generateVisionApplication` names `<name>_visionos`.
+    func buildVision(_ builder: CodeBuilder, _ kit: Kit, name ruleName: String) {
+        builder.call(
+            Rules.Apple.VisionOS.Rule.visionos_application(
+                name: ruleName,
+                bundle_id: bundleIdentifier(project: kit.project),
+                bundle_name: ruleName == name ? nil : name,
+                deps: .build {
+                    ":\(name)_library"
+                    linkedFrameworks(project: kit.project)
+                },
+                entitlements: entitlementsLabel(project: kit.project),
+                extensions: ruleName == name ? embeddedExtensions(project: kit.project) : nil,
+                frameworks: ruleName == name ? embeddedFrameworks(project: kit.project) : nil,
+                infoplists: .build {
+                    plistFile(kit)
+                    plist_auto
+                    plistDefault(kit)
+                },
+                minimum_os_version: prefer(\.platform.visionOS),
+                resources: .build {
+                    bundleResources(project: kit.project)
+                },
+                strings: .build {
+                    if !allStrings.isEmpty {
+                        ":Strings"
+                    }
+                },
+                visibility: .public))
+    }
 
     private func buildWatch(_ builder: CodeBuilder, _ kit: Kit) {
         builder.call(
