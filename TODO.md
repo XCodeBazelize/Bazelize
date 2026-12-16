@@ -139,13 +139,6 @@ user value overrides every target or only raises lower ones.
 `Commands+Xcrun.swift:12` uses `/usr/bin/xcrun`; `:17` and `:22` resolve `xcrun`
 through `PATH`. Decided: absolute path everywhere, as `xcodebuild` already is.
 
-### D6. `SwiftPM+Manifest.swift` owns two concerns — #242
-
-The model (`:15-1055`) shares the file with the tolerant decoder (`:1056-1316`).
-Decided: move the decoder to `Sources/SwiftPM/SwiftPM+Tolerant.swift` in the same
-target, unchanged. The `SwiftPM` target already holds only models and stays one
-target.
-
 ### D7. Undecided: per-platform rule factories
 
 Within a platform some factories are identical (`ios_framework` and

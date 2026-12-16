@@ -122,12 +122,6 @@ transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-5
 `Commands+Xcrun.swift:12` 用 `/usr/bin/xcrun`；`:17` 與 `:22` 透過 `PATH` 找 `xcrun`。
 已決定：一律用絕對路徑，和 `xcodebuild` 一樣。
 
-### D6. `SwiftPM+Manifest.swift` 擁有兩件事 — #242
-
-model（`:15-1055`）和容錯 decoder（`:1056-1316`）放在同一個檔案。已決定：decoder 原封
-不動移到同一 target 的 `Sources/SwiftPM/SwiftPM+Tolerant.swift`。`SwiftPM` target 本來
-就只放 model，維持一個 target。
-
 ### D7. 待決定：各平台的 rule factory
 
 同一平台內有些 factory 完全相同（`ios_framework` 與 `ios_static_framework`）；跨平台的
