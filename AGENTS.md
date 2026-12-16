@@ -126,7 +126,7 @@ Do not preserve hand-written files inside those directories. Rebuilding
 `Packages/` is required: a stale `BUILD` left by a dependency or target that
 left the resolved SwiftPM graph remains part of `bazel build //...`.
 
-The root rc files have distinct ownership:
+The root configuration files have distinct ownership:
 
 - `.bazelrc` is project-owned. Preserve its existing content and ensure each
   generated import occurs exactly once.
@@ -134,6 +134,8 @@ The root rc files have distinct ownership:
   are generated and may be overwritten on every run.
 - `user.bazelrc` is user-owned and optional. Preserve it and ensure its
   `try-import` occurs once after the generated imports so local overrides win.
+- `.bazelignore` is project-owned. Preserve its existing entries and ensure
+  `.build` occurs exactly once when generating SwiftPM packages.
 
 Keep `.build/`, `Package.resolved`, `MODULE.bazel.lock`, `bazel-*`, and unrelated
 root files intact. When changing regeneration behavior, cover both sides of the

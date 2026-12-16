@@ -23,7 +23,7 @@ $Output/ <- Bazel Root
     languages.bazelrc
     cache.bazelrc
     user.bazelrc <- 選用，使用者管理並保留
-    .bazelignore
+    .bazelignore <- 專案管理並保留；SwiftPM 確保 .build 只有一行
     .bazelversion
 
     lint.sh
@@ -66,6 +66,8 @@ workspace root 與專案自己管理的檔案會保留。`Targets/`、`Prebuilt/
 import 只出現一次，再載入選用的 `user.bazelrc`，讓本機設定優先。
 SwiftPM 與 Bazel 狀態也會保留，包括 `.build/`、`Package.resolved`、
 `MODULE.bazel.lock` 與 `bazel-*`。
+`.bazelignore` 也由專案管理：生成時保留既有項目，且輸入含有 SwiftPM 套件時，
+確保 `.build` 只出現一次。
 
 ## Target Layout
 

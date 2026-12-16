@@ -175,13 +175,6 @@ Bazel 9's `MODULE.bazel` `flag_alias()` lets `--mode=Debug` stand for
 `--//:mode=Debug` (`Bazel+RootBuild.swift`, `Bazel+BazelRC.swift:35`). Decided:
 emit it beside the existing `--config=<name>` form.
 
-### E4. Regeneration overwrites `.bazelignore` — #249
-
-`Plugin+SwiftPM.swift:268-271` writes `.build` through `Kit.swift:313-316`,
-replacing the whole file, so entries a user added disappear. Decided: keep
-existing lines and ensure `.build` once, as `.bazelrc` does, and name the file's
-owner in `AGENTS.md`. `REPO.bazel` `ignore_directories()` is not adopted.
-
 ### E5. To try: `--file_write_strategy=remote`
 
 New in Bazel 9.4.0rc1: file-write action outputs stay in the remote or disk

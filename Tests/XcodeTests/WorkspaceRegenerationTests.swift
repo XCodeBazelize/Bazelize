@@ -76,6 +76,55 @@ struct WorkspaceRegenerationTests {
         }
     }
 
+    @Test(arguments: [
+        (nil, ".build\n"),
+        ("", ".build\n"),
+        ("node_modules\nCarthage\n", "node_modules\nCarthage\n.build\n"),
+        ("node_modules", "node_modules\n.build\n"),
+        ("node_modules\r\n", "node_modules\r\n.build\n"),
+        ("# mine\n.build\nnode_modules\n.build\nCarthage\n", "# mine\n.build\nnode_modules\nCarthage\n"),
+        ("# mine\r\n.build\r\nCarthage\r\n.build\r\n", "# mine\r\n.build\r\nCarthage\r\n"),
+    ] as [(String?, String)])
+    func projectBazelignoreSurvivesRepeatedGeneration(existing: String?, expected: String) async throws {
+        let fixture = IgnoreFixture()
+        defer { try? fixture.root.delete() }
+        try fixture.source.parent().mkpath()
+        try fixture.source.write("public let root = 1\n")
+        try write(manifest: [], in: fixture.package)
+        try fixture.output.mkpath()
+        if let existing { try fixture.ignore.write(existing) }
+
+        for _ in 0..<2 {
+            try await Kit(fixture.package, nil, outputPath: fixture.output).run()
+            #expect(try fixture.ignore.read(.utf8) == expected)
+        }
+    }
+
+    @Test
+    func unreadableBazelignoreFailsWithoutReplacingProjectContent() async throws {
+        let fixture = IgnoreFixture()
+        defer { try? fixture.root.delete() }
+        try fixture.source.parent().mkpath()
+        try fixture.source.write("public let root = 1\n")
+        try write(manifest: [], in: fixture.package)
+        try fixture.output.mkpath()
+        let bytes = Data([0xFF])
+        try bytes.write(to: URL(filePath: fixture.ignore.string))
+
+        await #expect(throws: (any Error).self) {
+            try await Kit(fixture.package, nil, outputPath: fixture.output).run()
+        }
+        #expect(try Data(contentsOf: URL(filePath: fixture.ignore.string)) == bytes)
+    }
+
+    private struct IgnoreFixture {
+        let root = Path(NSTemporaryDirectory()) + UUID().uuidString
+        var package: Path { root + "Root" }
+        var output: Path { root + "App" }
+        var source: Path { package + "Sources/Root/Root.swift" }
+        var ignore: Path { output + ".bazelignore" }
+    }
+
     private func write(library name: String, in package: Path) throws {
         let root = package + name
         try (root + "Sources/\(name)").mkpath()

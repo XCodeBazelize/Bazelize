@@ -323,6 +323,7 @@ extension Kit {
                     ofItemAtPath: path.string)
             }
         }
+        try pluginSPM.ensureBuildIgnored()
     }
 
     private func resolvedOutputPath(_ path: String) -> Path {
