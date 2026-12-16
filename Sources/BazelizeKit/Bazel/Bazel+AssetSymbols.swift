@@ -24,8 +24,8 @@ extension Bazel {
 
         let path: Path
 
-        let code = """
-        \"\"\"The asset catalog symbols a target compiles.\"\"\"
+        let code = #"""
+        """The asset catalog symbols a target compiles."""
 
         load("@apple_support//lib:apple_support.bzl", "apple_support")
 
@@ -56,7 +56,7 @@ extension Bazel {
         # `actool` reports what it compiled on stdout, which Bazel would print
         # for every target that has a catalog, and it reports its errors there
         # too: the output is kept, and shown on stderr only when `actool` fails.
-        _ACTOOL = \"\"\"
+        _ACTOOL = """
         compiled="$PWD/$1"
         symbols="$PWD/$2"
         shift 2
@@ -68,15 +68,15 @@ extension Bazel {
             echo "$output" >&2
             exit $status
         }
-        \"\"\"
+        """
 
         def _platform(ctx):
-            \"\"\"The `--platform` actool compiles for, from the configuration.
+            """The `--platform` actool compiles for, from the configuration.
 
             A build that carries no Apple platform constraint — the rule asked for
             on its own, outside the bundle that transitions to its platform — falls
             back to what the project was read as.
-            \"\"\"
+            """
             target_os = apple_support.target_os_from_rule_ctx(
                 ctx,
                 fail_on_missing_constraint = False,
@@ -92,7 +92,7 @@ extension Bazel {
             return simulator if environment == "simulator" else device
 
         def _catalogs(files):
-            \"\"\"The catalog directories the given files belong to, in order.\"\"\"
+            """The catalog directories the given files belong to, in order."""
             catalogs = []
             for file in files:
                 index = file.path.find(".xcassets/")
@@ -166,6 +166,6 @@ extension Bazel {
             doc = "Generates the Swift asset symbols a target's sources reference.",
         )
 
-        """
+        """#
     }
 }
