@@ -199,12 +199,26 @@ struct BazelizeConfigurationTests {
         let yaml = try BazelizeConfiguration.load(explicitPath: fixture.configuration, inputPath: fixture.root)
         #expect(yaml.cache.disk == fixture.disk.absolute().string)
         #expect(yaml.cache.repository == fixture.repository.absolute().string)
+        #expect(yaml.cache.rc == """
+        common --disk_cache="\(fixture.disk.absolute().string)"
+        common --repository_cache="\(fixture.repository.absolute().string)"
+        common --remote_cache="https://cache.example.test"
+        common --remote_upload_local_results=true
+
+        """)
         let overridden = try yaml.overridingCache(
             disk: "cli cache", repository: nil, remote: "", uploadLocalResults: false)
         #expect(overridden.cache.disk == (Path.current + "cli cache").absolute().string)
         #expect(overridden.cache.repository == yaml.cache.repository)
         #expect(overridden.cache.remote == "")
         #expect(overridden.cache.uploadLocalResults == false)
+        #expect(overridden.cache.rc == """
+        common --disk_cache="\((Path.current + "cli cache").absolute().string)"
+        common --repository_cache="\(fixture.repository.absolute().string)"
+        common --remote_cache=""
+        common --remote_upload_local_results=false
+
+        """)
     }
 
     @Test

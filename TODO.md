@@ -134,13 +134,6 @@ its helpers, and the documents to `Layout`, after #230.
 
 ## E. Bazel currency
 
-### E2. Cache flags do not reach `query` and `mod` — #247
-
-`cache.bazelrc` writes its flags under `build`
-(`BazelizeConfiguration+Cache.swift:50,54`). `fetch` and `info` inherit `build`
-options; `query` and `mod` do not, and fetch into Bazel's default repository
-cache. Decided: write them under `common`.
-
 ### E3. `--mode=` as an alias for the build mode — #248
 
 Bazel 9's `MODULE.bazel` `flag_alias()` lets `--mode=Debug` stand for

@@ -47,11 +47,11 @@ extension BazelizeConfiguration {
                 if let value {
                     let quoted = value.replacingOccurrences(of: #"\"#, with: #"\\"#)
                         .replacingOccurrences(of: "\"", with: #"\""#)
-                    lines.append(#"build --\#(flag)="\#(quoted)""#)
+                    lines.append(#"common --\#(flag)="\#(quoted)""#)
                 }
             }
             if let uploadLocalResults {
-                lines.append("build --remote_upload_local_results=\(uploadLocalResults)")
+                lines.append("common --remote_upload_local_results=\(uploadLocalResults)")
             }
             return lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n"
         }
