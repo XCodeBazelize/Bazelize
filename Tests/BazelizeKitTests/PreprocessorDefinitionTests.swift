@@ -21,8 +21,8 @@ struct PreprocessorDefinitionTests {
     @Test(arguments: [
         "",
         "1NAME",
-        "NAME=\"quoted\"",
-        "ID=@\"com.example\"",
+        #"NAME="quoted""#,
+        #"ID=@"com.example""#,
         "NAME='single'",
         "NAME=two words",
         "NAME=$(OTHER)",
@@ -30,7 +30,7 @@ struct PreprocessorDefinitionTests {
         "NAME(x)=x",
         "NAME =1",
         "-DNAME",
-        "NAME\n",
+        "NAME" + "\n",
     ])
     func aDefinitionAShellWouldRewriteMovesToTheHeader(definition: String) {
         #expect(!Target.isPlainDefine(definition))

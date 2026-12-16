@@ -23,7 +23,7 @@ extension SwiftPM.Generator {
         root: Path,
         generated: PluginGenerated,
         resources: ResourceBundle?,
-        builder: CodeBuilder)
+        builder: CodeBuilder) throws
     {
         guard let directory = sourceDirectory(of: target, in: package) else { return }
 
@@ -42,7 +42,7 @@ extension SwiftPM.Generator {
         let name = ruleName(of: target.name, in: package)
         let hint = "\(name)_interop"
         let headerPrefix = headers.map { Self.path(prefix, $0) }
-        let interface = try? mirror(
+        let interface = try mirror(
             headersOf: target,
             at: headers.map { directory + $0 },
             module: module,
@@ -223,18 +223,30 @@ extension SwiftPM.Generator {
     {
         guard let headers, headers.isDirectory else { return nil }
 
+        let files = SwiftPM.Generator.walk(headers)
+        let escaping = try Self.escapingHeaders(referencedBy: files, under: headers)
+        let originalHeaders = headers.absolute().normalize()
+        var ancestor = originalHeaders
+        var sourcePrefix = Self.directoryPrefix(ancestor)
+        while escaping.contains(where: { !$0.string.hasPrefix(sourcePrefix) }) {
+            ancestor = ancestor.parent()
+            sourcePrefix = Self.directoryPrefix(ancestor)
+        }
+        let offset = escaping.isEmpty ? "" : String(originalHeaders.string.dropFirst(sourcePrefix.count))
+
         let relative = "Generated/\(target.name)Interface"
         let linkedRelative = "Generated/\(target.name)LinkedInterface"
         for directory in [relative, linkedRelative] {
             try (root + directory).removeIfPresent()
         }
-        let interface = root + relative
+        let headerRelative = offset.isEmpty ? relative : Self.path(relative, offset)
+        let linkedHeaderRelative = offset.isEmpty ? linkedRelative : Self.path(linkedRelative, offset)
+        let interface = root + headerRelative
         try interface.mkpath()
 
         let shippedMap = headers + "module.modulemap"
         let shipped = shippedMap.isFile ? shippedMap : nil
 
-        let files = SwiftPM.Generator.walk(headers)
         let base = headers.normalize().string
         var linked = false
 
@@ -262,9 +274,23 @@ extension SwiftPM.Generator {
             let behindLink = shipped == nil && Self.isBehindDirectoryLink(name, in: headers)
             linked = linked || behindLink
 
-            let link = root + (behindLink ? linkedRelative : relative) + name
+            let link = root + (behindLink ? linkedHeaderRelative : headerRelative) + name
             try link.parent().mkpath()
             try link.symlink(file)
+        }
+
+        if !escaping.isEmpty {
+            /// Keep every quoted dependency in the same relative position,
+            /// inside this target's own tree rather than the shared Generated/.
+            let containers = linked ? [relative, linkedRelative] : [relative]
+            for file in escaping {
+                let name = String(file.string.dropFirst(sourcePrefix.count))
+                for container in containers {
+                    let link = root + container + name
+                    try link.parent().mkpath()
+                    try link.symlink(file)
+                }
+            }
         }
 
         /// A map the package ships is its intended interface; without one the
@@ -283,7 +309,45 @@ extension SwiftPM.Generator {
             """)
         }
 
-        return Interface(root: relative, roots: linked ? [relative, linkedRelative] : [relative])
+        var roots = [headerRelative]
+        if linked { roots.append(linkedHeaderRelative) }
+        if !escaping.isEmpty {
+            roots.append(relative)
+            if linked { roots.append(linkedRelative) }
+        }
+        return Interface(root: headerRelative, roots: roots)
+    }
+
+    /// Follow local quote includes, including transitive headers and guarded
+    /// cycles. Only paths outside the public directory change the mirror layout.
+    private static func escapingHeaders(referencedBy files: [Path], under directory: Path) throws -> [Path] {
+        let prefix = directoryPrefix(directory.absolute().normalize())
+        var pending = files.compactMap { file -> Path? in
+            guard headerExtensions.contains(where: { $0.rawValue == file.extension }) else { return nil }
+            return file.absolute().normalize()
+        }
+        var seen = Set(pending)
+        var escaping: [Path] = []
+        let include = /(?m)^[ \t]*#[ \t]*(?:include|import)[ \t]*"([^"]+)"/
+
+        while let file = pending.popLast() {
+            let contents = String(decoding: try Data(contentsOf: URL(fileURLWithPath: file.string)), as: UTF8.self)
+            for match in contents.matches(of: include) {
+                let name = String(match.output.1)
+                guard !name.hasPrefix("/") else { continue }
+                let dependency = (file.parent() + name).normalize()
+                guard !seen.contains(dependency), dependency.isFile else { continue }
+                seen.insert(dependency)
+                pending.append(dependency)
+                if !dependency.string.hasPrefix(prefix) { escaping.append(dependency) }
+            }
+        }
+        return escaping
+    }
+
+    private static func directoryPrefix(_ directory: Path) -> String {
+        let path = directory.string
+        return path.hasSuffix("/") ? path : path + "/"
     }
 
     /// Whether a path under `directory` passes through a directory symlink.

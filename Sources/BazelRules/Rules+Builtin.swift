@@ -126,7 +126,9 @@ extension Rules.Builtin.Rule {
             Attr.name(name)
             Attr.srcs(srcs)
             Attr.outs(outs)
-            Attr.cmd(Starlark.custom("\"\"\"\(cmd)\"\"\""))
+            Attr.cmd(Starlark.custom(#"""
+            """\#(cmd)"""
+            """#))
             Attr.visibility(visibility)
         }
     }

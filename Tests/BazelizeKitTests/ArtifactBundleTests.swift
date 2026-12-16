@@ -21,7 +21,7 @@ struct ArtifactBundleTests {
 
     private func info(type: String = "executable", variants: [(String, [String]?)]) -> String {
         let entries = variants.map { path, triples in
-            let list = triples.map { #", "supportedTriples": [\#($0.map { "\"\($0)\"" }.joined(separator: ","))]"# } ?? ""
+            let list = triples.map { #", "supportedTriples": [\#($0.map { #""\#($0)""# }.joined(separator: ","))]"# } ?? ""
             return #"{"path": "\#(path)"\#(list)}"#
         }.joined(separator: ",")
         return #"""

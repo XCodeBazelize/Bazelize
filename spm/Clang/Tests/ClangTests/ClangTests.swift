@@ -13,6 +13,11 @@ func aPrivateHeaderIsFoundThroughTheSearchPath() {
 }
 
 @Test
+func aPublicHeaderReachesItsParentAndTransitiveHeaders() {
+    #expect(Consumer.parentHeader == 73)
+}
+
+@Test
 func aCTargetReachesItsOwnBundle() {
     #expect(Consumer.greeting == "bundled")
 }

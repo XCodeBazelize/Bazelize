@@ -169,12 +169,12 @@ extension Xcode.BuildSettings {
 
         for character in value ?? "" {
             if escaped {
-                if quote == "\"", character != "\"", character != "\\" {
-                    word.append("\\")
+                if quote == "\"", character != "\"", character != #"\"# {
+                    word.append(#"\"#)
                 }
                 word.append(character)
                 escaped = false
-            } else if character == "\\", quote != "'" {
+            } else if character == #"\"#, quote != "'" {
                 escaped = true
                 inWord = true
             } else if let open = quote {
@@ -198,7 +198,7 @@ extension Xcode.BuildSettings {
             }
         }
         if escaped {
-            word.append("\\")
+            word.append(#"\"#)
         }
         if inWord {
             words.append(word)

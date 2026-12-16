@@ -170,7 +170,7 @@ struct BazelizeConfigurationTests {
         let root = try scratch()
         defer { try? root.delete() }
         let existing = root + BazelizeConfiguration.fileName
-        try existing.write("keep me\n")
+        try existing.write("keep me" + "\n")
 
         do {
             _ = try BazelizeConfiguration.createExample(at: root)
@@ -178,7 +178,7 @@ struct BazelizeConfigurationTests {
         } catch {
             #expect(error.localizedDescription.contains("Configuration file already exists"))
         }
-        #expect(try existing.read() == "keep me\n")
+        #expect(try existing.read() == "keep me" + "\n")
     }
 
     @Test
@@ -217,7 +217,15 @@ struct BazelizeConfigurationTests {
             "remote: https://user:secret@cache.example.test",
             "remote: not-a-url",
         ] {
-            try fixture.configuration.write("schema: 1\nbuildifier:\n  version: \"10.1.0\"\ncache:\n  \(entry)\n")
+            try fixture.configuration.write(
+                #"""
+                schema: 1
+                buildifier:
+                  version: "10.1.0"
+                cache:
+                  \#(entry)
+
+                """#)
             do {
                 _ = try BazelizeConfiguration.load(explicitPath: fixture.configuration, inputPath: fixture.root)
                 Issue.record("Expected invalid cache configuration to fail")
@@ -231,7 +239,10 @@ struct BazelizeConfigurationTests {
     func cacheRejectsRCStatementInjection() throws {
         #expect(throws: (any Error).self) {
             try BazelizeConfiguration.default.overridingCache(
-                disk: "/tmp/cache\nbuild --remote_cache=https://wrong.example.test",
+                disk: """
+                /tmp/cache
+                build --remote_cache=https://wrong.example.test
+                """,
                 repository: nil, remote: nil, uploadLocalResults: nil)
         }
     }
@@ -239,7 +250,7 @@ struct BazelizeConfigurationTests {
     private func scratch() throws -> Path {
         let root = Path(NSTemporaryDirectory()) + "bazelize-config-\(UUID().uuidString)"
         try root.mkpath()
-        try (root + "Package.swift").write("// swift-tools-version: 6.0\n")
+        try (root + "Package.swift").write("// swift-tools-version: 6.0" + "\n")
         return root
     }
 }

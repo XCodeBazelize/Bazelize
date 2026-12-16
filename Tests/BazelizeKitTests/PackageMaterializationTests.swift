@@ -11,9 +11,9 @@ struct PackageMaterializationTests {
         defer { try? fixture.root.delete() }
         try fixture.sourceRoot.mkpath()
         try fixture.keptDirectory.mkpath()
-        try fixture.source.write("public let value = 1\n")
-        try fixture.keptSource.write("public let kept = 2\n")
-        try fixture.hiddenSource.write("#error(\"excluded source\")\n")
+        try fixture.source.write("public let value = 1" + "\n")
+        try fixture.keptSource.write("public let kept = 2" + "\n")
+        try fixture.hiddenSource.write(#"#error("excluded source")"# + "\n")
         try fixture.backlink.parent().mkpath()
         try fixture.backlink.symlink(fixture.packageRoot)
 
@@ -34,8 +34,8 @@ struct PackageMaterializationTests {
 
         _ = try generator.materialize(target, in: package, at: fixture.packageOutput)
 
-        #expect(try fixture.generatedSource.read() == "public let value = 1\n")
-        #expect(try fixture.generatedKeptSource.read() == "public let kept = 2\n")
+        #expect(try fixture.generatedSource.read() == "public let value = 1" + "\n")
+        #expect(try fixture.generatedKeptSource.read() == "public let kept = 2" + "\n")
         #expect(!fixture.generatedExcluded.exists && !fixture.generatedExcluded.isSymlink)
         #expect(!fixture.generatedHiddenSource.exists && !fixture.generatedHiddenSource.isSymlink)
     }
