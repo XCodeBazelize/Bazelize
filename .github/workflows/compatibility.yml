@@ -96,11 +96,15 @@ jobs:
             project: Maccy.xcodeproj
             target: //Targets/Maccy
 
-          # Three more apps were measured locally but do not meet the lane
-          # contract: NetNewsWire generates no application rule, Mastodon's
-          # pinned Nuke fails under Xcode 27, and Swiftfin fails during SwiftPM
-          # resolution. Their revisions stay recorded so a retry is reproducible.
+          # NetNewsWire generates both macOS and iOS application rules. Its
+          # RSDatabase relative-header imports now compile (#232); the pinned
+          # iOS build next fails in Account: cannot find 'SecretKey' in scope.
+          # The checkout supplies Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb
+          # and buildscripts/updateSecrets.sh; secret source generation is still
+          # required before this checkout can meet the lane contract.
           # NetNewsWire: 383e46f28421f7f55934ee3869f431bfde1c6de3
+          # Mastodon's pinned Nuke fails under Xcode 27, and Swiftfin fails
+          # during SwiftPM resolution. Keep their revisions for a reproducible retry.
           # Mastodon: c52a63091abe557724a1e588149f3172466756e5
           # Swiftfin: a088a83c4deb70d87f4077c7f9e42ecacd0fe8c7
 

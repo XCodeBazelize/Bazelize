@@ -60,15 +60,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A13. NetNewsWire stops in a SwiftPM header mirror — #232
-
-The lane note in `.github/workflows/compatibility.yml` ("generates no
-application rule") no longer holds: `master` generates both application rules.
-The build fails in `RSDatabase`, whose public header imports `"../FMDatabase.h"`
-while `SwiftPM+Clang.swift:212-289` mirrors only `include/`. Any SwiftPM clang
-target whose public header leaves `include/` fails the same way. Investigation:
-#227.
-
 ### A14. CotEditor bundles SwiftPM resources twice — #234
 
 The two compile errors named in the lane note do not reproduce. The build fails
@@ -143,13 +134,6 @@ a bundle rule's `minimum_os_version` replaces it through rules_apple's transitio
 the SDK's minimum or default version when the project sets none, and whether a
 user value overrides every target or only raises lower ones.
 
-### D6. `SwiftPM+Manifest.swift` owns two concerns — #242
-
-The model (`:15-1055`) shares the file with the tolerant decoder (`:1056-1316`).
-Decided: move the decoder to `Sources/SwiftPM/SwiftPM+Tolerant.swift` in the same
-target, unchanged. The `SwiftPM` target already holds only models and stays one
-target.
-
 ### D7. Undecided: per-platform rule factories
 
 Within a platform some factories are identical (`ios_framework` and
@@ -157,12 +141,6 @@ Within a platform some factories are identical (`ios_framework` and
 rules_apple's rules do (`tvos_static_framework` has no `families`, `hdrs`,
 `strings`; `ios_application` takes 19 parameters, `tvos_application` 10). Whether
 an attribute is missing by design or by omission is not visible from the code.
-
-### D8. The GitHub clients in `RepoEnumCore` are duplicated — #243
-
-`GitHubTagClient` (`RepoEnumCore.swift:346`) and `GitHubReleaseClient` (`:422`)
-repeat headers, the `GITHUB_TOKEN` lookup, error mapping, pagination, and a
-force-unwrapped URL. Decided: one shared paged request, before C6.
 
 ### D9. A static prebuilt framework is imported as dynamic — #244
 
@@ -178,22 +156,6 @@ check, and emit `apple_static_framework_import` and
 its helpers, and the documents to `Layout`, after #230.
 
 ## E. Bazel currency
-
-### E1. Pinned versions trail the latest stable releases — #246
-
-Latest stable on 2026-12-15:
-
-| Module | Pinned | Latest |
-|---|---|---|
-| Bazel | 9.2.0 | 9.3.3 |
-| rules_apple | 5.4.0 | 5.5.0 |
-| rules_swift | 4.2.2 | 4.4.0 |
-| apple_support | 2.12.0 | 2.13.0 |
-| rules_cc | 0.2.28 | 0.2.30 |
-| rules_shell | 0.8.0 | 0.10.0 |
-| buildifier | 10.1.0 | 10.3.0 |
-
-Bazel 9.4.0 is a release candidate and is not adopted.
 
 ### E2. Cache flags do not reach `query` and `mod` — #247
 
