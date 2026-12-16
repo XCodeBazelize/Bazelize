@@ -45,7 +45,7 @@ final class PluginApple: PluginBuiltin {
         return [
             .init(
                 path: "\(Self.mixedAppIconsPatchDirectory)/BUILD",
-                content: "exports_files([\"mixed_app_icons.patch\", \"watch_app_container.patch\"])\n"),
+                content: #"exports_files(["mixed_app_icons.patch", "watch_app_container.patch"])"# + "\n"),
             .init(
                 path: "\(Self.mixedAppIconsPatchDirectory)/mixed_app_icons.patch",
                 content: Self.mixedAppIconsPatch),

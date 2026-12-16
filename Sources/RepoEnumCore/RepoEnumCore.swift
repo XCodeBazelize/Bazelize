@@ -178,10 +178,10 @@ public struct RepoEnumFile: Equatable {
             .joined(separator: "\n")
 
         let latest = tags.first.map { tag in
-            "        static let latest: \(source.name) = .\(tag.caseName)\n\n"
+            "        static let latest: \(source.name) = .\(tag.caseName)" + "\n\n"
         } ?? ""
 
-        let body = cases.isEmpty ? "" : "\(latest)\(cases)\n"
+        let body = cases.isEmpty ? "" : "\(latest)\(cases)" + "\n"
         return """
         extension BazelDep {
             /// \(source.url)
@@ -265,7 +265,7 @@ public struct ChecksummedReleaseEnumFile: Equatable {
             .map { #"        case \#($0.tag.caseName) = "\#($0.tag.normalizedVersion)""# }
             .joined(separator: "\n")
         let latest = releases.first.map { release in
-            "        static let latest: \(source.name) = .\(release.tag.caseName)\n\n"
+            "        static let latest: \(source.name) = .\(release.tag.caseName)" + "\n\n"
         } ?? ""
 
         return """

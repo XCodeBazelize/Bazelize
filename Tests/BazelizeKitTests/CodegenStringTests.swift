@@ -13,7 +13,7 @@ struct CodegenStringTests {
         ("#import <Foundation/Foundation.h>", ["Foundation"]),
         ("#include <CoreFoundation/CoreFoundation.h>", ["CoreFoundation"]),
         ("#  import <Metal/Metal.h>", ["Metal"]),
-        ("#\timport <UIKit/UIKit.h>", ["UIKit"]),
+        ("#" + "\t" + "import <UIKit/UIKit.h>", ["UIKit"]),
         ("@import _Private;", ["_Private"]),
     ])
     func aFrameworkImportNamesItsModule(source: String, modules: [String]) {
@@ -22,8 +22,8 @@ struct CodegenStringTests {
 
     @Test(arguments: [
         "",
-        "#import \"Local.h\"",
-        "#include \"Local.h\"",
+        #"#import "Local.h""#,
+        #"#include "Local.h""#,
         "#import <vector>",
         "#include <stdio.h>",
         "import Foundation",

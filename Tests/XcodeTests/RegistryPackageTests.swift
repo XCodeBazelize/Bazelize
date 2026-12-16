@@ -34,7 +34,7 @@ struct RegistryPackageTests {
         let dependency = output + "Packages/bazelize.registry-dependency/BUILD"
         #expect(dependency.exists)
         let dependencyRules = try String(contentsOfFile: dependency.string, encoding: .utf8)
-        #expect(dependencyRules.contains("name = \"RegistryDependency\""))
+        #expect(dependencyRules.contains(#"name = "RegistryDependency""#))
 
         let consumer = try String(
             contentsOfFile: (output + "Packages/RegistryPackage/BUILD").string,

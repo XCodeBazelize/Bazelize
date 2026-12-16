@@ -16,11 +16,16 @@ struct RootRCTests {
 
             try rootRC.ensureImport()
 
-            #expect(try rootRC.path.read(.utf8) == "\(imports)\n\(userImport)\n")
+            #expect(
+                try rootRC.path.read(.utf8) == """
+                \(imports)
+                \(userImport)
+
+                """)
         }
     }
 
-    @Test(arguments: ["build --config=mine\n", "build --config=mine"])
+    @Test(arguments: ["build --config=mine" + "\n", "build --config=mine"])
     func projectLinesStayAndTheImportsFollowThem(existing: String) throws {
         try withTemporaryDirectory { root in
             let rootRC = Bazel.RootRC(root)
@@ -28,7 +33,13 @@ struct RootRCTests {
 
             try rootRC.ensureImport()
 
-            #expect(try rootRC.path.read(.utf8) == "build --config=mine\n\(imports)\n\(userImport)\n")
+            #expect(
+                try rootRC.path.read(.utf8) == """
+                build --config=mine
+                \(imports)
+                \(userImport)
+
+                """)
         }
     }
 
@@ -48,7 +59,14 @@ struct RootRCTests {
             try rootRC.ensureImport()
 
             let rest = Bazel.RootRC.importLines.dropFirst().joined(separator: "\n")
-            #expect(try rootRC.path.read(.utf8) == "\(config)\nbuild --x\n\(rest)\n\(userImport)\n")
+            #expect(
+                try rootRC.path.read(.utf8) == """
+                \(config)
+                build --x
+                \(rest)
+                \(userImport)
+
+                """)
         }
     }
 
@@ -57,7 +75,7 @@ struct RootRCTests {
         try withTemporaryDirectory { root in
             let rootRC = Bazel.RootRC(root)
             let config = Bazel.RootRC.importLines[0]
-            try rootRC.path.write("  \(config)  \n")
+            try rootRC.path.write("  \(config)  " + "\n")
 
             try rootRC.ensureImport()
 
@@ -70,7 +88,12 @@ struct RootRCTests {
     func runningAgainChangesNothing() throws {
         try withTemporaryDirectory { root in
             let rootRC = Bazel.RootRC(root)
-            try rootRC.path.write("# mine\nbuild --x\n")
+            try rootRC.path.write(
+                """
+                # mine
+                build --x
+
+                """)
 
             try rootRC.ensureImport()
             let first = try rootRC.path.read(.utf8)
@@ -84,7 +107,12 @@ struct RootRCTests {
     func theUserOverridesComeAfterEveryGeneratedImport() throws {
         try withTemporaryDirectory { root in
             let rootRC = Bazel.RootRC(root)
-            try rootRC.path.write("\(userImport)\nimport %workspace%/unrelated.bazelrc\n")
+            try rootRC.path.write(
+                """
+                \(userImport)
+                import %workspace%/unrelated.bazelrc
+
+                """)
 
             try rootRC.ensureImport()
 

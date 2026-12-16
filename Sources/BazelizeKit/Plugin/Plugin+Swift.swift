@@ -51,7 +51,7 @@ final class PluginSwift: PluginBuiltin {
         return [
             .init(
                 path: "tools/rules_swift/BUILD",
-                content: "exports_files([\"framework_module_maps.patch\"])\n"),
+                content: #"exports_files(["framework_module_maps.patch"])"# + "\n"),
             .init(
                 path: "tools/rules_swift/framework_module_maps.patch",
                 content: Self.frameworkModuleMapsPatch),

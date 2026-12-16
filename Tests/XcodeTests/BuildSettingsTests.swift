@@ -129,7 +129,7 @@ struct BuildSettingsTests {
             setting: [
                 "EXTRA_ICON": "Dark Mode",
                 "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES":
-                    "$(inherited) Pride \"$(EXTRA_ICON)\" 'Tinted Icon' Plain",
+                    #"$(inherited) Pride "$(EXTRA_ICON)" 'Tinted Icon' Plain"#,
                 "ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS": "YES",
             ])
 
@@ -197,13 +197,15 @@ struct BuildSettingsTests {
 
     @Test(arguments: [
         (#"-ObjC $(inherited)  -lz"#, ["-ObjC", "-lz"]),
-        ("\"$(SRCROOT)/Vendor Dir\" other", ["$(SRCROOT)/Vendor Dir", "other"]),
-        ("$(SRCROOT)/\"Vendor Dir\"/include", ["$(SRCROOT)/Vendor Dir/include"]),
-        ("MESSAGE='\"two words\"'", ["MESSAGE=\"two words\""]),
-        ("\"-DQUOTE=\\\"a b\\\"\"", ["-DQUOTE=\"a b\""]),
-        ("\"keep\\n\"", ["keep\\n"]),
-        ("Vendor\\ Dir 'it''s'", ["Vendor Dir", "its"]),
-        ("\"\" '' x", ["x"]),
+        (#""$(SRCROOT)/Vendor Dir" other"#, ["$(SRCROOT)/Vendor Dir", "other"]),
+        (#"$(SRCROOT)/"Vendor Dir"/include"#, ["$(SRCROOT)/Vendor Dir/include"]),
+        (#"MESSAGE='"two words"'"#, [#"MESSAGE="two words""#]),
+        (#""-DQUOTE=\"a b\"""#, [#"-DQUOTE="a b""#]),
+        (#""keep\n""#, [#"keep\n"#]),
+        (#"Vendor\ Dir 'it''s'"#, ["Vendor Dir", "its"]),
+        ("""
+        "" '' x
+        """, ["x"]),
     ])
     func listSettingsAreReadAsShellWords(value: String, words: [String]) {
         #expect(Xcode.BuildSettings.words(value) == words)
