@@ -1,8 +1,9 @@
 extension BazelDep {
     /// https://github.com/bazelbuild/rules_shell
     enum RulesShell: String {
-        static let latest: RulesShell = .v0_8_0
+        static let latest: RulesShell = .v0_10_0
 
+        case v0_10_0 = "0.10.0"
         case v0_8_0 = "0.8.0"
         case v0_7_1 = "0.7.1"
         case v0_6_1 = "0.6.1"
