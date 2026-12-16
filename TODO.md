@@ -69,15 +69,6 @@ while `SwiftPM+Clang.swift:212-289` mirrors only `include/`. Any SwiftPM clang
 target whose public header leaves `include/` fails the same way. Investigation:
 #227.
 
-### A14. CotEditor bundles SwiftPM resources twice — #234
-
-The two compile errors named in the lane note do not reproduce. The build fails
-in bundling (`Cannot place two files at the same location
-'CotEditor.app/Contents/Resources/Contents/Info.plist'`): a library reached by a
-SwiftPM `executableTarget` gets a runfiles copy of its resource bundle in
-`data` (`SwiftPM+Generator+ResourceReach.swift:25-45`), and rules_apple flattens
-it into every app that links the library. Investigation: #224.
-
 ### A15. App Intents metadata is not generated — #240
 
 Nothing in `Sources` passes rules_apple's `app_intents`, so an app with

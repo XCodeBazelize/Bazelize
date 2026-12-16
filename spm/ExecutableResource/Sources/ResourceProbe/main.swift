@@ -1,4 +1,5 @@
 import Foundation
+import ProbeCompanion
 import ProbeSupport
 
 func contents(_ name: String, extension ext: String, subdirectory: String? = nil) throws -> String {
@@ -19,7 +20,8 @@ guard
     try contents("processed", extension: "txt") == "processed",
     Bundle.module.url(forResource: "PrivacyInfo", withExtension: "xcprivacy") != nil,
     Bundle.module.url(forResource: "Assets", withExtension: "car") != nil,
-    try Support.text() == "support"
+    try Support.text() == "support",
+    try Companion.text() == "companion"
 else {
     fatalError("resource bundle contents differ from SwiftPM")
 }
