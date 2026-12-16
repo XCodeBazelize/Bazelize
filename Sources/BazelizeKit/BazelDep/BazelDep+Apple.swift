@@ -1,8 +1,9 @@
 extension BazelDep {
     /// https://github.com/bazelbuild/rules_apple
     enum Apple: String {
-        static let latest: Apple = .v5_4_0
+        static let latest: Apple = .v5_5_0
 
+        case v5_5_0 = "5.5.0"
         case v5_4_0 = "5.4.0"
         case v5_3_1 = "5.3.1"
         case v5_3_0 = "5.3.0"

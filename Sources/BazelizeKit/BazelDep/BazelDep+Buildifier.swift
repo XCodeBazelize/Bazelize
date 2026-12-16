@@ -1,8 +1,10 @@
 extension BazelDep {
     /// https://github.com/bazel-contrib/buildtools
     enum Buildifier: String {
-        static let latest: Buildifier = .v10_1_0
+        static let latest: Buildifier = .v10_3_0
 
+        case v10_3_0 = "10.3.0"
+        case v10_2_0 = "10.2.0"
         case v10_1_0 = "10.1.0"
         case v10_0_1 = "10.0.1"
         case v8_5_1 = "8.5.1"
@@ -46,6 +48,28 @@ extension BazelDep {
 
         func sha256(_ host: Host) -> String {
             switch self {
+            case .v10_3_0:
+                switch host {
+                case .darwin_arm64:
+                    return "acd6c073fe7fba522e01493d624bef9ce10fb9792fc49edf8447a8e17983b2ac"
+                case .darwin_x86_64:
+                    return "3a1d2225c7f7c98a0056b854b6bb7dd284d26dc100f49ccdbbc3a68365fcf38c"
+                case .linux_aarch64:
+                    return "fd1aac1714bd0beb9a905b780151e305ec550f0acf2e039677015f06703dea25"
+                case .linux_x86_64:
+                    return "5593d3228f4b1d81a43d6f9672dccd9c09bb760352e5c990250475f03f541e0a"
+                }
+            case .v10_2_0:
+                switch host {
+                case .darwin_arm64:
+                    return "d9c9c3a2826d1d8f592a9d463e62aed7f4dcacc5ab48e8de6be53c420b34b971"
+                case .darwin_x86_64:
+                    return "9e78881e91266e3567ed6d590f6c19bb5cd8cfa7aa80c7e1b6e479264d1051b8"
+                case .linux_aarch64:
+                    return "e33b41bdb36eca5dfa69647333f4f148272654b98cddcea12f38fac5ec0a00ff"
+                case .linux_x86_64:
+                    return "470844069d710d0b7740e55007071c63e4d00be89a833dce5d1a91790e84dc28"
+                }
             case .v10_1_0:
                 switch host {
                 case .darwin_arm64:

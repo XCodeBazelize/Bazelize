@@ -5,7 +5,7 @@
 import Foundation
 
 extension PluginApple {
-    /// rules_apple 5.4.0 has no rule for Xcode's watch-only container
+    /// rules_apple 5.5.0 has no rule for Xcode's watch-only container
     /// (`watchapp2-container`): `ios_application` links an executable of its own,
     /// and `ios_imessage_application` ships the platform's
     /// `MessagesApplicationStub` — the executable Xcode copies into the
