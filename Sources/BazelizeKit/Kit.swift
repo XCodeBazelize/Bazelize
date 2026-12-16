@@ -61,7 +61,7 @@ public final class Kit {
         project = try await Project.load(path: projPath, preferConfig: preferConfig)
         outputRoot = outputPath ?? Path(project.workspacePath)
         cacheRCPath = outputRoot + "cache.bazelrc"
-        sdkFrameworkNames = await SDKFrameworks.load(project: project)
+        sdkFrameworkNames = try await SDKFrameworks.load(project: project)
 
         try await pluginSPM.loadPackageNames(projPath: projPath)
     }

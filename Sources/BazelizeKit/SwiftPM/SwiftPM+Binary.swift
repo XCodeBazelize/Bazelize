@@ -88,9 +88,7 @@ extension SwiftPM.Generator {
         let directory = root + Self.artifactsRoot + target.name
         let link = directory + artifact.path.lastComponent
         try directory.mkpath()
-        if link.isSymlink || link.exists {
-            try? link.delete()
-        }
+        try link.removeIfPresent()
         try link.symlink(artifact.path)
 
         let contents = "\(Self.artifactsRoot)/\(target.name)/**"

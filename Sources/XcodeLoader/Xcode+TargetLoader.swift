@@ -334,6 +334,8 @@ struct TargetLoader {
             return "tvos"
         case .watchOS:
             return "watchos"
+        case .visionOS:
+            return "xros"
         case .driverKit:
             return "driverkit"
         case .auto, .none:

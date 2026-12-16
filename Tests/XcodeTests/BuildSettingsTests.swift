@@ -57,6 +57,27 @@ struct BuildSettingsTests {
     }
 
     @Test
+    func visionOSIsReadFromSDKRootAndDeploymentTarget() {
+        let native = Xcode.BuildSettings(
+            name: "Debug",
+            setting: ["SDKROOT": "xros", "XROS_DEPLOYMENT_TARGET": "1.0"])
+        #expect(native.platform.resolvedSDK == .visionOS)
+        #expect(native.platform.visionOS == "1.0")
+        #expect(native.platform.deploymentTargets == ["visionOS": "1.0"])
+
+        let multiplatform = Xcode.BuildSettings(
+            name: "Debug",
+            setting: [
+                "SDKROOT": "auto",
+                "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator xros xrsimulator",
+                "IPHONEOS_DEPLOYMENT_TARGET": "16.2",
+                "XROS_DEPLOYMENT_TARGET": "1.0",
+            ])
+        #expect(multiplatform.platform.resolvedSDK == .iOS)
+        #expect(multiplatform.platform.supportedPlatforms.contains(.visionOS))
+    }
+
+    @Test
     func buildSettingsPlatformHelpersReadAppleFamiliesLiteral() {
         let settings = Xcode.BuildSettings(
             name: "Release",

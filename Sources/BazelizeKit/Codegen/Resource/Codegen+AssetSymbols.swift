@@ -56,6 +56,7 @@ extension Target {
         case .macOS: return "macosx"
         case .tvOS: return "appletvos"
         case .watchOS: return "watchos"
+        case .visionOS: return "xros"
         default: return "iphoneos"
         }
     }
@@ -65,6 +66,7 @@ extension Target {
         case .macOS: return prefer(\.platform.macOS) ?? "11.0"
         case .tvOS: return prefer(\.platform.tvOS) ?? "15.0"
         case .watchOS: return prefer(\.platform.watchOS) ?? "8.0"
+        case .visionOS: return prefer(\.platform.visionOS) ?? "1.0"
         default: return prefer(\.platform.iOS) ?? "15.0"
         }
     }

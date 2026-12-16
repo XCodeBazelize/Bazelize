@@ -137,6 +137,10 @@ extension Rules {
                 "@build_bazel_rules_apple//apple:visionos.bzl"
             }
 
+            /// Builds a visionOS application bundle.
+            case visionos_application
+            /// Builds and runs a visionOS UI test bundle.
+            case visionos_ui_test
             /// Builds and runs a visionOS unit test bundle.
             case visionos_unit_test
         }
