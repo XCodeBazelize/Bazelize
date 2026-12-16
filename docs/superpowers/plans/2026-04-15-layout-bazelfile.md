@@ -1,17 +1,17 @@
-# Roadmap Bazel File Implementation Plan
+# Layout Bazel File Implementation Plan
 
 > Historical: a plan for a layout that no longer exists. The
 > `rules_swift_package_manager` route — `use_repo` and `@swiftpkg_` labels —
 > was dropped; bazelize generates the package rules itself and a product is
 > `//Packages/<Package>:<Product>`. The package-shaped output
 > (`<output>/Example/BUILD`) was abandoned too: targets stay under
-> `Targets/<Target>/`. The text below is kept unchanged.
+> `Targets/<Target>/`. Terminology below follows the current layout names.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make the roadmap output generate package-shaped Bazel files that move `fixture/iOS2/Example.xcodeproj` toward `bazel run //Example:Example`.
+**Goal:** Make the layout output generate package-shaped Bazel files that move `fixture/iOS2/Example.xcodeproj` toward `bazel run //Example:Example`.
 
-**Architecture:** Extend `RoadmapTreeBuilder` so it owns both filesystem materialization and minimal Bazel file generation. The builder will emit root files (`BUILD`, `MODULE.bazel`, `Package.swift`) and one package `BUILD` per target using lightweight string templates driven by the `Xcode2` model.
+**Architecture:** Extend `LayoutTreeBuilder` so it owns both filesystem materialization and minimal Bazel file generation. The builder will emit root files (`BUILD`, `MODULE.bazel`, `Package.swift`) and one package `BUILD` per target using lightweight string templates driven by the `Xcode2` model.
 
 **Tech Stack:** Swift, PathKit, XCTest
 
@@ -20,7 +20,7 @@
 ### Task 1: Lock down package-shaped output and BUILD content with a failing test
 
 **Files:**
-- Modify: `Tests/Xcode2Tests/RoadmapTreeBuilderTests.swift`
+- Modify: `Tests/Xcode2Tests/LayoutTreeBuilderTests.swift`
 
 - [ ] **Step 1: Add assertions for package layout and BUILD text**
 
@@ -35,13 +35,13 @@ XCTAssertTrue(try (output + "MODULE.bazel").read().contains("rules_swift_package
 
 - [ ] **Step 2: Run the focused test to verify it fails**
 
-Run: `swift test --filter RoadmapTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
+Run: `swift test --filter LayoutTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
 Expected: FAIL because the current builder still writes `Targets/<name>` and empty placeholders.
 
 ### Task 2: Switch to package-shaped filesystem output
 
 **Files:**
-- Modify: `Sources/Xcode2/RoadmapTreeBuilder.swift`
+- Modify: `Sources/Xcode2/LayoutTreeBuilder.swift`
 
 - [ ] **Step 1: Change target output root**
 
@@ -55,13 +55,13 @@ instead of `output + "Targets" + target.name`.
 
 - [ ] **Step 2: Re-run the focused test**
 
-Run: `swift test --filter RoadmapTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
+Run: `swift test --filter LayoutTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
 Expected: FAIL on missing BUILD contents rather than wrong directory layout.
 
 ### Task 3: Generate minimal BUILD and module files
 
 **Files:**
-- Modify: `Sources/Xcode2/RoadmapTreeBuilder.swift`
+- Modify: `Sources/Xcode2/LayoutTreeBuilder.swift`
 
 - [ ] **Step 1: Generate root `MODULE.bazel` and `Package.swift`**
 
@@ -93,20 +93,20 @@ Generate labels from:
 
 - [ ] **Step 4: Re-run the focused test**
 
-Run: `swift test --filter RoadmapTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
+Run: `swift test --filter LayoutTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
 Expected: PASS
 
 ### Task 4: Verify the new Bazel file output
 
 **Files:**
-- Modify: `Tests/Xcode2Tests/RoadmapTreeBuilderTests.swift`
+- Modify: `Tests/Xcode2Tests/LayoutTreeBuilderTests.swift`
 
 - [ ] **Step 1: Run the builder test suite**
 
-Run: `swift test --filter RoadmapTreeBuilderTests`
+Run: `swift test --filter LayoutTreeBuilderTests`
 Expected: PASS
 
-- [ ] **Step 2: Run the roadmap command against the fixture**
+- [ ] **Step 2: Run the layout command against the fixture**
 
-Run: `swift run bazelize roadmap --project fixture/iOS2/Example.xcodeproj --output fixture/iOS2_O`
+Run: `swift run bazelize layout --project fixture/iOS2/Example.xcodeproj --output fixture/iOS2_O`
 Expected: package-shaped output such as `fixture/iOS2_O/Example/BUILD` and `fixture/iOS2_O/Framework1/BUILD`.

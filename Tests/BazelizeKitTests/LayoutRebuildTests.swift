@@ -8,13 +8,13 @@ import Xcode
 
 /// `Targets/` is rebuilt on every run; what the previous run left there must
 /// either go or stop the run.
-struct RoadmapRebuildTests {
+struct LayoutRebuildTests {
     @Test
     func aFirstRunCreatesTargets() throws {
         let fixture = Fixture()
         defer { fixture.cleanUp() }
 
-        _ = try Bazel.Roadmap(output: fixture.output).prepare(project: fixture.project())
+        _ = try Bazel.Layout(output: fixture.output).prepare(project: fixture.project())
 
         #expect(fixture.targets.isDirectory)
     }
@@ -26,7 +26,7 @@ struct RoadmapRebuildTests {
         try fixture.staleTarget.mkpath()
         try fixture.staleBuild.write("stale")
 
-        _ = try Bazel.Roadmap(output: fixture.output).prepare(project: fixture.project())
+        _ = try Bazel.Layout(output: fixture.output).prepare(project: fixture.project())
 
         #expect(fixture.targets.isDirectory)
         #expect(!fixture.staleTarget.exists)
@@ -41,7 +41,7 @@ struct RoadmapRebuildTests {
         try fixture.setStaleTargetWritable(false)
 
         let error = #expect(throws: PathRemovalError.self) {
-            _ = try Bazel.Roadmap(output: fixture.output).prepare(project: fixture.project())
+            _ = try Bazel.Layout(output: fixture.output).prepare(project: fixture.project())
         }
 
         #expect(error?.path == fixture.targets)

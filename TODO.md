@@ -127,11 +127,6 @@ reads the Mach-O header (`SwiftPM+Binary.swift:205-250`). Decided: share that
 check, and emit `apple_static_framework_import` and
 `apple_static_xcframework_import` for static binaries.
 
-### D10. `Roadmap` names the output layout — #245
-
-`Bazel.Roadmap` builds the tree `docs/Roadmap.md` describes. Decided: rename it,
-its helpers, and the documents to `Layout`, after #230.
-
 ## E. Bazel currency
 
 ### E3. `--mode=` as an alias for the build mode — #248
