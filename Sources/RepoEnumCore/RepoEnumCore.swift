@@ -96,6 +96,11 @@ public struct RepoVersionTag: Sendable, Equatable {
             return lhs.normalizedVersion > rhs.normalizedVersion
         }
     }
+
+    /// Numeric semantic ordering, never lexical: 1.9.0 is older than 1.10.0.
+    public func isOlder(than other: RepoVersionTag) -> Bool {
+        components.lexicographicallyPrecedes(other.components)
+    }
 }
 
 // MARK: - GitHubTagFetching
@@ -104,14 +109,25 @@ public protocol GitHubTagFetching: Sendable {
     func tags(for repositoryURL: String) async throws -> [String]
 }
 
+// MARK: - GitHubTagDateFetching
+
+public protocol GitHubTagDateFetching: Sendable {
+    /// The ISO-8601 timestamp of the commit `tag` points at, annotated tags
+    /// resolved to the commit they wrap.
+    func commitDate(for repositoryURL: String, tag: String) async throws -> String
+}
+
 // MARK: - GitHubRelease
 
 public struct GitHubRelease: Sendable, Equatable {
     public let tagName: String
+    /// The ISO-8601 `published_at` GitHub reports; nil when it reports none.
+    public let publishedAt: String?
     public let assetDigests: [String: String]
 
-    public init(tagName: String, assetDigests: [String: String]) {
+    public init(tagName: String, publishedAt: String?, assetDigests: [String: String]) {
         self.tagName = tagName
+        self.publishedAt = publishedAt
         self.assetDigests = assetDigests
     }
 }
@@ -135,7 +151,11 @@ public enum RepoEnumGeneratorError: LocalizedError {
     case invalidGitHubURL(String)
     case githubRequestFailed(statusCode: Int, message: String)
     case noChecksummedReleases(String)
+    case noStableVersions(String)
     case registryRequestFailed(module: String, statusCode: Int)
+    case missingPublicationDate(String)
+    case invalidPublicationDate(subject: String, value: String)
+    case invalidPinnedCatalog(String)
 
     public var errorDescription: String? {
         switch self {
@@ -147,8 +167,16 @@ public enum RepoEnumGeneratorError: LocalizedError {
             return "GitHub API request failed (\(statusCode)): \(message)"
         case .noChecksummedReleases(let name):
             return "No stable \(name) releases have all configured SHA-256 digests."
+        case .noStableVersions(let name):
+            return "No stable versions of \(name) were found."
         case .registryRequestFailed(let module, let statusCode):
             return "Bazel Central Registry request for \(module) failed (\(statusCode))."
+        case .missingPublicationDate(let subject):
+            return "GitHub reports no publication date for \(subject)."
+        case .invalidPublicationDate(let subject, let value):
+            return #"Publication date "\#(value)" of \#(subject) is not an ISO-8601 timestamp."#
+        case .invalidPinnedCatalog(let filename):
+            return "\(filename) has no readable `latest` pin."
         }
     }
 }
@@ -362,11 +390,7 @@ struct GitHubAPI: Sendable {
         endpoint: String,
         _ body: ([Value]) -> Void) async throws
     {
-        let repositoryPath = try Self.repositoryPath(from: repositoryURL)
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = "api.github.com"
-        components.path = "/repos/\(repositoryPath)/\(endpoint)"
+        var components = try Self.components(for: repositoryURL, endpoint: endpoint)
         var page = 1
 
         while true {
@@ -374,27 +398,51 @@ struct GitHubAPI: Sendable {
             guard let url = components.url else {
                 throw RepoEnumGeneratorError.invalidGitHubURL(repositoryURL)
             }
-            var request = URLRequest(url: url)
-            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            request.setValue("Bazelize RepoEnumGenerator", forHTTPHeaderField: "User-Agent")
-            if let token {
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            }
-
-            let (data, response) = try await session.data(for: request)
-            if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-                let message = (try? NewJSONDecoder().decode(ErrorResponse.self, from: data.bytes).message)
-                    ?? HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode)
-                throw RepoEnumGeneratorError.githubRequestFailed(
-                    statusCode: httpResponse.statusCode,
-                    message: message)
-            }
-
-            let values = try NewJSONDecoder().decode([Value].self, from: data.bytes)
+            let values = try await NewJSONDecoder().decode([Value].self, from: send(url).bytes)
             if values.isEmpty { return }
             body(values)
             page += 1
         }
+    }
+
+    /// Reads one JSON object, such as a ref or a commit.
+    func object<Value: CommonDecodable>(
+        for repositoryURL: String,
+        endpoint: String) async throws
+        -> Value
+    {
+        guard let url = try Self.components(for: repositoryURL, endpoint: endpoint).url else {
+            throw RepoEnumGeneratorError.invalidGitHubURL(repositoryURL)
+        }
+        return try await NewJSONDecoder().decode(Value.self, from: send(url).bytes)
+    }
+
+    private func send(_ url: URL) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("Bazelize RepoEnumGenerator", forHTTPHeaderField: "User-Agent")
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+
+        let (data, response) = try await session.data(for: request)
+        if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
+            let message = (try? NewJSONDecoder().decode(ErrorResponse.self, from: data.bytes).message)
+                ?? HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode)
+            throw RepoEnumGeneratorError.githubRequestFailed(
+                statusCode: httpResponse.statusCode,
+                message: message)
+        }
+        return data
+    }
+
+    private static func components(for repositoryURL: String, endpoint: String) throws -> URLComponents {
+        let repositoryPath = try repositoryPath(from: repositoryURL)
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "api.github.com"
+        components.path = "/repos/\(repositoryPath)/\(endpoint)"
+        return components
     }
 
     private static func repositoryPath(from repositoryURL: String) throws -> String {
@@ -453,6 +501,7 @@ public struct GitHubReleaseClient: GitHubReleaseFetching {
         }
 
         @CodingKey("tag_name") let tagName: String
+        @CodingKey("published_at") let publishedAt: String?
         let draft: Bool
         let prerelease: Bool
         let assets: [Asset]
@@ -479,10 +528,52 @@ public struct GitHubReleaseClient: GitHubReleaseFetching {
                 }
                 result.append(GitHubRelease(
                     tagName: release.tagName,
+                    publishedAt: release.publishedAt,
                     assetDigests: digests))
             }
         }
         return result
+    }
+}
+
+// MARK: - GitHubTagDateClient
+
+/// Dates a tag by the commit it points at, for repositories that publish tags
+/// without releases.
+public struct GitHubTagDateClient: GitHubTagDateFetching {
+    @CommonDecodable
+    struct ResponseCommit {
+        @CommonDecodable
+        struct Detail {
+            @CommonDecodable
+            struct Person {
+                let date: String
+            }
+
+            let committer: Person?
+        }
+
+        let commit: Detail
+    }
+
+    private let api: GitHubAPI
+
+    public init(
+        session: URLSession = .shared,
+        token: String? = nil)
+    {
+        api = GitHubAPI(session: session, token: token)
+    }
+
+    public func commitDate(for repositoryURL: String, tag: String) async throws -> String {
+        let subject = "\(repositoryURL) tag \(tag)"
+        let commit: ResponseCommit = try await api.object(
+            for: repositoryURL,
+            endpoint: "commits/tags/\(tag)")
+        guard let date = commit.commit.committer?.date else {
+            throw RepoEnumGeneratorError.missingPublicationDate(subject)
+        }
+        return date
     }
 }
 
@@ -527,63 +618,366 @@ public struct BazelRegistryClient: ModuleVersionFetching {
     }
 }
 
+// MARK: - RepoPublishedVersion
+
+/// A version and the UTC day it was published.
+public struct RepoPublishedVersion: Sendable, Equatable {
+    /// Normalized semantic version, `1.2.3`.
+    public let version: String
+    /// `YYYY-MM-DD`.
+    public let date: String
+
+    public init(version: String, date: String) {
+        self.version = RepoVersionTag(rawTag: version)?.normalizedVersion ?? version
+        self.date = date
+    }
+}
+
+// MARK: - RepoDependencyComparison
+
+public struct RepoDependencyComparison: Sendable, Equatable {
+    public let name: String
+    public let pinned: RepoPublishedVersion
+    public let latest: RepoPublishedVersion
+
+    public init(name: String, pinned: RepoPublishedVersion, latest: RepoPublishedVersion) {
+        self.name = name
+        self.pinned = pinned
+        self.latest = latest
+    }
+
+    /// Whether upstream has a newer stable version, by numeric ordering.
+    public var isBehind: Bool {
+        guard
+            let pinnedTag = RepoVersionTag(rawTag: pinned.version),
+            let latestTag = RepoVersionTag(rawTag: latest.version)
+        else { return false }
+        return pinnedTag.isOlder(than: latestTag)
+    }
+
+    /// Red when behind, green otherwise, wrapping the whole line.
+    public func line(color: Bool) -> String {
+        let plain = "\(name): now \(pinned.version) (\(pinned.date)), latest \(latest.version) (\(latest.date))"
+        guard color else { return plain }
+        return "\u{1B}[\(isBehind ? 31 : 32)m\(plain)\u{1B}[0m"
+    }
+}
+
+// MARK: - RepoVersionsDocument
+
+/// The pinned-versions table; it records only pins, never when it was checked.
+enum RepoVersionsDocument {
+    struct Row: Equatable {
+        let name: String
+        let version: String
+        let date: String
+    }
+
+    static func render(_ rows: [Row]) -> String {
+        let header = """
+        # Dependency versions / 相依版本
+
+        | Module / 模組 | Pinned version / 釘住版本 | Published / 發布日期 |
+        | --- | --- | --- |
+
+        """
+        return header + rows.map { "| \($0.name) | \($0.version) | \($0.date) |\n" }.joined()
+    }
+
+    /// Table rows only; the header and separator lines carry no date.
+    static func rows(in content: String) -> [Row] {
+        content.split(separator: "\n").compactMap { line in
+            guard line.hasPrefix("| "), line.hasSuffix(" |") else { return nil }
+            let cells = line.dropFirst(2).dropLast(2).components(separatedBy: " | ")
+            guard cells.count == 3, cells[2].wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil else { return nil }
+            return Row(name: cells[0], version: cells[1], date: cells[2])
+        }
+    }
+}
+
+// MARK: - RepoPublicationDate
+
+enum RepoPublicationDate {
+    /// The UTC `YYYY-MM-DD` of an ISO-8601 timestamp.
+    static func day(from timestamp: String, subject: String) throws -> String {
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime]
+        var date = parser.date(from: timestamp)
+        if date == nil {
+            parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            date = parser.date(from: timestamp)
+        }
+        guard let date else {
+            throw RepoEnumGeneratorError.invalidPublicationDate(subject: subject, value: timestamp)
+        }
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        return formatter.string(from: date)
+    }
+}
+
+// MARK: - PublicationLookup
+
+/// Dates the versions of one source, fetching its releases and tags at most
+/// once each. Used by one task at a time.
+private final class PublicationLookup {
+    private let source: RepoSource
+    private let releases: GitHubReleaseFetching
+    private let tags: GitHubTagFetching
+    private let dates: GitHubTagDateFetching
+    private var cachedReleases: [GitHubRelease]?
+    private var cachedTags: [String]?
+
+    init(
+        source: RepoSource,
+        releases: GitHubReleaseFetching,
+        tags: GitHubTagFetching,
+        dates: GitHubTagDateFetching)
+    {
+        self.source = source
+        self.releases = releases
+        self.tags = tags
+        self.dates = dates
+    }
+
+    func releaseList() async throws -> [GitHubRelease] {
+        if let cachedReleases { return cachedReleases }
+        let fetched = try await releases.releases(for: source.url)
+        cachedReleases = fetched
+        return fetched
+    }
+
+    func tagList() async throws -> [String] {
+        if let cachedTags { return cachedTags }
+        let fetched = try await tags.tags(for: source.url)
+        cachedTags = fetched
+        return fetched
+    }
+
+    /// The newest stable release; tags only for a repository with no stable
+    /// release at all.
+    func latestStableVersion() async throws -> String {
+        let released = try await releaseList().compactMap { RepoVersionTag(rawTag: $0.tagName) }
+        let candidates = if released.isEmpty {
+            try await tagList().compactMap(RepoVersionTag.init(rawTag:))
+        } else {
+            released
+        }
+        guard let latest = RepoVersionTag.sortedDescending(candidates).first else {
+            throw RepoEnumGeneratorError.noStableVersions(source.name)
+        }
+        return latest.normalizedVersion
+    }
+
+    /// A release's `published_at`; for a version that is only a tag, the date
+    /// of the commit the tag points at.
+    func date(forVersion version: String) async throws -> String {
+        let subject = "\(source.name) \(version)"
+
+        let release = try await releaseList()
+            .first { RepoVersionTag(rawTag: $0.tagName)?.normalizedVersion == version }
+        if let release {
+            guard let publishedAt = release.publishedAt else {
+                throw RepoEnumGeneratorError.missingPublicationDate(subject)
+            }
+            return try RepoPublicationDate.day(from: publishedAt, subject: subject)
+        }
+
+        let tag = try await tagList().first { RepoVersionTag(rawTag: $0)?.normalizedVersion == version }
+        guard let tag else {
+            throw RepoEnumGeneratorError.missingPublicationDate(subject)
+        }
+        let timestamp = try await dates.commitDate(for: source.url, tag: tag)
+        return try RepoPublicationDate.day(from: timestamp, subject: subject)
+    }
+}
+
 // MARK: - RepoEnumGeneratorService
 
 public struct RepoEnumGeneratorService {
     private let client: GitHubTagFetching
     private let releases: GitHubReleaseFetching
     private let registry: ModuleVersionFetching
+    private let dates: GitHubTagDateFetching
     private let decoder = YAMLDecoder()
     private let fileManager = FileManager.default
 
     public init(
         client: GitHubTagFetching = GitHubTagClient(),
         releases: GitHubReleaseFetching = GitHubReleaseClient(),
-        registry: ModuleVersionFetching = BazelRegistryClient())
+        registry: ModuleVersionFetching = BazelRegistryClient(),
+        dates: GitHubTagDateFetching = GitHubTagDateClient())
     {
         self.client = client
         self.releases = releases
         self.registry = registry
+        self.dates = dates
     }
 
-    public func generate(configFile: URL, outputDirectory: URL) async throws {
-        let data = try Data(contentsOf: configFile)
-        let sources = try decoder.decode([RepoSource].self, from: String(decoding: data, as: UTF8.self))
+    /// Authenticated GitHub clients on the shared session.
+    public init(token: String) {
+        self.init(
+            client: GitHubTagClient(token: token),
+            releases: GitHubReleaseClient(token: token),
+            registry: BazelRegistryClient(),
+            dates: GitHubTagDateClient(token: token))
+    }
+
+    /// Writes one catalog per source into `outputDirectory`, and rewrites
+    /// `versionsFile` only when the set of pinned versions changed.
+    public func generate(configFile: URL, outputDirectory: URL, versionsFile: URL) async throws {
+        let sources = try loadSources(configFile)
+
+        var catalogs: [(catalog: ResolvedCatalog, lookup: PublicationLookup)] = []
+        for source in sources {
+            let lookup = makeLookup(for: source)
+            catalogs.append((try await resolve(source, lookup: lookup), lookup))
+        }
+
+        let previous: String? = if fileManager.fileExists(atPath: versionsFile.path) {
+            try String(contentsOf: versionsFile, encoding: .utf8)
+        } else {
+            nil
+        }
+        let document = try await versionsDocument(
+            for: catalogs.compactMap { entry in
+                entry.catalog.latest.map { (entry.catalog.name, $0, entry.lookup) }
+            },
+            replacing: previous)
 
         try fileManager.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
-
-        for source in sources {
-            let (filename, content) = if let assets = source.releaseAssets {
-                try await checksummedFile(for: source, assets: assets)
-            } else {
-                try await versionFile(for: source)
-            }
-            let fileURL = outputDirectory.appendingPathComponent(filename)
+        for (catalog, _) in catalogs {
+            let fileURL = outputDirectory.appendingPathComponent(catalog.filename)
             /// A Swift file ends in a newline, here as everywhere else in the
             /// package.
-            try (content + "\n").write(to: fileURL, atomically: true, encoding: .utf8)
+            try (catalog.content + "\n").write(to: fileURL, atomically: true, encoding: .utf8)
+        }
+
+        if let document {
+            try fileManager.createDirectory(
+                at: versionsFile.deletingLastPathComponent(),
+                withIntermediateDirectories: true)
+            try document.write(to: versionsFile, atomically: true, encoding: .utf8)
         }
     }
 
-    private func versionFile(for source: RepoSource) async throws -> (String, String) {
+    /// Compares each catalog's `latest` pin in `pinnedDirectory` with the
+    /// newest stable upstream version, in config order. Writes nothing.
+    public func check(configFile: URL, pinnedDirectory: URL) async throws -> [RepoDependencyComparison] {
+        var comparisons: [RepoDependencyComparison] = []
+        for source in try loadSources(configFile) {
+            let lookup = makeLookup(for: source)
+            let latest = try await lookup.latestStableVersion()
+            let pinned = try pinnedVersion(of: source, in: pinnedDirectory)
+
+            let current = RepoPublishedVersion(
+                version: pinned,
+                date: try await lookup.date(forVersion: pinned))
+            let upstream = if pinned == latest {
+                current
+            } else {
+                RepoPublishedVersion(
+                    version: latest,
+                    date: try await lookup.date(forVersion: latest))
+            }
+            comparisons.append(RepoDependencyComparison(name: source.dependencyName, pinned: current, latest: upstream))
+        }
+        return comparisons
+    }
+
+    private func loadSources(_ configFile: URL) throws -> [RepoSource] {
+        let data = try Data(contentsOf: configFile)
+        return try decoder.decode([RepoSource].self, from: String(decoding: data, as: UTF8.self))
+    }
+
+    private func makeLookup(for source: RepoSource) -> PublicationLookup {
+        PublicationLookup(source: source, releases: releases, tags: client, dates: dates)
+    }
+
+    /// The new document, or nil when the existing one already records exactly
+    /// these pins. Dates of unchanged pins are kept, so nothing is fetched
+    /// for them.
+    private func versionsDocument(
+        for pins: [(name: String, version: String, lookup: PublicationLookup)],
+        replacing previous: String?) async throws
+        -> String?
+    {
+        let previousRows = previous.map(RepoVersionsDocument.rows(in:)) ?? []
+        if previous != nil {
+            let previousPins = Dictionary(previousRows.map { ($0.name, $0.version) }) { $1 }
+            let currentPins = Dictionary(pins.map { ($0.name, $0.version) }) { $1 }
+            if previousPins == currentPins { return nil }
+        }
+
+        var rows: [RepoVersionsDocument.Row] = []
+        for pin in pins {
+            let date = if let row = previousRows.first(where: { $0.name == pin.name && $0.version == pin.version }) {
+                row.date
+            } else {
+                try await pin.lookup.date(forVersion: pin.version)
+            }
+            rows.append(.init(name: pin.name, version: pin.version, date: date))
+        }
+        return RepoVersionsDocument.render(rows)
+    }
+
+    /// The `latest` case's version in the source's generated catalog.
+    private func pinnedVersion(of source: RepoSource, in directory: URL) throws -> String {
+        let filename = "BazelDep+\(source.name).swift"
+        let text = try String(
+            contentsOf: directory.appendingPathComponent(filename),
+            encoding: .utf8)
+
+        guard let match = text.firstMatch(of: /static let latest: \w+ = \.(\w+)/) else {
+            throw RepoEnumGeneratorError.invalidPinnedCatalog(filename)
+        }
+        let prefix = #"case \#(match.output.1) = ""#
+        for line in text.split(separator: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard trimmed.hasPrefix(prefix) else { continue }
+            let rest = trimmed.dropFirst(prefix.count)
+            guard
+                let end = rest.firstIndex(of: "\""),
+                let tag = RepoVersionTag(rawTag: String(rest[..<end]))
+            else { continue }
+            return tag.normalizedVersion
+        }
+        throw RepoEnumGeneratorError.invalidPinnedCatalog(filename)
+    }
+
+    private func resolve(_ source: RepoSource, lookup: PublicationLookup) async throws -> ResolvedCatalog {
+        if let assets = source.releaseAssets {
+            return try await checksummedCatalog(for: source, assets: assets, lookup: lookup)
+        }
+        return try await versionCatalog(for: source, lookup: lookup)
+    }
+
+    private func versionCatalog(for source: RepoSource, lookup: PublicationLookup) async throws -> ResolvedCatalog {
         let rawVersions = if let module = source.module {
             try await registry.versions(forModule: module)
         } else {
-            try await client.tags(for: source.url)
+            try await lookup.tagList()
         }
         let file = RepoEnumFile(
             source: source,
             tags: rawVersions.compactMap(RepoVersionTag.init(rawTag:)))
-        return (file.filename, file.content)
+        return ResolvedCatalog(
+            name: source.dependencyName,
+            filename: file.filename,
+            content: file.content,
+            latest: file.tags.first?.normalizedVersion)
     }
 
     /// A release is generated only when its binaries carry the digests the
     /// generated code pins, and — when the source names a module — only when
     /// the Bazel Central Registry serves that version too.
-    private func checksummedFile(
+    private func checksummedCatalog(
         for source: RepoSource,
-        assets: [RepoReleaseAsset]) async throws
-        -> (String, String)
+        assets: [RepoReleaseAsset],
+        lookup: PublicationLookup) async throws
+        -> ResolvedCatalog
     {
         let published: Set<String>? = if let module = source.module {
             Set(try await registry.versions(forModule: module)
@@ -592,7 +986,7 @@ public struct RepoEnumGeneratorService {
             nil
         }
 
-        let versions = try await releases.releases(for: source.url)
+        let versions = try await lookup.releaseList()
             .compactMap { RepoChecksummedReleaseVersion(release: $0, assets: assets) }
             .filter { published?.contains($0.tag.normalizedVersion) ?? true }
 
@@ -604,7 +998,30 @@ public struct RepoEnumGeneratorService {
             source: source,
             assets: assets,
             releases: versions)
-        return (file.filename, file.content)
+        return ResolvedCatalog(
+            name: source.dependencyName,
+            filename: file.filename,
+            content: file.content,
+            latest: file.releases.first?.tag.normalizedVersion)
+    }
+}
+
+// MARK: - ResolvedCatalog
+
+private struct ResolvedCatalog {
+    /// The dependency's name in the versions document.
+    let name: String
+    let filename: String
+    let content: String
+    /// The version the catalog's `latest` pins; nil for a catalog with no case.
+    let latest: String?
+}
+
+extension RepoSource {
+    /// How the dependency is named in reports: its registry module, or else
+    /// its source name.
+    fileprivate var dependencyName: String {
+        module ?? name
     }
 }
 

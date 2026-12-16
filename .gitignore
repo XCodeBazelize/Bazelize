@@ -190,6 +190,7 @@ spm/*/App/
 spm/*/.build/
 spm/*/Package.resolved
 Generated/
+/.deps-check
 
 # bazelize output inside the iOS fixture: one directory, the one `make bazelize`
 # writes
