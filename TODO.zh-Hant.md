@@ -156,11 +156,6 @@ header、`GITHUB_TOKEN` 讀取、錯誤處理、分頁與強制解包的 URL。�
 （`SwiftPM+Binary.swift:205-250`）。已決定：共用這個判斷，靜態 binary 改用
 `apple_static_framework_import` 與 `apple_static_xcframework_import`。
 
-### D10. `Roadmap` 指的是輸出的目錄配置 — #245
-
-`Bazel.Roadmap` 建出 `docs/Roadmap.md` 描述的目錄樹。已決定：在 #230 之後，把它、相關
-helper 與文件改名為 `Layout`。
-
 ## E. Bazel 版本跟進
 
 ### E1. 釘住的版本落後最新穩定版 — #246

@@ -24,7 +24,7 @@ extension Target {
     }
 
     /// The same headers, addressed through the flattened `Headers/<Module>/` tree the
-    /// roadmap materializes.
+    /// layout materializes.
     ///
     /// Xcode copies a framework's published headers into one flat directory, which is
     /// why `#import <Module/Any.h>` works no matter where the header lives in the

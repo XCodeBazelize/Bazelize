@@ -19,7 +19,7 @@ public final class Kit {
     private let sdkFrameworkNames: [String: Set<String>]
     private let cacheRCPath: Path
 
-    private lazy var roadmap = Bazel.Roadmap(output: outputRoot)
+    private lazy var layout = Bazel.Layout(output: outputRoot)
     lazy var version = Bazel.Version(outputRoot)
     lazy var module = Bazel.Module(outputRoot)
     lazy var build = Bazel.RootBuild(outputRoot)
@@ -219,7 +219,7 @@ extension Kit {
 // MARK: - Generate
 extension Kit {
     private final func generate() throws {
-        try generateRoadmap()
+        try generateLayout()
         try generateVersion()
         try generateModule()
         try generateBuild()
@@ -240,8 +240,8 @@ extension Kit {
         try macCatalystApplication.write()
     }
 
-    private func generateRoadmap() throws {
-        try roadmap.prepare(project: project).forEach(note)
+    private func generateLayout() throws {
+        try layout.prepare(project: project).forEach(note)
     }
 
     private func generateVersion() throws {

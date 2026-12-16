@@ -19,7 +19,7 @@ extension Bazel {
             /// A binary that only exists after a bootstrap script has run is
             /// not importable, and declaring it leaves the workspace
             /// unloadable — iina references dylibs it builds separately. The
-            /// roadmap is what says the file is missing; here it is simply left
+            /// layout is what says the file is missing; here it is simply left
             /// out.
             let imported = kit.project.mapTargets { $0.files.frameworks }
                 .flatMap { $0 }

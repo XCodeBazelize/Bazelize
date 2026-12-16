@@ -1,19 +1,19 @@
-# Roadmap Bazel File Design
+# Layout Bazel File Design
 
 > Historical: a design for a layout that no longer exists. The
 > `rules_swift_package_manager` route — `use_repo` and `@swiftpkg_` labels —
 > was dropped; bazelize generates the package rules itself and a product is
 > `//Packages/<Package>:<Product>`. The package-shaped output
 > (`<output>/Example/BUILD`) was abandoned too: targets stay under
-> `Targets/<Target>/`. The text below is kept unchanged.
+> `Targets/<Target>/`. Terminology below follows the current layout names.
 
 ## Goal
 
-Extend the roadmap output so the generated workspace can move toward a real `bazel run //Example:Example` flow.
+Extend the layout output so the generated workspace can move toward a real `bazel run //Example:Example` flow.
 
 The first milestone is focused and intentionally incomplete:
 
-- switch roadmap output from `Targets/<name>/...` to package-shaped directories like `<output>/Example/...`
+- switch layout output from `Targets/<name>/...` to package-shaped directories like `<output>/Example/...`
 - generate minimal `BUILD` files for the app package and the dependency target packages it needs
 - generate a minimal `MODULE.bazel`
 - generate a minimal root `Package.swift` for SwiftPM integration
