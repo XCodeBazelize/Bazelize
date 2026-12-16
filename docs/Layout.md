@@ -23,7 +23,7 @@ $Output/ <- Bazel Root
     languages.bazelrc
     cache.bazelrc
     user.bazelrc <- optional, user-owned, preserved
-    .bazelignore
+    .bazelignore <- project-owned, preserved; SwiftPM adds .build once
     .bazelversion
 
     lint.sh
@@ -67,6 +67,8 @@ may be overwritten; `.bazelrc` keeps project settings and ensures each generated
 import occurs once, followed by the optional `user.bazelrc` import for local
 overrides. SwiftPM and Bazel state, including `.build/`, `Package.resolved`,
 `MODULE.bazel.lock`, and `bazel-*`, is kept.
+`.bazelignore` is project-owned too: generation preserves its existing entries
+and ensures `.build` occurs exactly once when SwiftPM packages are present.
 
 ## Target Layout
 

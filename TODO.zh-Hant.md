@@ -106,13 +106,6 @@ Bazel 9 的 `MODULE.bazel` `flag_alias()` 讓 `--mode=Debug` 代表 `--//:mode=D
 （`Bazel+RootBuild.swift`、`Bazel+BazelRC.swift:35`）。已決定：在既有的
 `--config=<name>` 寫法之外加上它。
 
-### E4. 重新產生會覆寫 `.bazelignore` — #249
-
-`Plugin+SwiftPM.swift:268-271` 透過 `Kit.swift:313-316` 寫入 `.build`，會取代整個檔案，
-使用者自己加的項目因此消失。已決定：比照 `.bazelrc`，保留既有內容並確保 `.build` 只
-出現一次，並在 `AGENTS.md` 寫明這個檔案的擁有者。不採用 `REPO.bazel` 的
-`ignore_directories()`。
-
 ### E5. 待實驗：`--file_write_strategy=remote`
 
 Bazel 9.4.0rc1 新增：building without the bytes 時，file-write action 的輸出留在 remote
