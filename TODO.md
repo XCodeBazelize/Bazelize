@@ -162,22 +162,6 @@ its helpers, and the documents to `Layout`, after #230.
 
 ## E. Bazel currency
 
-### E1. Pinned versions trail the latest stable releases — #246
-
-Latest stable on 2026-12-15:
-
-| Module | Pinned | Latest |
-|---|---|---|
-| Bazel | 9.2.0 | 9.3.3 |
-| rules_apple | 5.4.0 | 5.5.0 |
-| rules_swift | 4.2.2 | 4.4.0 |
-| apple_support | 2.12.0 | 2.13.0 |
-| rules_cc | 0.2.28 | 0.2.30 |
-| rules_shell | 0.8.0 | 0.10.0 |
-| buildifier | 10.1.0 | 10.3.0 |
-
-Bazel 9.4.0 is a release candidate and is not adopted.
-
 ### E2. Cache flags do not reach `query` and `mod` — #247
 
 `cache.bazelrc` writes its flags under `build`

@@ -143,22 +143,6 @@ helper 與文件改名為 `Layout`。
 
 ## E. Bazel 版本跟進
 
-### E1. 釘住的版本落後最新穩定版 — #246
-
-2026-12-15 的最新穩定版：
-
-| Module | 目前釘住 | 最新 |
-|---|---|---|
-| Bazel | 9.2.0 | 9.3.3 |
-| rules_apple | 5.4.0 | 5.5.0 |
-| rules_swift | 4.2.2 | 4.4.0 |
-| apple_support | 2.12.0 | 2.13.0 |
-| rules_cc | 0.2.28 | 0.2.30 |
-| rules_shell | 0.8.0 | 0.10.0 |
-| buildifier | 10.1.0 | 10.3.0 |
-
-Bazel 9.4.0 仍是候選版，不採用。
-
 ### E2. cache 旗標沒有作用到 `query` 與 `mod` — #247
 
 `cache.bazelrc` 把旗標寫在 `build` 底下（`BazelizeConfiguration+Cache.swift:50,54`）。
