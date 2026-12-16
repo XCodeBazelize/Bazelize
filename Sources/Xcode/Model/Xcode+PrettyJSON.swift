@@ -28,7 +28,7 @@ package enum PrettyJSON {
                 output.append(byte)
                 if escaped {
                     escaped = false
-                } else if byte == UInt8(ascii: "\\") {
+                } else if byte == UInt8(ascii: #"\"#) {
                     escaped = true
                 } else if byte == UInt8(ascii: "\"") {
                     inString = false

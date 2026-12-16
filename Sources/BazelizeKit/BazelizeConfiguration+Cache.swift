@@ -45,9 +45,9 @@ extension BazelizeConfiguration {
             var lines: [String] = []
             for (flag, value) in [("disk_cache", disk), ("repository_cache", repository), ("remote_cache", remote)] {
                 if let value {
-                    let quoted = value.replacingOccurrences(of: "\\", with: "\\\\")
-                        .replacingOccurrences(of: "\"", with: "\\\"")
-                    lines.append("build --\(flag)=\"\(quoted)\"")
+                    let quoted = value.replacingOccurrences(of: #"\"#, with: #"\\"#)
+                        .replacingOccurrences(of: "\"", with: #"\""#)
+                    lines.append(#"build --\#(flag)="\#(quoted)""#)
                 }
             }
             if let uploadLocalResults {

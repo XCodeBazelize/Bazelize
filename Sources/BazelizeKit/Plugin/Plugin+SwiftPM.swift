@@ -267,7 +267,7 @@ final class PluginSwiftPM: PluginBuiltin {
     /// SwiftPM's working directory is not part of the Bazel workspace: a checkout
     /// can carry `BUILD` files of its own, and Bazel would try to load them.
     private var ignore: PluginBuiltin.Custom {
-        .init(path: ".bazelignore", content: ".build\n")
+        .init(path: ".bazelignore", content: ".build" + "\n")
     }
 
     private var hasPackages: Bool {

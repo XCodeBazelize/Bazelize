@@ -5,19 +5,19 @@ extension StarlarkTests {
     @Test
     func testLabelString() {
         let code: Starlark.Value = "test"
-        #expect(code.text == "\"test\"")
+        #expect(code.text == #""test""#)
     }
 
     @Test
     func testLabel() {
         let code: Starlark.Value = .label("test")
-        #expect(code.text == "\"test\"")
+        #expect(code.text == #""test""#)
     }
 
     @Test
     func testTypedLabel() {
         let code: Starlark.Value = .label(.init("test"))
-        #expect(code.text == "\"test\"")
+        #expect(code.text == #""test""#)
     }
 
     @Test
@@ -141,7 +141,7 @@ extension StarlarkTests {
         #expect(Starlark.Value.string(#"a\b"#).text == #""a\\b""#)
         #expect(Starlark.Value([#"a"b"#: "c"])?.text.contains(#""a\"b": "c","#) == true)
         #expect(Starlark.Format.escaped("©") == #"\302\251"#)
-        #expect(Starlark.Format.escaped("a\nb", triple: true) == "a\nb")
+        #expect(Starlark.Format.escaped("a" + "\n" + "b", triple: true) == "a" + "\n" + "b")
     }
 
     /// An attribute given an empty list was given nothing: it reads as `None`

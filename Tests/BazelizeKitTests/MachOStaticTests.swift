@@ -31,7 +31,7 @@ struct MachOStaticTests {
 
     @Test
     func anArchiveIsStatic() {
-        #expect(isStatic(Array("!<arch>\nlib.a/".utf8)))
+        #expect(isStatic(Array(("!<arch>" + "\n" + "lib.a/").utf8)))
     }
 
     @Test(arguments: [0xFEED_FACE, 0xFEED_FACF] as [UInt32])

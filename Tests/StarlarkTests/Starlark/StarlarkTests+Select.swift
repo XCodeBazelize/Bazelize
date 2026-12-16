@@ -5,7 +5,7 @@ extension StarlarkTests {
     @Test
     func testSelectSame() {
         let code = Starlark.Select.same("test").starlark
-        #expect(code.text == "\"test\"")
+        #expect(code.text == #""test""#)
     }
 
     @Test
