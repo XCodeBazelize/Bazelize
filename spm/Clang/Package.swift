@@ -31,6 +31,8 @@ let package = Package(
             cxxSettings: [
                 .unsafeFlags(["-DCXX_UNSAFE_FLAG"]),
             ]),
+        /// Its public umbrella leaves include/, then follows a guarded cycle.
+        .target(name: "CParent"),
         /// More modules than targets, in every place clang looks for a map.
         ///
         /// `CPair` has no map of its own, so SwiftPM names a module after it with
@@ -49,7 +51,7 @@ let package = Package(
         .target(name: "CEmpty"),
         .target(
             name: "Consumer",
-            dependencies: ["CObject", "CxxLib", "CPair", "CMany", "CHidden"],
+            dependencies: ["CObject", "CxxLib", "CPair", "CMany", "CHidden", "CParent"],
             swiftSettings: [
                 .interoperabilityMode(.Cxx),
             ]),

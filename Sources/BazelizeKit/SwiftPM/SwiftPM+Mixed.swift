@@ -55,7 +55,7 @@ extension SwiftPM.Generator {
         resources: ResourceBundle?,
         name library: String? = nil,
         testonly: Bool = false,
-        builder: CodeBuilder)
+        builder: CodeBuilder) throws
     {
         guard let directory = sourceDirectory(of: target, in: package) else { return }
 
@@ -76,7 +76,7 @@ extension SwiftPM.Generator {
         /// The package's own module map, when it ships one, is the interface it
         /// intends; without one the rule writes a map from the public headers.
         let module = Self.moduleName(target.name)
-        let interface = try? mirror(
+        let interface = try mirror(
             headersOf: target,
             at: headers.map { directory + $0 },
             module: module,

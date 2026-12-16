@@ -20,7 +20,7 @@ final class PluginApple: PluginBuiltin {
             name: "rules_apple",
             version: dep.rawValue,
             repo_name: "build_bazel_rules_apple")
-        if dep == .v5_4_0 {
+        if dep == .v5_5_0 {
             builder.call(
                 Rules.Builtin.Rule.single_version_override(
                     module_name: "rules_apple",
@@ -41,7 +41,7 @@ final class PluginApple: PluginBuiltin {
     }
 
     override var custom: [PluginBuiltin.Custom]? {
-        guard dep == .v5_4_0 else { return nil }
+        guard dep == .v5_5_0 else { return nil }
         return [
             .init(
                 path: "\(Self.mixedAppIconsPatchDirectory)/BUILD",
