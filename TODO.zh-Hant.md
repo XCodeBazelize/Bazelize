@@ -179,12 +179,6 @@ helper 與文件改名為 `Layout`。
 
 Bazel 9.4.0 仍是候選版，不採用。
 
-### E2. cache 旗標沒有作用到 `query` 與 `mod` — #247
-
-`cache.bazelrc` 把旗標寫在 `build` 底下（`BazelizeConfiguration+Cache.swift:50,54`）。
-`fetch` 與 `info` 會繼承 `build` 的選項；`query` 與 `mod` 不會，下載會進到 Bazel 預設的
-repository cache。已決定：改寫在 `common` 底下。
-
 ### E3. 以 `--mode=` 作為 build mode 的別名 — #248
 
 Bazel 9 的 `MODULE.bazel` `flag_alias()` 讓 `--mode=Debug` 代表 `--//:mode=Debug`

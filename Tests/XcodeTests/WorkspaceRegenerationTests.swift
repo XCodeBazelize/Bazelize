@@ -59,6 +59,11 @@ struct WorkspaceRegenerationTests {
             disk: "cache with spaces", repository: nil, remote: nil, uploadLocalResults: false)
 
         try await Kit(package, nil, outputPath: output, configuration: cached).run()
+        #expect(try (output + "cache.bazelrc").read() == """
+        common --disk_cache="\((Path.current + "cache with spaces").absolute().string)"
+        common --remote_upload_local_results=false
+
+        """)
         try await Kit(package, nil, outputPath: output).run()
         #expect(try (output + "cache.bazelrc").read() == "")
         #expect(try (output + "user.bazelrc").read() == "build --remote_cache=https://user.example.test\n")
