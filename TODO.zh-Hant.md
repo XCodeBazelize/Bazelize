@@ -52,14 +52,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A13. NetNewsWire 卡在 SwiftPM header 鏡像 — #232
-
-`.github/workflows/compatibility.yml` 的 lane 註記（「generates no application
-rule」）已不成立：`master` 會產生兩個 application rule。build 失敗在 `RSDatabase`：它的
-公開 header 匯入 `"../FMDatabase.h"`，而 `SwiftPM+Clang.swift:212-289` 只鏡像
-`include/`。任何公開 header 跳出 `include/` 的 SwiftPM clang target 都會同樣失敗。調查：
-#227。
-
 ### A14. CotEditor 把 SwiftPM 資源打包了兩次 — #234
 
 lane 註記列的兩個編譯錯誤無法重現。build 失敗在打包（`Cannot place two files at the

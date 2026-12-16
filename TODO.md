@@ -60,15 +60,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A13. NetNewsWire stops in a SwiftPM header mirror — #232
-
-The lane note in `.github/workflows/compatibility.yml` ("generates no
-application rule") no longer holds: `master` generates both application rules.
-The build fails in `RSDatabase`, whose public header imports `"../FMDatabase.h"`
-while `SwiftPM+Clang.swift:212-289` mirrors only `include/`. Any SwiftPM clang
-target whose public header leaves `include/` fails the same way. Investigation:
-#227.
-
 ### A14. CotEditor bundles SwiftPM resources twice — #234
 
 The two compile errors named in the lane note do not reproduce. The build fails
