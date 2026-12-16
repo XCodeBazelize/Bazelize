@@ -16,20 +16,6 @@ experiment: the pull request that settles it removes the item. An item marked
 
 ## A. Generator behaviour
 
-### A10. Undecided: a Run Script build phase is dropped without a word
-
-The loader reads `shellScript`, `inputPaths`, `outputPaths`, and
-`inputFileListPaths` (`Sources/Xcode/Model/Phase/Xcode+BuildPhase.swift:13-15`,
-`Sources/XcodeLoader/Xcode+TargetLoader.swift:495-497`), but no generator reads
-them; the only consumer of `buildPhases` is the Copy Files filter
-(`Codegen+CopyFiles.swift:122`). SwiftLint, SwiftGen, R.swift, and
-Crashlytics-style phases vanish, and the build may still succeed with the
-wrong output.
-
-Options under discussion: name every untranslated phase at the end of the run;
-also translate a phase that declares its outputs into a `genrule`; or record it
-as a known limitation only.
-
 ### A11. visionOS targets stop generation — #225
 
 The Xcode `SDK` enum has no `xros`, so a visionOS target throws

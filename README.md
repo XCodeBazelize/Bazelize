@@ -233,6 +233,28 @@ cannot be represented without changing the module. Generation names each file
 and omitted flag and still produces the workspace. Compiler flags containing
 unresolved build-setting references are also reported.
 
+### Run Script build phases
+
+Bazelize does not execute or translate Xcode Run Script build phases. Generation
+ends with a note naming each omitted phase and its target, including phases
+without an explicit name (shown as `ShellScript`). A project without script
+phases produces no such note.
+
+Xcode scripts can depend on implicit build settings and undeclared inputs, or
+modify sources and bundles in place. A Bazel action needs explicit inputs,
+tools, and outputs, and each output must be connected to its consumer.
+
+Replace deterministic file generation with a hand-written
+[`genrule`](https://bazel.build/reference/be/general#genrule) in your own Bazel
+package: declare inputs in `srcs`, tools in `tools`, generated files in `outs`,
+and reference that rule's outputs from the consuming rule's source or resource
+attributes. Run lint, formatting, or release-only steps as explicit Bazel or CI
+commands instead.
+
+Keep custom packages outside generator-owned `Targets/`, `Prebuilt/`, and
+`Packages/`. Changes to generated `BUILD` files, including consumer wiring,
+must be reapplied after regeneration; these files are rebuilt on each run.
+
 
 ### Asset symbols
 
