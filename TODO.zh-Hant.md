@@ -13,18 +13,6 @@ lane 說明見 [Compatibility](docs/Compatibility_ZH.md)。
 
 ## A. 產生器行為
 
-### A10. 待決定：Run Script build phase 被默默丟掉
-
-loader 會讀 `shellScript`、`inputPaths`、`outputPaths` 與 `inputFileListPaths`
-（`Sources/Xcode/Model/Phase/Xcode+BuildPhase.swift:13-15`、
-`Sources/XcodeLoader/Xcode+TargetLoader.swift:495-497`），但沒有任何產生器用到；
-`buildPhases` 唯一的使用者是 Copy Files 的過濾（`Codegen+CopyFiles.swift:122`）。
-SwiftLint、SwiftGen、R.swift、Crashlytics 這類 phase 消失了，build 卻可能照樣成功、
-產出錯的結果。
-
-討論中的做法：在執行結束時列出每個沒翻譯的 phase；另外把有宣告 outputs 的 phase 翻成
-`genrule`；或只記為已知限制。
-
 ### A11. visionOS target 會讓產生中止 — #225
 
 Xcode 的 `SDK` enum 沒有 `xros`，visionOS target 會丟出

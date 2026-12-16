@@ -111,6 +111,16 @@ public final class Kit {
     public final func run() async throws {
         defer { tips() }
 
+        for index in project.targets.indices {
+            for phase in project.targets[index].buildPhases where phase.type == "Run Script" {
+                let name = phase.name ?? phase.type
+                note("""
+                \(project.targets[index].name) has Run Script phase "\(name)", which is not translated.
+                See https://github.com/XCodeBazelize/Bazelize#run-script-build-phases.
+                """)
+            }
+        }
+
         try generate()
         /// Which package a product belongs to is the resolved graph's answer,
         /// so the rules that name one are written once the packages have been
