@@ -2,13 +2,13 @@
 
 extension Starlark.Format {
     private static let namedEscapes: [UInt8: String] = [
-        0x07: "\\a",
-        0x08: "\\b",
-        0x0C: "\\f",
-        0x0A: "\\n",
-        0x0D: "\\r",
-        0x09: "\\t",
-        0x0B: "\\v",
+        0x07: #"\a"#,
+        0x08: #"\b"#,
+        0x0C: #"\f"#,
+        0x0A: #"\n"#,
+        0x0D: #"\r"#,
+        0x09: #"\t"#,
+        0x0B: #"\v"#,
     ]
 
     /// The body of a string literal, escaped the way buildifier escapes one:
@@ -39,15 +39,15 @@ extension Starlark.Format {
 
             if triple, byte == UInt8(ascii: "\n") {
                 result += "\n"
-            } else if byte == UInt8(ascii: "\\") {
-                result += "\\\\"
+            } else if byte == UInt8(ascii: #"\"#) {
+                result += #"\\"#
             } else if byte == quote {
-                result += "\\\""
+                result += #"\""#
             } else if let escaped = namedEscapes[byte] {
                 result += escaped
             } else if byte < 0x20 || byte >= 0x80 {
                 let octal = String(byte, radix: 8)
-                result += "\\" + String(repeating: "0", count: 3 - octal.count) + octal
+                result += #"\"# + String(repeating: "0", count: 3 - octal.count) + octal
             } else {
                 result.unicodeScalars.append(Unicode.Scalar(byte))
             }

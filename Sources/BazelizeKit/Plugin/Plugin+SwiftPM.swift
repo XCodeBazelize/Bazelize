@@ -279,7 +279,7 @@ final class PluginSwiftPM: PluginBuiltin {
         }.joined(separator: "\n")
         if !included {
             if let last = updated.last, !last.isNewline { updated += "\n" }
-            updated += ".build\n"
+            updated += ".build" + "\n"
         }
         if updated != existing { try ignorePath.write(updated) }
     }

@@ -20,14 +20,14 @@ struct WorkspaceRegenerationTests {
         try write(library: "A", in: package)
         try write(library: "B", in: package)
         try (package + "Sources/Root").mkpath()
-        try (package + "Sources/Root/Root.swift").write("public let root = 1\n")
+        try (package + "Sources/Root/Root.swift").write("public let root = 1" + "\n")
         try write(manifest: ["A", "B"], in: package)
 
         try await Kit(package, nil, outputPath: output).run()
         #expect((output + "Packages/A/BUILD").exists)
         #expect((output + "Packages/B/BUILD").exists)
         try (output + "Packages/A/Generated/Stale").mkpath()
-        try (output + "Packages/A/Generated/Stale/output.swift").write("stale\n")
+        try (output + "Packages/A/Generated/Stale/output.swift").write("stale" + "\n")
 
         try write(manifest: ["A"], in: package)
         try await Kit(package, nil, outputPath: output).run()
@@ -50,18 +50,24 @@ struct WorkspaceRegenerationTests {
         let output = workspace + "App"
 
         try (package + "Sources/Root").mkpath()
-        try (package + "Sources/Root/Root.swift").write("public let root = 1\n")
+        try (package + "Sources/Root/Root.swift").write("public let root = 1" + "\n")
         try write(manifest: [], in: package)
         try output.mkpath()
-        try (output + ".bazelrc").write("build --color=no\nimport %workspace%/cache.bazelrc\nimport %workspace%/cache.bazelrc\n")
-        try (output + "user.bazelrc").write("build --remote_cache=https://user.example.test\n")
+        try (output + ".bazelrc").write(
+            """
+            build --color=no
+            import %workspace%/cache.bazelrc
+            import %workspace%/cache.bazelrc
+
+            """)
+        try (output + "user.bazelrc").write("build --remote_cache=https://user.example.test" + "\n")
         let cached = try BazelizeConfiguration.default.overridingCache(
             disk: "cache with spaces", repository: nil, remote: nil, uploadLocalResults: false)
 
         try await Kit(package, nil, outputPath: output, configuration: cached).run()
         try await Kit(package, nil, outputPath: output).run()
         #expect(try (output + "cache.bazelrc").read() == "")
-        #expect(try (output + "user.bazelrc").read() == "build --remote_cache=https://user.example.test\n")
+        #expect(try (output + "user.bazelrc").read() == "build --remote_cache=https://user.example.test" + "\n")
 
         let contents: String = try (output + ".bazelrc").read()
         #expect(contents.contains("build --color=no"))
@@ -77,19 +83,46 @@ struct WorkspaceRegenerationTests {
     }
 
     @Test(arguments: [
-        (nil, ".build\n"),
-        ("", ".build\n"),
-        ("node_modules\nCarthage\n", "node_modules\nCarthage\n.build\n"),
-        ("node_modules", "node_modules\n.build\n"),
-        ("node_modules\r\n", "node_modules\r\n.build\n"),
-        ("# mine\n.build\nnode_modules\n.build\nCarthage\n", "# mine\n.build\nnode_modules\nCarthage\n"),
-        ("# mine\r\n.build\r\nCarthage\r\n.build\r\n", "# mine\r\n.build\r\nCarthage\r\n"),
+        (nil, ".build" + "\n"),
+        ("", ".build" + "\n"),
+        (
+            """
+            node_modules
+            Carthage
+            """ + "\n",
+            """
+            node_modules
+            Carthage
+            .build
+            """ + "\n"),
+        ("node_modules", """
+        node_modules
+        .build
+        """ + "\n"),
+        ("node_modules" + "\r\n", "node_modules" + "\r\n" + ".build" + "\n"),
+        (
+            """
+            # mine
+            .build
+            node_modules
+            .build
+            Carthage
+            """ + "\n",
+            """
+            # mine
+            .build
+            node_modules
+            Carthage
+            """ + "\n"),
+        (
+            ["# mine", ".build", "Carthage", ".build"].joined(separator: "\r\n") + "\r\n",
+            ["# mine", ".build", "Carthage"].joined(separator: "\r\n") + "\r\n"),
     ] as [(String?, String)])
     func projectBazelignoreSurvivesRepeatedGeneration(existing: String?, expected: String) async throws {
         let fixture = IgnoreFixture()
         defer { try? fixture.root.delete() }
         try fixture.source.parent().mkpath()
-        try fixture.source.write("public let root = 1\n")
+        try fixture.source.write("public let root = 1" + "\n")
         try write(manifest: [], in: fixture.package)
         try fixture.output.mkpath()
         if let existing { try fixture.ignore.write(existing) }
@@ -105,7 +138,7 @@ struct WorkspaceRegenerationTests {
         let fixture = IgnoreFixture()
         defer { try? fixture.root.delete() }
         try fixture.source.parent().mkpath()
-        try fixture.source.write("public let root = 1\n")
+        try fixture.source.write("public let root = 1" + "\n")
         try write(manifest: [], in: fixture.package)
         try fixture.output.mkpath()
         let bytes = Data([0xFF])
@@ -128,7 +161,7 @@ struct WorkspaceRegenerationTests {
     private func write(library name: String, in package: Path) throws {
         let root = package + name
         try (root + "Sources/\(name)").mkpath()
-        try (root + "Sources/\(name)/\(name).swift").write("public let value = 1\n")
+        try (root + "Sources/\(name)/\(name).swift").write("public let value = 1" + "\n")
         try (root + "Package.swift").write("""
         // swift-tools-version: 6.0
         import PackageDescription
@@ -142,9 +175,9 @@ struct WorkspaceRegenerationTests {
     }
 
     private func write(manifest dependencies: [String], in package: Path) throws {
-        let paths = dependencies.map { ".package(path: \"\($0)\")" }.joined(separator: ", ")
+        let paths = dependencies.map { #".package(path: "\#($0)")"# }.joined(separator: ", ")
         let products = dependencies
-            .map { ".product(name: \"\($0)\", package: \"\($0)\")" }
+            .map { #".product(name: "\#($0)", package: "\#($0)")"# }
             .joined(separator: ", ")
 
         try (package + "Package.swift").write("""

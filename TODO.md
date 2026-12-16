@@ -134,11 +134,6 @@ a bundle rule's `minimum_os_version` replaces it through rules_apple's transitio
 the SDK's minimum or default version when the project sets none, and whether a
 user value overrides every target or only raises lower ones.
 
-### D5. `Commands.xcrun` runs two different `xcrun`s — #241
-
-`Commands+Xcrun.swift:12` uses `/usr/bin/xcrun`; `:17` and `:22` resolve `xcrun`
-through `PATH`. Decided: absolute path everywhere, as `xcodebuild` already is.
-
 ### D7. Undecided: per-platform rule factories
 
 Within a platform some factories are identical (`ios_framework` and

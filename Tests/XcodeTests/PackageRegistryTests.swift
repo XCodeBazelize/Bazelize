@@ -19,7 +19,7 @@ struct PackageRegistryTests {
 
     private func write(manifest directory: Path) throws {
         try directory.mkpath()
-        try (directory + "Package.swift").write("// swift-tools-version: 6.0\n")
+        try (directory + "Package.swift").write("// swift-tools-version: 6.0" + "\n")
     }
 
     @Test
