@@ -55,19 +55,6 @@ target 都擷取」的規則。
 draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
 等的 visionOS constraint 修正，並在該版本上重新驗證。
 
-## C. 流程
-
-### C6. 釘住的 module 版本要手動更新
-
-`make update-repo-enums` 寫進 `Generated/`（被 Git 忽略），只有 `make replace` 會把它
-複製進 `Sources/BazelizeKit/BazelDep/`；兩邊不一致時沒有任何東西會發現，而它們確實已經
-不一致（見 E1）。
-
-已決定：版本仍由人手動升級，升級時閱讀 release notes。generator 直接寫進
-`Sources/BazelizeKit/BazelDep/`，刪除 `make replace`。本機指令（`make check-deps`）以
-顏色列出每個 module 釘住的版本與最新穩定版，`AGENTS.md` 的 `Self-review` 在上次檢查超過
-一週時執行它。待決定：發布日期與最後檢查日期記錄在哪裡。建立在 D8 之上。
-
 ## D. 程式組織
 
 ### D2. 重建產生器擁有的目錄時吞掉錯誤 — #229

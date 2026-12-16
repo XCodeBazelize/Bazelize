@@ -556,9 +556,18 @@ line rule applies that deployment floor only to the host and its dependencies.
 Plugin protocol messages remain binary, and build commands retain their
 arguments, environment overrides, working directory, and failure diagnostics.
 
-Regenerate repository dependency catalogs with `make update-repo-enums` or
-`swift run RepoEnumGenerator`. The generator reads `RepoSources.yml` and writes
-`Generated/` by default.
+Check pinned dependency versions with `make check-deps`. It prints each
+module's pinned and latest stable versions with their publication dates, red
+when behind and green when current. Piped output and `NO_COLOR` disable colour.
+The check leaves pins unchanged, exits successfully even when versions are
+behind, and records its UTC date in the ignored `.deps-check`. It uses
+`GITHUB_TOKEN`, or `gh auth token` when that variable is unset.
+
+After reading release notes and choosing an upgrade, run
+`make update-repo-enums` or `swift run RepoEnumGenerator`. The generator reads
+`RepoSources.yml` and writes directly to `Sources/BazelizeKit/BazelDep/`, plus
+the bilingual publication-date table in [Versions](docs/Versions.md). The table
+changes only when pins change; there is no separate copy step.
 
 ### Unsupported targets
 

@@ -46,6 +46,7 @@ let package = Package(
             name: "RepoEnumGenerator",
             dependencies: [
                 "RepoEnumCore",
+                "Commands",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]),
 

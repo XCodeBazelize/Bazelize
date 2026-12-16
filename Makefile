@@ -42,7 +42,7 @@ bazelize: install
 .PHONY: update-repo-enums
 update-repo-enums:
 	swift run RepoEnumGenerator
-	
-.PHONY: replace
-replace: update-repo-enums
-	cp Generated/*.swift Sources/BazelizeKit/BazelDep/
+
+.PHONY: check-deps
+check-deps:
+	swift run RepoEnumGenerator --check

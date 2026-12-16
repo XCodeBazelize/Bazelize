@@ -63,21 +63,6 @@ Draft pull request #228 drops the `module()` call. It stays a draft until
 rules_apple ships the visionOS constraint fix in A11 and the change is verified
 again on that release.
 
-## C. Process
-
-### C6. Pinned module versions are refreshed by hand
-
-`make update-repo-enums` writes `Generated/` (ignored by Git), and only
-`make replace` copies it into `Sources/BazelizeKit/BazelDep/`; nothing notices
-when the two drift, and they have (see E1).
-
-Decided: versions stay upgraded by hand, with the release notes read at that
-point. The generator writes into `Sources/BazelizeKit/BazelDep/` directly and
-`make replace` goes. A local command (`make check-deps`) prints, in colour, each
-module's pinned and latest stable version, and `Self-review` in `AGENTS.md`
-runs it when the last check is more than a week old. Undecided: where the
-release dates and the last-check date are recorded. Builds on D8.
-
 ## D. Code organisation
 
 ### D2. Rebuilding generator-owned directories swallows errors — #229
