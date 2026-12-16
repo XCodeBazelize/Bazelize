@@ -9,7 +9,7 @@ struct AppIconSelectionTests {
     @Test
     func composerPrimaryKeepsItsLegacyFallbackAndExplicitAlternates() async throws {
         let root = try fixture(settings: [
-            "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES": "\"Dark Mode\"",
+            "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES": #""Dark Mode""#,
             "ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS": "NO",
         ])
         defer { try? root.delete() }

@@ -135,7 +135,7 @@ struct GeneratedWorkspaceSnapshotTests {
         let script = try String(
             contentsOfFile: (output + "lint.sh").string,
             encoding: .utf8)
-        #expect(script.contains("version=\"8.2.1\""))
+        #expect(script.contains(#"version="8.2.1""#))
         /// The host a workspace is linted on is whatever runs it, so every host
         /// the catalog pins is an arm of the same script.
         #expect(script.contains("""

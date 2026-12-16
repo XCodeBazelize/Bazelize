@@ -250,7 +250,7 @@ extension Target {
     /// its flags through as they are and takes them unquoted.
     static func tokenized(_ flags: [String]) -> [String] {
         flags.map { flag in
-            guard flag.contains(where: { $0.isWhitespace || $0 == "'" || $0 == "\"" || $0 == "\\" }) else {
+            guard flag.contains(where: { $0.isWhitespace || $0 == "'" || $0 == "\"" || $0 == #"\"# }) else {
                 return flag
             }
             return "'" + flag.replacingOccurrences(of: "'", with: #"'\''"#) + "'"

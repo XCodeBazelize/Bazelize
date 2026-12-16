@@ -52,14 +52,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A13. NetNewsWire 卡在 SwiftPM header 鏡像 — #232
-
-`.github/workflows/compatibility.yml` 的 lane 註記（「generates no application
-rule」）已不成立：`master` 會產生兩個 application rule。build 失敗在 `RSDatabase`：它的
-公開 header 匯入 `"../FMDatabase.h"`，而 `SwiftPM+Clang.swift:212-289` 只鏡像
-`include/`。任何公開 header 跳出 `include/` 的 SwiftPM clang target 都會同樣失敗。調查：
-#227。
-
 ### A14. CotEditor 把 SwiftPM 資源打包了兩次 — #234
 
 lane 註記列的兩個編譯錯誤無法重現。build 失敗在打包（`Cannot place two files at the
@@ -125,29 +117,12 @@ transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-5
 待決定：專案沒設定時用 SDK 的最低版本還是預設版本，以及使用者的值是覆蓋所有 target 還是
 只拉高較低的。
 
-### D5. `Commands.xcrun` 跑的是兩個不同的 `xcrun` — #241
-
-`Commands+Xcrun.swift:12` 用 `/usr/bin/xcrun`；`:17` 與 `:22` 透過 `PATH` 找 `xcrun`。
-已決定：一律用絕對路徑，和 `xcodebuild` 一樣。
-
-### D6. `SwiftPM+Manifest.swift` 擁有兩件事 — #242
-
-model（`:15-1055`）和容錯 decoder（`:1056-1316`）放在同一個檔案。已決定：decoder 原封
-不動移到同一 target 的 `Sources/SwiftPM/SwiftPM+Tolerant.swift`。`SwiftPM` target 本來
-就只放 model，維持一個 target。
-
 ### D7. 待決定：各平台的 rule factory
 
 同一平台內有些 factory 完全相同（`ios_framework` 與 `ios_static_framework`）；跨平台的
 屬性清單則不同，與 rules_apple 的 rule 一致（`tvos_static_framework` 沒有
 `families`、`hdrs`、`strings`；`ios_application` 有 19 個參數，`tvos_application` 10
 個）。從程式看不出某個屬性是刻意不放還是漏掉。
-
-### D8. `RepoEnumCore` 的 GitHub client 重複 — #243
-
-`GitHubTagClient`（`RepoEnumCore.swift:346`）與 `GitHubReleaseClient`（`:422`）重複了
-header、`GITHUB_TOKEN` 讀取、錯誤處理、分頁與強制解包的 URL。已決定：共用一個分頁請求，
-在 C6 之前完成。
 
 ### D9. 靜態的預建 framework 被當成動態匯入 — #244
 
@@ -157,22 +132,6 @@ header、`GITHUB_TOKEN` 讀取、錯誤處理、分頁與強制解包的 URL。�
 `apple_static_framework_import` 與 `apple_static_xcframework_import`。
 
 ## E. Bazel 版本跟進
-
-### E1. 釘住的版本落後最新穩定版 — #246
-
-2026-12-15 的最新穩定版：
-
-| Module | 目前釘住 | 最新 |
-|---|---|---|
-| Bazel | 9.2.0 | 9.3.3 |
-| rules_apple | 5.4.0 | 5.5.0 |
-| rules_swift | 4.2.2 | 4.4.0 |
-| apple_support | 2.12.0 | 2.13.0 |
-| rules_cc | 0.2.28 | 0.2.30 |
-| rules_shell | 0.8.0 | 0.10.0 |
-| buildifier | 10.1.0 | 10.3.0 |
-
-Bazel 9.4.0 仍是候選版，不採用。
 
 ### E2. cache 旗標沒有作用到 `query` 與 `mod` — #247
 

@@ -1,8 +1,10 @@
 extension BazelDep {
     /// https://github.com/bazelbuild/rules_cc
     enum RulesCC: String {
-        static let latest: RulesCC = .v0_2_28
+        static let latest: RulesCC = .v0_2_30
 
+        case v0_2_30 = "0.2.30"
+        case v0_2_29 = "0.2.29"
         case v0_2_28 = "0.2.28"
         case v0_2_27 = "0.2.27"
         case v0_2_26 = "0.2.26"

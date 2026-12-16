@@ -8,16 +8,21 @@ extension PluginApple {
     /// Workspace-relative package holding the exported patch.
     static let mixedAppIconsPatchDirectory = "tools/rules_apple"
 
-    /// rules_apple 5.4.0 rejects `app_icons` that combine Icon Composer `.icon`
+    /// rules_apple 5.5.0 rejects `app_icons` that combine Icon Composer `.icon`
     /// bundles with legacy `.appiconset` files, even when `primary_app_icon`
     /// names the primary icon. Xcode compiles both into the same asset catalog:
     /// `.icon` and legacy alternate icons reach actool together for pre-26 targets.
     /// The consuming wrapper materializes Icon Composer bundles as regular files
     /// within the same action; a producer copy alone is symlinked by the next sandbox.
+    ///
+    /// Keep the `diff --git` lines: without them Bazel's patcher reads the second
+    /// file's hunks against the first file's line numbers and fails with
+    /// `CONTENT_DOES_NOT_MATCH_TARGET`, while `git apply` and `patch` succeed.
     static let mixedAppIconsPatch = #"""
+    diff --git a/apple/internal/resource_actions/actool.bzl b/apple/internal/resource_actions/actool.bzl
     --- a/apple/internal/resource_actions/actool.bzl
     +++ b/apple/internal/resource_actions/actool.bzl
-    @@ -165,6 +165,7 @@
+    @@ -165,6 +165,7 @@ def _validate_standard_app_icon_sets(
              icon_bundle_files,
              icon_files,
              minimum_os_version,
@@ -25,7 +30,7 @@ extension PluginApple {
              xcode_config):
          """Validates that the asset files contain only standard app icon sets."""
      
-    @@ -173,6 +174,10 @@
+    @@ -173,6 +174,10 @@ def _validate_standard_app_icon_sets(
              apple_common.dotted_version("26.0")
          )
      
@@ -36,7 +41,7 @@ extension PluginApple {
          if min_os_version_26_or_later and icon_files:
              fail("""
      Legacy .appiconset files should not be used on iOS/macOS/watchOS 26+.
-    @@ -196,7 +201,7 @@
+    @@ -196,7 +201,7 @@ Found the following legacy .appiconset files: {xcasset_appicon_files}
                  supported on Xcode 26 or later.
                  """)
      
@@ -45,7 +50,7 @@ extension PluginApple {
                  fail("""
                  Found .appiconset files among the assigned app_icons, which are ignored when Icon \
                  Composer .icon bundles are present.
-    @@ -212,6 +217,7 @@
+    @@ -212,6 +217,7 @@ def _icon_info_from_asset_files(
              asset_files,
              minimum_os_version,
              platform_type,
@@ -53,7 +58,7 @@ extension PluginApple {
              product_type,
              xcode_config):
          """Returns information about the icon files in the asset files."""
-    @@ -261,6 +267,7 @@
+    @@ -261,6 +267,7 @@ def _icon_info_from_asset_files(
                  icon_bundle_files = icon_bundle_files,
                  icon_files = icon_files,
                  minimum_os_version = minimum_os_version,
@@ -61,7 +66,7 @@ extension PluginApple {
                  xcode_config = xcode_config,
              )
          return struct(
-    @@ -455,6 +462,7 @@
+    @@ -455,6 +462,7 @@ def _validate_asset_files_and_generate_args(
              asset_files = asset_files,
              minimum_os_version = minimum_os_version,
              platform_type = platform_type,
@@ -69,10 +74,10 @@ extension PluginApple {
              product_type = product_type,
              xcode_config = xcode_config,
          )
-    
+    diff --git a/tools/xctoolrunner/xctoolrunner.py b/tools/xctoolrunner/xctoolrunner.py
     --- a/tools/xctoolrunner/xctoolrunner.py
     +++ b/tools/xctoolrunner/xctoolrunner.py
-    @@ -37,10 +37,12 @@
+    @@ -37,11 +37,13 @@ Subcommands:
      """
      
      import argparse
@@ -80,13 +85,14 @@ extension PluginApple {
      import os
      import re
      import shutil
+     import struct
      import sys
     +import tempfile
      
      from tools.wrapper_common import execute
      
-    @@ -306,14 +308,29 @@
-       return (tool_exit_status, "".join(output), "".join(errors_collected))
+    @@ -383,14 +385,29 @@ def _canonicalize_car(path):
+           f.write(canonical)
      
      
     +@contextlib.contextmanager
@@ -117,17 +123,17 @@ extension PluginApple {
        # The argument coming after "--compile" is the output directory. "actool"
        # expects an directory to exist at that path. Create an empty directory there
        # if one doesn't exist yet.
-    @@ -334,7 +351,9 @@
+    @@ -411,8 +428,9 @@ def actool(_, toolargs):
        # helps.
        # Yes, IBTOOL appears to be correct here due to "actool" and "ibtool" being
        # based on the same codebase.
-    -  return _execute_and_filter_with_retry(xcrunargs=xcrunargs, filtering=actool_filtering)
+    -  return_code = _execute_and_filter_with_retry(
+    -      xcrunargs=xcrunargs, filtering=actool_filtering)
     +  with _materialized_icon_bundles(toolargs) as arguments:
-    +    return _execute_and_filter_with_retry(
+    +    return_code = _execute_and_filter_with_retry(
     +        xcrunargs=xcrunargs + arguments, filtering=actool_filtering)
-     
-     
-     def coremlc(_, toolargs):
-    
+       car = os.path.join(output_dir, "Assets.car")
+       if return_code == 0 and os.path.exists(car):
+         # Only makes the output reproducible; never fail a finished compile on it.
     """# + "\n"
 }

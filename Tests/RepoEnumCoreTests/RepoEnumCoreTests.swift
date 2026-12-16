@@ -187,15 +187,21 @@ func generatedReleasesAreLimitedToRegistryPublishedVersions() async throws {
     #expect(generated.contains("static let latest: Buildifier = .v10_1_0"))
 }
 
+// MARK: - StubTagClient
+
 private struct StubTagClient: GitHubTagFetching {
     func tags(for _: String) async throws -> [String] { [] }
 }
+
+// MARK: - StubReleaseClient
 
 private struct StubReleaseClient: GitHubReleaseFetching {
     let releases: [GitHubRelease]
 
     func releases(for _: String) async throws -> [GitHubRelease] { releases }
 }
+
+// MARK: - StubRegistryClient
 
 private struct StubRegistryClient: ModuleVersionFetching {
     let versions: [String]
@@ -224,6 +230,22 @@ func githubErrorIsReadable() async {
     await #expect(throws: RepoEnumGeneratorError.self) {
         _ = try await client.tags(for: "https://github.com/bazelbuild/rules_apple")
     }
+}
+
+@Test
+func githubClientsReadPastShortAndFilteredPages() async throws {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [PagedGitHubURLProtocol.self]
+    let session = URLSession(configuration: config)
+    defer { session.invalidateAndCancel() }
+
+    let tags = try await GitHubTagClient(session: session, token: "fixture-token")
+        .tags(for: "https://github.com/owner/repository.git")
+    #expect(tags == ["v1.0.0", "v2.0.0"])
+
+    let releases = try await GitHubReleaseClient(session: session, token: "fixture-token")
+        .releases(for: "https://github.com/owner/repository.git")
+    #expect(releases == [GitHubRelease(tagName: "v2.0.0", assetDigests: ["tool.zip": "sha256:abcd"])])
 }
 
 @Test
@@ -315,4 +337,51 @@ private final class MockURLProtocolStorage: @unchecked Sendable {
         let handler = lock.withLock { currentHandler }
         return try handler(request)
     }
+}
+
+// MARK: - PagedGitHubURLProtocol
+
+private final class PagedGitHubURLProtocol: URLProtocol, @unchecked Sendable {
+    override class func canInit(with _: URLRequest) -> Bool { true }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        do {
+            let url = try #require(request.url)
+            let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+            let query = components.queryItems ?? []
+            let page = try #require(query.first { $0.name == "page" }?.value)
+            try #require(query.first { $0.name == "per_page" }?.value == "100")
+            try #require(request.value(forHTTPHeaderField: "Accept") == "application/vnd.github+json")
+            try #require(request.value(forHTTPHeaderField: "User-Agent") == "Bazelize RepoEnumGenerator")
+            try #require(request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture-token")
+
+            let payload: String
+            switch (url.path, page) {
+            case ("/repos/owner/repository/tags", "1"):
+                payload = #"[{"name":"v1.0.0"}]"#
+            case ("/repos/owner/repository/tags", "2"):
+                payload = #"[{"name":"v2.0.0"}]"#
+            case ("/repos/owner/repository/releases", "1"):
+                payload = #"[{"tag_name":"draft","draft":true,"prerelease":false,"assets":[]},{"tag_name":"rc","draft":false,"prerelease":true,"assets":[]}]"#
+            case ("/repos/owner/repository/releases", "2"):
+                payload = #"[{"tag_name":"v2.0.0","draft":false,"prerelease":false,"assets":[{"name":"tool.zip","digest":"sha256:abcd"},{"name":"unsigned.zip","digest":null}]}]"#
+            case ("/repos/owner/repository/tags", "3"), ("/repos/owner/repository/releases", "3"):
+                payload = "[]"
+            default:
+                throw URLError(.badServerResponse)
+            }
+            let response = try #require(HTTPURLResponse(
+                url: url, statusCode: 200, httpVersion: nil,
+                headerFields: ["Content-Type": "application/json"]))
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(payload.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+        } catch {
+            client?.urlProtocol(self, didFailWithError: error)
+        }
+    }
+
+    override func stopLoading() { }
 }

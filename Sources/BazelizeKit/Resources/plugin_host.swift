@@ -37,7 +37,7 @@ private enum PluginHost {
         do {
             try await run()
         } catch {
-            FileHandle.standardError.write(Data("plugin host: \(error)\n".utf8))
+            FileHandle.standardError.write(Data(("plugin host: \(error)" + "\n").utf8))
             exit(1)
         }
     }
@@ -122,7 +122,7 @@ private enum PluginHost {
             if let diagnostic = message["emitDiagnostic"] as? [String: Any] {
                 let severity = diagnostic["severity"] as? String ?? "warning"
                 let text = diagnostic["message"] as? String ?? ""
-                FileHandle.standardError.write(Data("\(invocation.plugin) \(severity): \(text)\n".utf8))
+                FileHandle.standardError.write(Data(("\(invocation.plugin) \(severity): \(text)" + "\n").utf8))
                 continue
             }
 
@@ -309,7 +309,7 @@ private enum PluginHost {
             if let diagnostic = message["emitDiagnostic"] as? [String: Any] {
                 let severity = diagnostic["severity"] as? String ?? "warning"
                 let text = diagnostic["message"] as? String ?? ""
-                FileHandle.standardError.write(Data("plugin \(severity): \(text)\n".utf8))
+                FileHandle.standardError.write(Data(("plugin \(severity): \(text)" + "\n").utf8))
             } else if
                 let build = message["defineBuildCommand"] as? [String: Any],
                 let configuration = build["configuration"] as? [String: Any]

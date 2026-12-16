@@ -71,9 +71,9 @@ final class PluginBuildifier: PluginBuiltin {
                 let description = self == .lintCI
                     ? "behavior-affecting buildifier warnings"
                     : "buildifier warnings"
-                return """
+                return #"""
                 set +e
-                output=$("$buildifier" --mode=check --lint=warn\(warningOption) "${files[@]}" 2>&1)
+                output=$("$buildifier" --mode=check --lint=warn\#(warningOption) "${files[@]}" 2>&1)
                 result=$?
                 set -e
 
@@ -81,23 +81,23 @@ final class PluginBuildifier: PluginBuiltin {
                 # what `bazel run //:format` is for, so it is reported here
                 # rather than failed on.
                 if [[ "$result" -ne 0 && "$result" -ne 4 ]]; then
-                    printf '%s\\n' "$output" >&2
+                    printf '%s\n' "$output" >&2
                     exit "$result"
                 fi
 
-                reformat=$(printf '%s\\n' "$output" | grep ' # reformat$' || true)
+                reformat=$(printf '%s\n' "$output" | grep ' # reformat$' || true)
                 if [[ -n "$reformat" ]]; then
                     echo "run bazel run //:format to format:" >&2
-                    printf '%s\\n' "$reformat" >&2
+                    printf '%s\n' "$reformat" >&2
                 fi
 
-                warnings=$(printf '%s\\n' "$output" | grep -v ' # reformat$' || true)
+                warnings=$(printf '%s\n' "$output" | grep -v ' # reformat$' || true)
                 if [[ -n "$warnings" ]]; then
-                    echo "generated Starlark has \(description)" >&2
-                    printf '%s\\n' "$warnings" >&2
+                    echo "generated Starlark has \#(description)" >&2
+                    printf '%s\n' "$warnings" >&2
                     exit 1
                 fi
-                """
+                """#
             case .format:
                 return """
                 "$buildifier" --mode=fix "${files[@]}"
