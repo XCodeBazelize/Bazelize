@@ -341,37 +341,39 @@ public struct ChecksummedReleaseEnumFile: Equatable {
     }
 }
 
-// MARK: - GitHubTagClient
+// MARK: - GitHubAPI
 
-public struct GitHubTagClient: GitHubTagFetching {
-    @CommonDecodable
-    struct ResponseTag {
-        let name: String
-    }
-
+struct GitHubAPI: Sendable {
     @CommonDecodable
     struct ErrorResponse {
         let message: String
     }
 
-    private let session: URLSession
-    private let token: String?
+    let session: URLSession
+    let token: String?
 
-    public init(
-        session: URLSession = .shared,
-        token: String? = nil)
-    {
+    init(session: URLSession, token: String?) {
         self.session = session
         self.token = token ?? ProcessInfo.processInfo.environment["GITHUB_TOKEN"]?.nilIfEmpty
     }
 
-    public func tags(for repositoryURL: String) async throws -> [String] {
+    func forEachPage<Value: CommonDecodable>(
+        for repositoryURL: String,
+        endpoint: String,
+        _ body: ([Value]) -> Void) async throws
+    {
         let repositoryPath = try Self.repositoryPath(from: repositoryURL)
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "api.github.com"
+        components.path = "/repos/\(repositoryPath)/\(endpoint)"
         var page = 1
-        var allTags: [String] = []
 
         while true {
-            let url = URL(string: "https://api.github.com/repos/\(repositoryPath)/tags?per_page=100&page=\(page)")!
+            components.query = "per_page=100&page=\(page)"
+            guard let url = components.url else {
+                throw RepoEnumGeneratorError.invalidGitHubURL(repositoryURL)
+            }
             var request = URLRequest(url: url)
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
             request.setValue("Bazelize RepoEnumGenerator", forHTTPHeaderField: "User-Agent")
@@ -380,7 +382,6 @@ public struct GitHubTagClient: GitHubTagFetching {
             }
 
             let (data, response) = try await session.data(for: request)
-
             if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
                 let message = (try? NewJSONDecoder().decode(ErrorResponse.self, from: data.bytes).message)
                     ?? HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode)
@@ -389,19 +390,14 @@ public struct GitHubTagClient: GitHubTagFetching {
                     message: message)
             }
 
-            let tags = try NewJSONDecoder().decode([ResponseTag].self, from: data.bytes)
-            if tags.isEmpty {
-                break
-            }
-
-            allTags.append(contentsOf: tags.map(\.name))
+            let values = try NewJSONDecoder().decode([Value].self, from: data.bytes)
+            if values.isEmpty { return }
+            body(values)
             page += 1
         }
-
-        return allTags
     }
 
-    static func repositoryPath(from repositoryURL: String) throws -> String {
+    private static func repositoryPath(from repositoryURL: String) throws -> String {
         guard let url = URL(string: repositoryURL), let host = url.host?.lowercased(), host == "github.com" else {
             throw RepoEnumGeneratorError.invalidGitHubURL(repositoryURL)
         }
@@ -414,6 +410,34 @@ public struct GitHubTagClient: GitHubTagFetching {
         let owner = parts[0]
         let repo = parts[1].replacingOccurrences(of: ".git", with: "")
         return "\(owner)/\(repo)"
+    }
+}
+
+// MARK: - GitHubTagClient
+
+public struct GitHubTagClient: GitHubTagFetching {
+    @CommonDecodable
+    struct ResponseTag {
+        let name: String
+    }
+
+    private let api: GitHubAPI
+
+    public init(
+        session: URLSession = .shared,
+        token: String? = nil)
+    {
+        api = GitHubAPI(session: session, token: token)
+    }
+
+    public func tags(for repositoryURL: String) async throws -> [String] {
+        var allTags: [String] = []
+        try await api.forEachPage(for: repositoryURL, endpoint: "tags") { (tags: [ResponseTag]) in
+            for tag in tags {
+                allTags.append(tag.name)
+            }
+        }
+        return allTags
     }
 }
 
@@ -434,49 +458,18 @@ public struct GitHubReleaseClient: GitHubReleaseFetching {
         let assets: [Asset]
     }
 
-    @CommonDecodable
-    struct ErrorResponse {
-        let message: String
-    }
-
-    private let session: URLSession
-    private let token: String?
+    private let api: GitHubAPI
 
     public init(
         session: URLSession = .shared,
         token: String? = nil)
     {
-        self.session = session
-        self.token = token ?? ProcessInfo.processInfo.environment["GITHUB_TOKEN"]?.nilIfEmpty
+        api = GitHubAPI(session: session, token: token)
     }
 
     public func releases(for repositoryURL: String) async throws -> [GitHubRelease] {
-        let repositoryPath = try GitHubTagClient.repositoryPath(from: repositoryURL)
-        var page = 1
         var result: [GitHubRelease] = []
-
-        while true {
-            let url = URL(
-                string: "https://api.github.com/repos/\(repositoryPath)/releases?per_page=100&page=\(page)")!
-            var request = URLRequest(url: url)
-            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            request.setValue("Bazelize RepoEnumGenerator", forHTTPHeaderField: "User-Agent")
-            if let token {
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            }
-
-            let (data, response) = try await session.data(for: request)
-            if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-                let message = (try? NewJSONDecoder().decode(ErrorResponse.self, from: data.bytes).message)
-                    ?? HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode)
-                throw RepoEnumGeneratorError.githubRequestFailed(
-                    statusCode: httpResponse.statusCode,
-                    message: message)
-            }
-
-            let releases = try NewJSONDecoder().decode([ResponseRelease].self, from: data.bytes)
-            if releases.isEmpty { break }
-
+        try await api.forEachPage(for: repositoryURL, endpoint: "releases") { (releases: [ResponseRelease]) in
             for release in releases where !release.draft && !release.prerelease {
                 var digests: [String: String] = [:]
                 for asset in release.assets {
@@ -488,9 +481,7 @@ public struct GitHubReleaseClient: GitHubReleaseFetching {
                     tagName: release.tagName,
                     assetDigests: digests))
             }
-            page += 1
         }
-
         return result
     }
 }
