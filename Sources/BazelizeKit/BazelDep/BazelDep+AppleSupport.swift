@@ -1,8 +1,9 @@
 extension BazelDep {
     /// https://github.com/bazelbuild/apple_support
     enum AppleSupport: String {
-        static let latest: AppleSupport = .v2_13_0
+        static let latest: AppleSupport = .v2_14_0
 
+        case v2_14_0 = "2.14.0"
         case v2_13_0 = "2.13.0"
         case v2_12_0 = "2.12.0"
         case v2_11_0 = "2.11.0"

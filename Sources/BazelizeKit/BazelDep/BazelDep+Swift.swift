@@ -1,8 +1,9 @@
 extension BazelDep {
     /// https://github.com/bazelbuild/rules_swift
     enum Swift: String {
-        static let latest: Swift = .v4_4_0
+        static let latest: Swift = .v4_5_0
 
+        case v4_5_0 = "4.5.0"
         case v4_4_0 = "4.4.0"
         case v4_3_0 = "4.3.0"
         case v4_2_2 = "4.2.2"
