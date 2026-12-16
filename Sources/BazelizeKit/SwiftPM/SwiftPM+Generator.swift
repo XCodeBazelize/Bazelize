@@ -325,7 +325,7 @@ extension SwiftPM {
                         resources: resources,
                         builder: builder)
                 case .test:
-                    buildTest(
+                    try buildTest(
                         target,
                         in: package,
                         prefix: prefix,
@@ -342,7 +342,7 @@ extension SwiftPM {
                         resources: resources,
                         builder: builder)
                 case .clang:
-                    buildClang(
+                    try buildClang(
                         target,
                         in: package,
                         prefix: prefix,
@@ -351,7 +351,7 @@ extension SwiftPM {
                         resources: resources,
                         builder: builder)
                 case .mixed:
-                    buildMixed(
+                    try buildMixed(
                         target,
                         in: package,
                         prefix: prefix,
