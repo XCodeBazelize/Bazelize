@@ -125,11 +125,6 @@ transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-5
 待決定：專案沒設定時用 SDK 的最低版本還是預設版本，以及使用者的值是覆蓋所有 target 還是
 只拉高較低的。
 
-### D5. `Commands.xcrun` 跑的是兩個不同的 `xcrun` — #241
-
-`Commands+Xcrun.swift:12` 用 `/usr/bin/xcrun`；`:17` 與 `:22` 透過 `PATH` 找 `xcrun`。
-已決定：一律用絕對路徑，和 `xcodebuild` 一樣。
-
 ### D6. `SwiftPM+Manifest.swift` 擁有兩件事 — #242
 
 model（`:15-1055`）和容錯 decoder（`:1056-1316`）放在同一個檔案。已決定：decoder 原封
