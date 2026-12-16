@@ -1,15 +1,15 @@
-# Roadmap Command Design
+# Layout Command Design
 
 > Historical: a design for a CLI that no longer exists. There is no `bazelize
-> roadmap` command and no `Xcode.RoadmapTreeBuilder`; the work is done by
+> layout` command and no `Xcode.LayoutTreeBuilder`; the work is done by
 > `generate` through `BazelizeKit`, and `fixture/iOS2` was never added — only
 > `fixture/iOS`. The empty-`BUILD`-placeholder decision was abandoned and the
-> deferred missing-file behaviour has since shipped. The text below is kept
-> unchanged.
+> deferred missing-file behaviour has since shipped. The text below uses the
+> current layout terminology.
 
 ## Goal
 
-Add a new CLI command that materializes the tree described in `docs/Roadmap.md` from an Xcode project into an output directory.
+Add a new CLI command that materializes the tree described in `docs/Layout.md` from an Xcode project into an output directory.
 
 The first milestone is intentionally narrow:
 
@@ -26,7 +26,7 @@ This milestone does not generate Bazel rules yet.
 Command shape:
 
 ```bash
-bazelize roadmap --project fixture/iOS2/Example.xcodeproj --output fixture/iOS2_O
+bazelize layout --project fixture/iOS2/Example.xcodeproj --output fixture/iOS2_O
 ```
 
 Inputs:
@@ -46,7 +46,7 @@ Outputs:
 
 ## Path Rules
 
-The command follows the existing roadmap rules:
+The command follows the existing layout rules:
 
 - emitted paths are based on filesystem paths relative to the `.xcodeproj` root
 - Xcode logical groups do not affect output layout
@@ -96,14 +96,14 @@ This milestone keeps failure handling simple:
 - if the source path does not exist, skip it for now
 - if the destination already exists, replace it
 
-The roadmap already marks missing-file behavior as deferred, so this implementation should stay minimal and deterministic rather than complete.
+The layout already marks missing-file behavior as deferred, so this implementation should stay minimal and deterministic rather than complete.
 
 ## Architecture
 
 Keep the command thin and move tree generation into a small reusable builder.
 
-- `RoadmapCommand` parses CLI arguments and loads `Xcode.Project`
-- `RoadmapTreeBuilder` creates directories and symlinks
+- `LayoutCommand` parses CLI arguments and loads `Xcode.Project`
+- `LayoutTreeBuilder` creates directories and symlinks
 - tests cover the builder output using the `fixture/iOS2` project
 
 ## Testing
@@ -118,7 +118,7 @@ Add a focused integration-style unit test that:
 
 ## Open Choices Resolved
 
-- command name: `roadmap`
+- command name: `layout`
 - output path: explicit `--output`
 - generated files location: `Targets/<Target>/Generated`
 - prebuilt binary location: root `Prebuilt/`

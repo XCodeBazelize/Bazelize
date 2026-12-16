@@ -13,18 +13,6 @@ lane 說明見 [Compatibility](docs/Compatibility_ZH.md)。
 
 ## A. 產生器行為
 
-### A10. 待決定：Run Script build phase 被默默丟掉
-
-loader 會讀 `shellScript`、`inputPaths`、`outputPaths` 與 `inputFileListPaths`
-（`Sources/Xcode/Model/Phase/Xcode+BuildPhase.swift:13-15`、
-`Sources/XcodeLoader/Xcode+TargetLoader.swift:495-497`），但沒有任何產生器用到；
-`buildPhases` 唯一的使用者是 Copy Files 的過濾（`Codegen+CopyFiles.swift:122`）。
-SwiftLint、SwiftGen、R.swift、Crashlytics 這類 phase 消失了，build 卻可能照樣成功、
-產出錯的結果。
-
-討論中的做法：在執行結束時列出每個沒翻譯的 phase；另外把有宣告 outputs 的 phase 翻成
-`genrule`；或只記為已知限制。
-
 ### A11. visionOS target 會讓產生中止 — #225
 
 Xcode 的 `SDK` enum 沒有 `xros`，visionOS target 會丟出
@@ -52,14 +40,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A14. CotEditor 把 SwiftPM 資源打包了兩次 — #234
-
-lane 註記列的兩個編譯錯誤無法重現。build 失敗在打包（`Cannot place two files at the
-same location 'CotEditor.app/Contents/Resources/Contents/Info.plist'`）：被 SwiftPM
-`executableTarget` 用到的 library，其 `data` 會多一份 runfiles 用的資源 bundle
-（`SwiftPM+Generator+ResourceReach.swift:25-45`），rules_apple 會把它攤平進每個連結該
-library 的 app。調查：#224。
-
 ### A15. 沒有產生 App Intents metadata — #240
 
 `Sources` 沒有任何地方傳入 rules_apple 的 `app_intents`，含 `AppIntent` 型別的 app
@@ -74,19 +54,6 @@ target 都擷取」的規則。
 
 draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
 等的 visionOS constraint 修正，並在該版本上重新驗證。
-
-## C. 流程
-
-### C6. 釘住的 module 版本要手動更新
-
-`make update-repo-enums` 寫進 `Generated/`（被 Git 忽略），只有 `make replace` 會把它
-複製進 `Sources/BazelizeKit/BazelDep/`；兩邊不一致時沒有任何東西會發現，而它們確實已經
-不一致（見 E1）。
-
-已決定：版本仍由人手動升級，升級時閱讀 release notes。generator 直接寫進
-`Sources/BazelizeKit/BazelDep/`，刪除 `make replace`。本機指令（`make check-deps`）以
-顏色列出每個 module 釘住的版本與最新穩定版，`AGENTS.md` 的 `Self-review` 在上次檢查超過
-一週時執行它。待決定：發布日期與最後檢查日期記錄在哪裡。建立在 D8 之上。
 
 ## D. 程式組織
 
@@ -131,18 +98,7 @@ transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-5
 （`SwiftPM+Binary.swift:205-250`）。已決定：共用這個判斷，靜態 binary 改用
 `apple_static_framework_import` 與 `apple_static_xcframework_import`。
 
-### D10. `Roadmap` 指的是輸出的目錄配置 — #245
-
-`Bazel.Roadmap` 建出 `docs/Roadmap.md` 描述的目錄樹。已決定：在 #230 之後，把它、相關
-helper 與文件改名為 `Layout`。
-
 ## E. Bazel 版本跟進
-
-### E2. cache 旗標沒有作用到 `query` 與 `mod` — #247
-
-`cache.bazelrc` 把旗標寫在 `build` 底下（`BazelizeConfiguration+Cache.swift:50,54`）。
-`fetch` 與 `info` 會繼承 `build` 的選項；`query` 與 `mod` 不會，下載會進到 Bazel 預設的
-repository cache。已決定：改寫在 `common` 底下。
 
 ### E3. 以 `--mode=` 作為 build mode 的別名 — #248
 

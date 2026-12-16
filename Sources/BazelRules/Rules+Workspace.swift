@@ -18,7 +18,9 @@ extension Rules {
             switch self {
             case .apple_simulator_test, .asset_symbols, .maccatalyst_application, .maccatalyst_unit_test:
                 .init("//tools:\(rawValue).bzl")
-            case .swiftpm_resource_bundle, .swiftpm_dynamic_library:
+            case .swiftpm_resource_bundle, .swiftpm_resource_runfiles:
+                .init("//Packages:swiftpm_resource_bundle.bzl")
+            case .swiftpm_dynamic_library:
                 .init("//Packages:\(rawValue).bzl")
             }
         }
@@ -33,6 +35,8 @@ extension Rules {
         case asset_symbols
         /// Materializes the resource bundle a standalone executable carries.
         case swiftpm_resource_bundle
+        /// Propagates a materialized resource bundle only through runfiles.
+        case swiftpm_resource_runfiles
         /// The facade of a dynamic library product: the modules of its targets for
         /// whoever compiles against it, and the dylib for whoever links it.
         case swiftpm_dynamic_library
@@ -156,6 +160,20 @@ extension Rules.Workspace {
                 Attr.name(name)
                 Attr.archive(archive)
                 Attr.bundle_name(bundle_name)
+                Attr.tags(tags)
+            }
+        }
+
+        /// Keeps executable resource runfiles out of Apple resource collection.
+        public static func swiftpm_resource_runfiles(
+            name: String,
+            bundle: Starlark.Label,
+            tags: [String]? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Workspace.swiftpm_resource_runfiles.call {
+                Attr.name(name)
+                Attr.bundle(bundle)
                 Attr.tags(tags)
             }
         }

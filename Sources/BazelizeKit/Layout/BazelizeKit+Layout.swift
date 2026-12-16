@@ -1,10 +1,10 @@
 import Foundation
 import Util
 
-// MARK: - Bazel.Roadmap
+// MARK: - Bazel.Layout
 
 extension Bazel {
-    struct Roadmap {
+    struct Layout {
         let output: Path
 
         /// Only the directories bazelize owns are wiped.
@@ -55,7 +55,7 @@ extension Bazel {
             /// whether a path is materialized below depends on what else was
             /// materialized, and a file that is not there is reported either
             /// way.
-            let notes = target.declaredRoadmapPaths
+            let notes = target.declaredLayoutPaths
                 /// A path that still carries a build setting was never a path:
                 /// what it names depends on a variable nothing here expanded,
                 /// which is a different problem from a file going missing.
@@ -70,7 +70,7 @@ extension Bazel {
                 }
 
             var materializedDirectories = Set<String>()
-            for relativePath in target.pathsForRoadmapTree(project: project) {
+            for relativePath in target.pathsForLayoutTree(project: project) {
                 let normalizedPath = relativePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                 let hasMaterializedAncestor = materializedDirectories.contains { existing in
                     normalizedPath == existing || normalizedPath.hasPrefix(existing + "/")
@@ -221,7 +221,7 @@ extension Bazel {
         }
 
         private func materialize(source: Path, destination: Path) throws {
-            guard !source.isRoadmapIgnoredFile else { return }
+            guard !source.isLayoutIgnoredFile else { return }
 
             if source.isDirectory {
                 if destination.isSymlink {
@@ -252,7 +252,7 @@ extension Xcode.Target {
     /// Neither is a file another target builds — an embedded framework sits in
     /// the copy phase under `BUILT_PRODUCTS_DIR`, and no checkout has that
     /// either. What is left is what Xcode would have compiled or bundled.
-    fileprivate var declaredRoadmapPaths: Set<String> {
+    fileprivate var declaredLayoutPaths: Set<String> {
         let phases = files.sources + files.headers + files.resources
             + files.copyFiles + files.frameworks + files.missing
         let declared = phases
@@ -264,17 +264,17 @@ extension Xcode.Target {
                 ![Xcode.SourceTree.buildProductsDir, .sdkRoot, .developerDir].contains(file.sourceTree)
                     && file.path?.hasPrefix("/") != true
             }
-            .compactMap(\.roadmapRelativePath)
+            .compactMap(\.layoutRelativePath)
 
         return Set(
             (declared + settingReferencedPaths)
                 .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "/")) })
     }
 
-    fileprivate func pathsForRoadmapTree(project: borrowing Project) -> [String] {
+    fileprivate func pathsForLayoutTree(project: borrowing Project) -> [String] {
         let allFiles = files.sources + files.headers + files.resources + files.copyFiles + files.others
         let candidates = (allFiles
-            .compactMap(\.roadmapRelativePath) + settingReferencedPaths + headerSearchPaths(project: project)).sorted {
+            .compactMap(\.layoutRelativePath) + settingReferencedPaths + headerSearchPaths(project: project)).sorted {
             let lhsDepth = $0.split(separator: "/").count
             let rhsDepth = $1.split(separator: "/").count
             if lhsDepth == rhsDepth {
@@ -327,7 +327,7 @@ extension Xcode.Project {
 }
 
 extension Xcode.File {
-    fileprivate var roadmapRelativePath: String? {
+    fileprivate var layoutRelativePath: String? {
         if let path, !path.isEmpty {
             return path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         }
@@ -347,7 +347,7 @@ extension Path {
         case buildBazel = "BUILD.bazel"
     }
 
-    fileprivate var isRoadmapIgnoredFile: Bool {
+    fileprivate var isLayoutIgnoredFile: Bool {
         BuildFileName(rawValue: lastComponent) != nil
     }
 }

@@ -93,8 +93,16 @@ extension SwiftPM.Generator {
                     tags: Self.manual))
 
             /// A library a program links also needs the materialized copy in its
-            /// runfiles, and a library only an Apple target uses has none.
-            return Emitted(label: ":\(selected)", runfiles: runfiles ? ":\(name)" : nil)
+            /// runfiles. Keep that view out of Apple resource collection while
+            /// the structured group above keeps the directory as a resource.
+            guard runfiles else { return Emitted(label: ":\(selected)", runfiles: nil) }
+            let runfilesName = "\(name)Only"
+            builder.call(
+                Rules.Workspace.Rule.swiftpm_resource_runfiles(
+                    name: runfilesName,
+                    bundle: .named(":\(name)"),
+                    tags: Self.manual))
+            return Emitted(label: ":\(selected)", runfiles: ":\(runfilesName)")
         }
 
         guard let macOSMinimum else { return Emitted(label: ":\(rule.name)", runfiles: nil) }

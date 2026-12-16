@@ -77,6 +77,8 @@ never in the shared YAML or endpoint URL.
 
 Every generation replaces `cache.bazelrc` from the current CLI/YAML values.
 Omitting a CLI option on a later run does not retain its old generated value.
+Cache flags use Bazel's `common` scope, so commands such as `query` and `mod`
+also use the configured repository cache; each command ignores unsupported flags.
 The project-owned `.bazelrc` keeps its unrelated lines; generated imports occur
 once, followed by `try-import %workspace%/user.bazelrc`. The optional
 `user.bazelrc` is never generated or overwritten. Ignore that file in version

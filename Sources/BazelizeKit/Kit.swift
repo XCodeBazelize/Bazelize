@@ -19,7 +19,7 @@ public final class Kit {
     private let sdkFrameworkNames: [String: Set<String>]
     private let cacheRCPath: Path
 
-    private lazy var roadmap = Bazel.Roadmap(output: outputRoot)
+    private lazy var layout = Bazel.Layout(output: outputRoot)
     lazy var version = Bazel.Version(outputRoot)
     lazy var module = Bazel.Module(outputRoot)
     lazy var build = Bazel.RootBuild(outputRoot)
@@ -110,6 +110,16 @@ public final class Kit {
 
     public final func run() async throws {
         defer { tips() }
+
+        for index in project.targets.indices {
+            for phase in project.targets[index].buildPhases where phase.type == "Run Script" {
+                let name = phase.name ?? phase.type
+                note("""
+                \(project.targets[index].name) has Run Script phase "\(name)", which is not translated.
+                See https://github.com/XCodeBazelize/Bazelize#run-script-build-phases.
+                """)
+            }
+        }
 
         try generate()
         /// Which package a product belongs to is the resolved graph's answer,
@@ -219,7 +229,7 @@ extension Kit {
 // MARK: - Generate
 extension Kit {
     private final func generate() throws {
-        try generateRoadmap()
+        try generateLayout()
         try generateVersion()
         try generateModule()
         try generateBuild()
@@ -240,8 +250,8 @@ extension Kit {
         try macCatalystApplication.write()
     }
 
-    private func generateRoadmap() throws {
-        try roadmap.prepare(project: project).forEach(note)
+    private func generateLayout() throws {
+        try layout.prepare(project: project).forEach(note)
     }
 
     private func generateVersion() throws {

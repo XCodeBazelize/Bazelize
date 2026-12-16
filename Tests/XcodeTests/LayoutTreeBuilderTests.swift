@@ -5,7 +5,7 @@ import Testing
 @testable import Xcode
 @testable import XcodeLoader
 
-struct RoadmapTreeBuilderTests {
+struct LayoutTreeBuilderTests {
     @Test(arguments: [false, true])
     func missingInputsAreSeparatedUnderRealAndSymlinkRoots(linked: Bool) async throws {
         let scratch = Path(NSTemporaryDirectory()).realPath + UUID().uuidString

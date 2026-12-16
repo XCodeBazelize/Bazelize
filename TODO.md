@@ -16,20 +16,6 @@ experiment: the pull request that settles it removes the item. An item marked
 
 ## A. Generator behaviour
 
-### A10. Undecided: a Run Script build phase is dropped without a word
-
-The loader reads `shellScript`, `inputPaths`, `outputPaths`, and
-`inputFileListPaths` (`Sources/Xcode/Model/Phase/Xcode+BuildPhase.swift:13-15`,
-`Sources/XcodeLoader/Xcode+TargetLoader.swift:495-497`), but no generator reads
-them; the only consumer of `buildPhases` is the Copy Files filter
-(`Codegen+CopyFiles.swift:122`). SwiftLint, SwiftGen, R.swift, and
-Crashlytics-style phases vanish, and the build may still succeed with the
-wrong output.
-
-Options under discussion: name every untranslated phase at the end of the run;
-also translate a phase that declares its outputs into a `genrule`; or record it
-as a known limitation only.
-
 ### A11. visionOS targets stop generation — #225
 
 The Xcode `SDK` enum has no `xros`, so a visionOS target throws
@@ -60,15 +46,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A14. CotEditor bundles SwiftPM resources twice — #234
-
-The two compile errors named in the lane note do not reproduce. The build fails
-in bundling (`Cannot place two files at the same location
-'CotEditor.app/Contents/Resources/Contents/Info.plist'`): a library reached by a
-SwiftPM `executableTarget` gets a runfiles copy of its resource bundle in
-`data` (`SwiftPM+Generator+ResourceReach.swift:25-45`), and rules_apple flattens
-it into every app that links the library. Investigation: #224.
-
 ### A15. App Intents metadata is not generated — #240
 
 Nothing in `Sources` passes rules_apple's `app_intents`, so an app with
@@ -85,21 +62,6 @@ dependency library as a known limitation.
 Draft pull request #228 drops the `module()` call. It stays a draft until
 rules_apple ships the visionOS constraint fix in A11 and the change is verified
 again on that release.
-
-## C. Process
-
-### C6. Pinned module versions are refreshed by hand
-
-`make update-repo-enums` writes `Generated/` (ignored by Git), and only
-`make replace` copies it into `Sources/BazelizeKit/BazelDep/`; nothing notices
-when the two drift, and they have (see E1).
-
-Decided: versions stay upgraded by hand, with the release notes read at that
-point. The generator writes into `Sources/BazelizeKit/BazelDep/` directly and
-`make replace` goes. A local command (`make check-deps`) prints, in colour, each
-module's pinned and latest stable version, and `Self-review` in `AGENTS.md`
-runs it when the last check is more than a week old. Undecided: where the
-release dates and the last-check date are recorded. Builds on D8.
 
 ## D. Code organisation
 
@@ -150,19 +112,7 @@ reads the Mach-O header (`SwiftPM+Binary.swift:205-250`). Decided: share that
 check, and emit `apple_static_framework_import` and
 `apple_static_xcframework_import` for static binaries.
 
-### D10. `Roadmap` names the output layout — #245
-
-`Bazel.Roadmap` builds the tree `docs/Roadmap.md` describes. Decided: rename it,
-its helpers, and the documents to `Layout`, after #230.
-
 ## E. Bazel currency
-
-### E2. Cache flags do not reach `query` and `mod` — #247
-
-`cache.bazelrc` writes its flags under `build`
-(`BazelizeConfiguration+Cache.swift:50,54`). `fetch` and `info` inherit `build`
-options; `query` and `mod` do not, and fetch into Bazel's default repository
-cache. Decided: write them under `common`.
 
 ### E3. `--mode=` as an alias for the build mode — #248
 
