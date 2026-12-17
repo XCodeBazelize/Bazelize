@@ -57,7 +57,7 @@ struct MinimumOSFlagsTests {
             targets: array)
 
         var bazelrc = Bazel.BazelRC(Path("/tmp"))
-        bazelrc.setup(project: project, packages: packages)
+        bazelrc.setup(project: project, packages: packages, deployment: .init(project: [:]))
         return bazelrc.code.components(separatedBy: "\n")
     }
 

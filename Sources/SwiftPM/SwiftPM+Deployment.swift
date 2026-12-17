@@ -25,24 +25,6 @@ extension SwiftPM {
         package static func < (lhs: Self, rhs: Self) -> Bool {
             lhs.rawValue < rhs.rawValue
         }
-
-        /// SwiftPM's own floor, the version it builds the platform for when a
-        /// package declares nothing.
-        ///
-        /// They follow the installed toolchain rather than a table of our own:
-        /// SwiftPM reads them out of the SDK when it can, and the table is what it
-        /// falls back to.
-        package var swiftPMFloor: String {
-            switch self {
-            case .macOS: "12.0"
-            case .macCatalyst: "15.0"
-            case .iOS: "15.0"
-            case .tvOS: "15.0"
-            case .watchOS: "9.0"
-            case .visionOS: "1.0"
-            case .driverKit: "21.0"
-            }
-        }
     }
 }
 
@@ -72,18 +54,34 @@ extension SwiftPM {
         /// The project's deployment target per platform.
         package let project: Floors
 
-        package init(project: Floors) {
+        /// The oldest version the installed SDK builds each platform for, for the
+        /// platforms something asked about.
+        package let sdk: Floors
+
+        /// The macOS release each Mac Catalyst (iOS) version is, as the SDK's
+        /// `VersionMap.iOSMac_macOS` says. Empty until something loaded it.
+        package let catalystMacOS: [String: String]
+
+        package init(project: Floors, sdk: Floors = [:], catalystMacOS: [String: String] = [:]) {
             self.project = project
+            self.sdk = sdk
+            self.catalystMacOS = catalystMacOS
         }
 
-        /// What the package requires: its own declaration, or the oldest version
-        /// SwiftPM builds that platform for.
+        /// What the package requires: its own declaration, else what the project
+        /// builds the platform for, else the oldest version the SDK supports.
+        /// `nil` only when none of them is known.
         package func required(_ package: Package, platform: ApplePlatform) -> String? {
-            if let declared = package.manifest.platforms.first(where: { $0.apple == platform }) {
-                return declared.version
+            if
+                let declared = package.manifest.platforms
+                    .first(where: { $0.apple == platform })?
+                    .version,
+                !declared.isEmpty
+            {
+                return declared
             }
 
-            return platform.swiftPMFloor
+            return project[platform] ?? sdk[platform]
         }
 
         /// The platforms where the package asks for more than the project provides.

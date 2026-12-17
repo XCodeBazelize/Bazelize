@@ -65,25 +65,6 @@ pull request #230。
 
 pull request #233。
 
-### D4. 待決定：部署版本在多個地方各自決定
-
-bundle rule 讀各 target 自己的設定；`config.bazelrc` 取 target 中最高的版本
-（`Bazel+BazelRC.swift:61-82`）；SwiftPM 取最低的，沒有時透過 `vtool` 讀 `XCTest` 向
-SDK 詢問（`SwiftPM+DeploymentLoader.swift:106-131`）；沒宣告 `platforms:` 的 package
-用寫死的表（`Sources/SwiftPM/SwiftPM+Deployment.swift:35-44`）；asset symbols 退回自己
-的常數（`Codegen+AssetSymbols.swift:65-68`）。
-
-已同意：由一個 resolver 回答所有呼叫者，順序是「使用者給的值，再來是 Xcode 專案設定，
-最後是 SDK」；SDK 的值讀自 `SDKSettings.plist`
-（`SupportedTargets.<sdk>.MinimumDeploymentTarget`），取代寫死的表。生成的 workspace
-可能用比生成時更舊的 Xcode 建置，因此寫進去的值也必須在那裡成立。
-
-待決定：使用者如何給值。Bazel 自己的 `--ios_minimum_os`（寫在 `user.bazelrc` 或命令列）
-只影響單獨建置的 library；bundle rule 的 `minimum_os_version` 會透過 rules_apple 的
-transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-551`）。同樣
-待決定：專案沒設定時用 SDK 的最低版本還是預設版本，以及使用者的值是覆蓋所有 target 還是
-只拉高較低的。
-
 ### D7. 待決定：各平台的 rule factory
 
 同一平台內有些 factory 完全相同（`ios_framework` 與 `ios_static_framework`）；跨平台的
@@ -111,3 +92,10 @@ Bazel 9 的 `MODULE.bazel` `flag_alias()` 讓 `--mode=Debug` 代表 `--//:mode=D
 Bazel 9.4.0rc1 新增：building without the bytes 時，file-write action 的輸出留在 remote
 或 disk cache。9.4 之前沒有這個旗標，寫了會讓每個指令失敗。等 9.4 正式發布並依 E1 的流程
 升級後再評估：有 remote cache 時自動寫入、提供成 cache 選項，或交給 `user.bazelrc`。
+
+### E6. README 的依賴 pins 已過時 — [#270](https://github.com/XCodeBazelize/Bazelize/issues/270)
+
+README 的現行版本段落仍寫 rules_swift 4.4.0、apple_support 2.13.0，但生成 catalog
+與 `docs/Versions.md` 已釘住 4.5.0、2.14.0。讓 README 引用既有版本紀錄，避免 catalog
+更新還要維護第二份清單；特定 release 的說明保留為歷史功能註記。
+

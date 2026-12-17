@@ -87,14 +87,18 @@ struct PackageDeploymentTests {
     }
 
     @Test
-    func undeclaredPlatformFallsBackToWhatSwiftPMBuilds() {
-        let deployment = SwiftPM.Deployment(project: [.iOS: "14.0"])
-        let declared = package(platforms: [("macos", "13.0")])
+    func requirementIsDeclarationThenProjectThenSDK() {
+        let deployment = SwiftPM.Deployment(
+            project: [.iOS: "14.0"],
+            sdk: [.iOS: "12.0", .tvOS: "13.0", .macOS: "12.0"])
+        let declared = package(platforms: [("macos", "13.0"), ("tvos", "")])
 
-        /// The package says nothing about iOS, so SwiftPM's own floor for the
-        /// platform is what it would be built at.
-        #expect(deployment.required(declared, platform: .iOS) == SwiftPM.ApplePlatform.iOS.swiftPMFloor)
         #expect(deployment.required(declared, platform: .macOS) == "13.0")
+        /// An undeclared package follows the project where it has a version.
+        #expect(deployment.required(declared, platform: .iOS) == "14.0")
+        /// An empty declaration declares nothing.
+        #expect(deployment.required(declared, platform: .tvOS) == "13.0")
+        #expect(deployment.required(declared, platform: .watchOS) == nil)
     }
 
     @Test

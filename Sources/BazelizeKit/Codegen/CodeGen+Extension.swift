@@ -44,7 +44,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -74,7 +74,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -101,7 +101,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 sticker_assets: catalogs.isEmpty ? nil : Starlark.glob(catalogs),
                 strings: .build {
                     if !allStrings.isEmpty {
@@ -128,7 +128,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -156,7 +156,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -186,7 +186,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -212,7 +212,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.tvOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .tvOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },

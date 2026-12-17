@@ -36,7 +36,7 @@ extension Target {
     func generateCode(_ kit: Kit) throws -> String {
         let builder = CodeBuilder()
         generateIntentLibraries(builder, kit)
-        generateAssetSymbols(builder, kit)
+        try generateAssetSymbols(builder, kit)
         generateStringSymbols(builder, kit)
         generateCopiedResourceGroup(builder, kit)
         generateLibrary(builder, kit)
@@ -88,7 +88,7 @@ extension Target {
         case .staticLibrary:
             generateStaticLibrary(builder, kit)
         case .unitTestBundle:
-            generateUnitTest(builder, kit)
+            try generateUnitTest(builder, kit)
         case .uiTestBundle:
             generateUITest(builder, kit)
         default:
