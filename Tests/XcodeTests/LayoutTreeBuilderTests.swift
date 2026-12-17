@@ -150,6 +150,10 @@ struct LayoutTreeBuilderTests {
         let prebuiltBuild = try String(contentsOfFile: (output + "Prebuilt/BUILD").string, encoding: .utf8)
         #expect(prebuiltBuild.contains("apple_dynamic_xcframework_import("))
         #expect(prebuiltBuild.contains(#"name = "SVProgressHUD""#))
+        #expect(prebuiltBuild.contains("apple_static_framework_import("))
+        #expect(prebuiltBuild.contains(#"name = "StaticPlain""#))
+        #expect(prebuiltBuild.contains("apple_static_xcframework_import("))
+        #expect(prebuiltBuild.contains(#"name = "StaticPacked""#))
 
         let module = try String(contentsOfFile: (output + "MODULE.bazel").string, encoding: .utf8)
         #expect(module.contains("rules_apple"))

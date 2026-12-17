@@ -24,10 +24,11 @@ test:
 	swift test
 
 # The snapshot tests read fixture/iOS/Example.xcodeproj, which Tuist generates and
-# Git ignores. These are the two commands CI runs; repeat them after Project.swift
-# changes.
+# Git ignores. CI uses this target to prepare the binaries and project; repeat it
+# after Project.swift or the prebuilt fixture sources change.
 .PHONY: fixture
 fixture:
+	python3 .github/scripts/prepare-static-prebuilt-fixture.py
 	tuist generate --path fixture/iOS --no-open
 	python3 .github/scripts/prepare-xcode-fixture.py
 
