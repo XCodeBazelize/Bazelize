@@ -296,7 +296,7 @@ extension Kit {
     }
 
     private final func generatePrebuiltBuild() throws {
-        prebuilt.setup(self)
+        try prebuilt.setup(self)
         try prebuilt.path.parent().mkpath()
         try prebuilt.write()
 

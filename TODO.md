@@ -63,6 +63,15 @@ Draft pull request #228 drops the `module()` call. It stays a draft until
 rules_apple ships the visionOS constraint fix in A11 and the change is verified
 again on that release.
 
+### A17. Xcode toolchain variables remain in linker flags — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
+
+`OTHER_LDFLAGS` can reach the generated rule as
+`-L$$(DT_TOOLCHAIN_DIR)/usr/lib/swift/macosx`. The static prebuilt fixture builds
+and prints `42`, but ld warns that the literal search path does not exist.
+Resolve supported build-setting and toolchain references before Bazel escaping,
+preserve literal dollar signs in symbols, and report references that remain
+unresolved. The issue records the runnable acceptance criteria.
+
 ## D. Code organisation
 
 ### D2. Rebuilding generator-owned directories swallows errors — #229
@@ -103,14 +112,6 @@ Within a platform some factories are identical (`ios_framework` and
 rules_apple's rules do (`tvos_static_framework` has no `families`, `hdrs`,
 `strings`; `ios_application` takes 19 parameters, `tvos_application` 10). Whether
 an attribute is missing by design or by omission is not visible from the code.
-
-### D9. A static prebuilt framework is imported as dynamic — #244
-
-`Bazel+PrebuiltBUILD.swift` chooses `apple_dynamic_framework_import` and
-`apple_dynamic_xcframework_import` by extension alone, while the SwiftPM side
-reads the Mach-O header (`SwiftPM+Binary.swift:205-250`). Decided: share that
-check, and emit `apple_static_framework_import` and
-`apple_static_xcframework_import` for static binaries.
 
 ## E. Bazel currency
 
