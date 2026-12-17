@@ -17,7 +17,13 @@ extension Target {
     /// attribute, so the default has to be stated.
     var deviceFamilies: [String]? {
         if let declared = prefer(\.platform.deviceFamily), !declared.isEmpty {
-            return declared.map(\.code)
+            let sdk = platformSDK
+            return declared.compactMap { family in
+                if sdk == .iOS || sdk == .auto {
+                    return family == .iphone || family == .ipad ? family.code : nil
+                }
+                return family.code
+            }
         }
 
         return platformSDK == .iOS ? [Xcode.DeviceFamily.iphone.code, Xcode.DeviceFamily.ipad.code] : nil

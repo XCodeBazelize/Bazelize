@@ -255,6 +255,10 @@ enum Attr {
         value.map { "extension" => $0 }
     }
 
+    static func extension_safe(_ value: Bool?) -> Starlark.Statement.Argument? {
+        value.map { "extension_safe" => $0 }
+    }
+
     static func extensions(_ value: [Starlark.Label]?) -> Starlark.Statement.Argument? {
         value.map { "extensions" => $0 }
     }

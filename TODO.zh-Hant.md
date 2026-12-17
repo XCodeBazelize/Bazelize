@@ -84,13 +84,6 @@ transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-5
 待決定：專案沒設定時用 SDK 的最低版本還是預設版本，以及使用者的值是覆蓋所有 target 還是
 只拉高較低的。
 
-### D7. 待決定：各平台的 rule factory
-
-同一平台內有些 factory 完全相同（`ios_framework` 與 `ios_static_framework`）；跨平台的
-屬性清單則不同，與 rules_apple 的 rule 一致（`tvos_static_framework` 沒有
-`families`、`hdrs`、`strings`；`ios_application` 有 19 個參數，`tvos_application` 10
-個）。從程式看不出某個屬性是刻意不放還是漏掉。
-
 ### D9. 靜態的預建 framework 被當成動態匯入 — #244
 
 `Bazel+PrebuiltBUILD.swift` 只看副檔名選擇 `apple_dynamic_framework_import` 與

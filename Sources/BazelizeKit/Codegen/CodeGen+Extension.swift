@@ -38,7 +38,10 @@ extension Target {
                     ":\(name)_library"
                     linkedFrameworks(project: kit.project)
                 },
+                entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -151,6 +154,7 @@ extension Target {
                 },
                 entitlements: entitlementsLabel(project: kit.project),
                 frameworks: embeddedFrameworks(project: kit.project),
+                families: deviceFamilies,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -181,6 +185,7 @@ extension Target {
                 },
                 entitlements: entitlementsLabel(project: kit.project),
                 families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -207,6 +212,9 @@ extension Target {
                     ":\(name)_library"
                     frameworks
                 },
+                entitlements: entitlementsLabel(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
