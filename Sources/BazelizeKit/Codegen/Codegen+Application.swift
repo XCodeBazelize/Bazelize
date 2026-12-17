@@ -6,7 +6,7 @@ extension Target {
         switch platformSDK {
         case .iOS:
             if !isMacCatalystOnly { buildIOS(builder, kit) }
-            generateCatalystApplication(builder, kit)
+            try generateCatalystApplication(builder, kit)
             generateVisionApplication(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
@@ -38,7 +38,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 visibility: .public))
     }
 
@@ -64,7 +64,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.visionOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .visionOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -91,7 +91,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -127,7 +127,7 @@ extension Target {
                     plistDefault(kit)
                 },
                 // "launch_storyboard" => ":Base.lproj/LaunchScreen.storyboard"
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -159,7 +159,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -186,7 +186,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.tvOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .tvOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -217,7 +217,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -255,7 +255,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -299,7 +299,7 @@ extension Target {
                     plistDefault(kit)
                     ":plist_container"
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -344,7 +344,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },

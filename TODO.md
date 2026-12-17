@@ -73,29 +73,6 @@ Pull request #230.
 
 Pull request #233.
 
-### D4. Undecided: deployment versions are resolved in several places
-
-Bundle rules read each target's own setting; `config.bazelrc` takes the highest
-version among targets (`Bazel+BazelRC.swift:61-82`); SwiftPM takes the lowest and
-otherwise asks the SDK through `vtool` on `XCTest`
-(`SwiftPM+DeploymentLoader.swift:106-131`); a package without `platforms:`
-uses a hard-coded table (`Sources/SwiftPM/SwiftPM+Deployment.swift:35-44`); asset
-symbols fall back to their own literals (`Codegen+AssetSymbols.swift:65-68`).
-
-Agreed: one resolver answers every caller, with the order "a value the user
-supplies, then the Xcode project's setting, then the SDK"; the SDK's value is
-read from `SDKSettings.plist` (`SupportedTargets.<sdk>.MinimumDeploymentTarget`),
-replacing the hard-coded table. Generated workspaces may be built with an older
-Xcode than the one that generated them, so a value written into them must hold
-there too.
-
-Undecided: how the user supplies a value. Bazel's own `--ios_minimum_os` (in
-`user.bazelrc` or on the command line) only reaches a library built on its own;
-a bundle rule's `minimum_os_version` replaces it through rules_apple's transition
-(`apple/internal/transition_support.bzl:434-454`, `:546-551`). Also undecided:
-the SDK's minimum or default version when the project sets none, and whether a
-user value overrides every target or only raises lower ones.
-
 ### D7. Undecided: per-platform rule factories
 
 Within a platform some factories are identical (`ios_framework` and
@@ -127,3 +104,12 @@ cache when building without the bytes. The flag does not exist before 9.4, where
 it fails every command. Revisit once 9.4 is released and adopted through E1's
 process: write it automatically with a remote cache, offer it as a cache option,
 or leave it to `user.bazelrc`.
+
+### E6. README lists stale dependency pins — [#270](https://github.com/XCodeBazelize/Bazelize/issues/270)
+
+The README's current-version paragraph still names rules_swift 4.4.0 and
+apple_support 2.13.0, while the generated catalogs and `docs/Versions.md` pin
+4.5.0 and 2.14.0. Link the README to the existing version record so catalog
+updates do not require maintaining a second list; preserve release-specific
+explanations as historical feature notes.
+
