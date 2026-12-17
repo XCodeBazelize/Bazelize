@@ -29,10 +29,15 @@ extension Rules.Apple.TVOS {
         /// Builds a `tvos_application` target.
         public static func tvos_application(
             name: String,
+            app_icons: Starlark.Value? = nil,
+            primary_app_icon: Starlark.Value? = nil,
             bundle_id: String? = nil,
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
+            entitlements: Starlark.Label? = nil,
             extensions: [Starlark.Label]? = nil,
+            families: [String]? = nil,
+            frameworks: [Starlark.Label]? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -42,10 +47,15 @@ extension Rules.Apple.TVOS {
         {
             Rules.Apple.TVOS.tvos_application.call {
                 Attr.name(name)
+                Attr.app_icons(app_icons)
+                Attr.primary_app_icon(primary_app_icon)
                 Attr.bundle_id(bundle_id)
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
+                Attr.entitlements(entitlements)
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
+                Attr.families(families)
+                if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -59,6 +69,9 @@ extension Rules.Apple.TVOS {
             bundle_id: String? = nil,
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
+            entitlements: Starlark.Label? = nil,
+            families: [String]? = nil,
+            frameworks: [Starlark.Label]? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -71,6 +84,9 @@ extension Rules.Apple.TVOS {
                 Attr.bundle_id(bundle_id)
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
+                Attr.entitlements(entitlements)
+                Attr.families(families)
+                if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -95,6 +111,34 @@ extension Rules.Apple.TVOS {
                 Attr.bundle_id(bundle_id)
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
+                Attr.infoplists(infoplists)
+                Attr.minimum_os_version(minimum_os_version)
+                Attr.resources(resources)
+                Attr.visibility(visibility)
+            }
+        }
+
+        /// A framework linked by a tvOS app or extension, including C and ObjC.
+        public static func tvos_framework(
+            name: String,
+            bundle_id: String? = nil,
+            deps: Starlark.Value? = nil,
+            extension_safe: Bool? = nil,
+            families: [String]? = nil,
+            hdrs: Starlark.Value? = nil,
+            infoplists: Starlark.Value? = nil,
+            minimum_os_version: String? = nil,
+            resources: Starlark.Value? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Apple.TVOS.tvos_framework.call {
+                Attr.name(name)
+                Attr.bundle_id(bundle_id)
+                Attr.deps(deps)
+                if let extension_safe { Attr.extension_safe(extension_safe) }
+                Attr.families(families)
+                Attr.hdrs(hdrs)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)

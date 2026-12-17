@@ -13,8 +13,8 @@ struct AppIconSelection {
     let primary: String
     /// Directory globs, in the order primary first, then alternates by name.
     let patterns: [String]
-    /// The primary is the only icon and an `.appiconset`: the rule needs nothing
-    /// beyond the attribute, as it never did.
+    /// The primary is the only icon and comes from a legacy asset catalog:
+    /// the rule needs no alternate-icon selector.
     let isLegacyPrimaryOnly: Bool
 
     var appIcons: Starlark.Value {
@@ -38,9 +38,9 @@ extension Target {
     ///   and, when `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS` is `YES`,
     ///   every other icon the target owns. Absent and explicitly empty or `NO` both
     ///   select none.
-    /// - macOS keeps the primary `.appiconset` alone: its rule takes neither `.icon`
-    ///   bundles nor alternates here.
-    func appIconSelection(project: borrowing Project) -> AppIconSelection? {
+    /// - macOS and watchOS keep the primary alone; their rules do not accept
+    ///   an alternate-icon selector.
+    func appIconSelection(project: borrowing Project, platform: SDK? = nil) -> AppIconSelection? {
         guard let primary = prefer(\.assetCatalog.appIconName) else { return nil }
 
         let workspace = Path(project.workspacePath)
@@ -48,9 +48,16 @@ extension Target {
             workspace + (label.delete(prefix: "Sources/") ?? label)
         }
 
-        let isMac = platformSDK == .macOS
+        let platform = platform ?? platformSDK
+        let supportsAlternates = platform == .auto || platform == .iOS || platform == .tvOS || platform == .visionOS
+        let supportsComposer = platform == .auto || platform == .iOS || platform == .macOS || platform == .watchOS
+        let catalogKind = switch platform {
+        case .tvOS: "brandassets"
+        case .visionOS: "solidimagestack"
+        default: "appiconset"
+        }
         var composerIcons: [String: String] = [:]
-        for label in resources where !isMac && label.hasSuffix(".icon") && onDisk(label).isDirectory {
+        for label in resources where supportsComposer && label.hasSuffix(".icon") && onDisk(label).isDirectory {
             let name = Path(label).lastComponentWithoutExtension
             if composerIcons[name] == nil { composerIcons[name] = label }
         }
@@ -58,14 +65,14 @@ extension Target {
         var catalogIcons: [String: [String]] = [:]
         for catalog in assets {
             let sets = (try? onDisk(catalog).children()) ?? []
-            for set in sets where set.extension == "appiconset" && set.isDirectory {
+            for set in sets where set.extension == catalogKind && set.isDirectory {
                 catalogIcons[set.lastComponentWithoutExtension, default: []].append(catalog)
             }
         }
 
         func patterns(for name: String) -> [String] {
             let composer = composerIcons[name].map { ["\($0)/**"] } ?? []
-            let legacy = (catalogIcons[name] ?? []).map { "\($0)/\(name).appiconset/**" }
+            let legacy = (catalogIcons[name] ?? []).map { "\($0)/\(name).\(catalogKind)/**" }
             return composer + legacy
         }
 
@@ -73,7 +80,7 @@ extension Target {
         guard !primaryPatterns.isEmpty else { return nil }
 
         var alternates: [String] = []
-        if !isMac {
+        if supportsAlternates {
             if prefer(\.assetCatalog.includeAllAppIconAssets) == true {
                 alternates += composerIcons.keys
                 alternates += catalogIcons.keys

@@ -96,14 +96,6 @@ a bundle rule's `minimum_os_version` replaces it through rules_apple's transitio
 the SDK's minimum or default version when the project sets none, and whether a
 user value overrides every target or only raises lower ones.
 
-### D7. Undecided: per-platform rule factories
-
-Within a platform some factories are identical (`ios_framework` and
-`ios_static_framework`); across platforms the attribute lists differ, as
-rules_apple's rules do (`tvos_static_framework` has no `families`, `hdrs`,
-`strings`; `ios_application` takes 19 parameters, `tvos_application` 10). Whether
-an attribute is missing by design or by omission is not visible from the code.
-
 ### D9. A static prebuilt framework is imported as dynamic — #244
 
 `Bazel+PrebuiltBUILD.swift` chooses `apple_dynamic_framework_import` and
