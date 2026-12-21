@@ -531,6 +531,11 @@ enum Attr {
         value.map { "stamp" => $0 }
     }
 
+    static func starlark_flag(_ value: String?) -> Starlark.Statement.Argument? {
+        value.map { "starlark_flag" => $0 }
+    }
+
+
     static func static_library(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
         value.map { "static_library" => $0 }
     }
