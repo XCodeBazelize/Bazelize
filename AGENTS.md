@@ -27,41 +27,29 @@ Install the local staged-content check with `make install-hooks`. It never
 rewrites the index or working tree. Do not run SwiftFormat in CI or as a build
 dependency. Preserve fixture compatibility with each manifest's Swift version.
 
-Prefer declarative path definitions. Initialize a path owned by an object in
-its initializer, or store the root and expose fixed derived paths as computed
-properties. This applies to tests too: avoid a temporary `destination` local
-whose only purpose is `root + "config/custom.yaml"`; give that location a named
-property on the fixture instead. Keep local values when they represent a real
-intermediate result or a runtime choice.
+Prefer declarative path definitions, in tests too. Initialize a path owned by an
+object in its initializer, or store the root and expose fixed derived paths as
+computed properties (`var foo: Path { root + "Foo" }`), rather than a temporary
+local whose only purpose is `root + "config/custom.yaml"`. Keep local values
+when they represent a real intermediate result or a runtime choice.
 
-```swift
-init(_ root: Path) {
-    path = root + "config.bazelrc"
-}
+Declare external command operations as purpose-named static methods in the
+`Commands` target, grouped by tool. Callers express intent, such as
+`Commands.xcrun.showSDK(sdk:)`, and receive a useful result type, such as
+`Path`, parsed values, or `Void`. Command methods own argument construction,
+working directories, output capture, and exit-status handling; use
+`async throws` for asynchronous operations that can fail. Do not build a full
+wrapper type or framework for every CLI.
 
-var foo: Path { root + "Foo" }
-```
-
-Declare external command operations as purpose-named static methods in
-extensions of an `enum Commands { }` namespace in the owning module. Callers
-should express intent, such as `Commands.showSDK(sdk:)`, and receive a useful
-result type, such as `Path`, parsed values, or `Void`, rather than assemble
-executable names and argument arrays at each callsite. Command methods own
-argument construction, working directories, output capture, and exit-status
-handling; use `async throws` for asynchronous operations that can fail.
-
-Swift child-process execution MUST consistently use `swift-subprocess`
+Swift child-process execution always uses `swift-subprocess`
 (`Subprocess.run`). Do not introduce parallel execution paths through
 `Foundation.Process`, hand-managed `Pipe` instances, or other process-launch
 APIs. Keep any shared execution helper behind the semantic command methods.
-Group operations in `Commands`; do not build a full wrapper type or framework
-for every CLI.
 
 A model that is plain data may be declared `~Copyable` when one owner holds it
-and everything else borrows it. `Xcode.Target` is the existing case: the
-`Project` that loaded it owns it, so its configurations, file lists, and
-dependencies are never duplicated. This is permission, not a requirement;
-models that are shared by value stay copyable.
+and everything else borrows it, as `Xcode.Project` and its `Xcode.Target`s are.
+This is permission, not a requirement; models that are shared by value stay
+copyable.
 
 ## Self-review
 
@@ -86,36 +74,27 @@ not against memory or earlier documents. Each answer cites evidence: a
 3. **Bazel currency.** Compare the versions pinned in
    `Sources/BazelizeKit/BazelDep/` with the latest stable releases using
    `make check-deps`. Run it and report the result when `.deps-check` is missing
-   or its recorded UTC date is more than seven days old. This read-only check
-   records its successful check date in the ignored `.deps-check`; an outdated
-   pin is a reminder, not an automatic upgrade or a failing exit status.
-   Read release notes before choosing an upgrade. `make update-repo-enums`
-   writes the catalogs directly to `Sources/BazelizeKit/BazelDep/` and records
-   the pins' publication dates in `docs/Versions.md`; that document changes only
-   when pins change. The emitted `.bazelversion` follows the newest stable
-   Bazel, never a release candidate. When a Bazel or ruleset release adds a
-   feature that replaces something Bazelize emits by hand, adopting it becomes
-   a `TODO.md` item with an issue.
+   or its recorded UTC date is more than seven days old. An outdated pin is a
+   reminder, not an automatic upgrade. Read release notes before choosing an
+   upgrade, then run `make update-repo-enums`; the README describes both
+   commands. The emitted `.bazelversion` follows the newest stable Bazel, never
+   a release candidate. When a Bazel or ruleset release adds a feature that
+   replaces something Bazelize emits by hand, adopting it becomes a `TODO.md`
+   item with an issue.
 
-## Issue language
+## Issue and pull request language
 
-Every issue this repository files carries both English and 中文, in that order,
-separated by `---`. Both halves say the same thing: the same problem, the same
-proposed direction, and the same acceptance criteria. A reader of either
-language gets the whole issue, never a summary of the other half.
+Every issue and pull request this repository opens carries both English and
+中文, in that order, separated by `---`. Both halves say the same thing: a reader
+of either language gets the whole text, never a summary of the other half.
 
-Each issue states what is observably wrong, the direction a fix would take, and
+An issue states what is observably wrong, the direction a fix would take, and
 the acceptance criteria that decide when it is done. An acceptance criterion
 names behavior that can be run, not the shape of the code that produces it.
 
-## Pull request language
-
-Every pull request this repository opens carries both English and 中文 in its
-title and its body, in that order. The title reads `English / 中文`; the body's
-two halves are separated by `---`. Both halves say the same thing: what changed
-and why, how it was verified, what was not verified, and the line that closes or
-references the issue (`Closes #44`, `Refs #44`). A reader of either language gets
-the whole description, never a summary of the other half.
+A pull request title reads `English / 中文`. Each half of its body says what
+changed and why, how it was verified, what was not verified, and the line that
+closes or references the issue (`Closes #44`, `Refs #44`).
 
 ## Generated workspace ownership
 
