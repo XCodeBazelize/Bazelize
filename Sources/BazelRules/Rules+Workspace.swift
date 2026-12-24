@@ -20,7 +20,7 @@ extension Rules {
                 .init("//tools:\(rawValue).bzl")
             case .swiftpm_resource_bundle, .swiftpm_resource_runfiles:
                 .init("//Packages:swiftpm_resource_bundle.bzl")
-            case .swiftpm_dynamic_library:
+            case .swiftpm_dynamic_library, .swiftpm_plugin_tools:
                 .init("//Packages:\(rawValue).bzl")
             }
         }
@@ -40,6 +40,9 @@ extension Rules {
         /// The facade of a dynamic library product: the modules of its targets for
         /// whoever compiles against it, and the dylib for whoever links it.
         case swiftpm_dynamic_library
+        /// The build tool plugins and their tools, built for the machine that
+        /// runs them.
+        case swiftpm_plugin_tools
     }
 }
 
@@ -192,6 +195,20 @@ extension Rules.Workspace {
                 Attr.deps(deps)
                 Attr.dylib(dylib)
                 Attr.tags(tags)
+                Attr.visibility(visibility)
+            }
+        }
+
+        /// The plugins `//:plugins` runs and the tools they run.
+        public static func swiftpm_plugin_tools(
+            name: String,
+            srcs: Starlark.Value,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Workspace.swiftpm_plugin_tools.call {
+                Attr.name(name)
+                Attr.srcs(srcs)
                 Attr.visibility(visibility)
             }
         }

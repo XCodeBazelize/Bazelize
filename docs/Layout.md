@@ -50,6 +50,7 @@ $Output/ <- Bazel Root
         BUILD
         swiftpm_resource_bundle.bzl
         swiftpm_dynamic_library.bzl
+        swiftpm_plugin_tools.bzl
         $Package1/
             BUILD
             Sources/

@@ -100,6 +100,7 @@ App/
     ├── BUILD                 # trait flags, config settings and their groups
     ├── swiftpm_resource_bundle.bzl   # materializes macOS resource bundle directories
     ├── swiftpm_dynamic_library.bzl   # rule behind a dynamic library product
+    ├── swiftpm_plugin_tools.bzl      # builds plugins and their tools for the host
     └── <PackageName>/
         ├── BUILD             # the rules for every target of that package
         ├── Generated/        # resource bundle accessors, module maps, plists
