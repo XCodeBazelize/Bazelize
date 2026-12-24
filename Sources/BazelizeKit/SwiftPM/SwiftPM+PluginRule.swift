@@ -209,7 +209,7 @@ extension SwiftPM.Generator {
         try packagesDirectory.root.mkpath()
         let group = CodeBuilder()
         group.call(
-            Rules.Builtin.Rule.filegroup(
+            Rules.Workspace.Rule.swiftpm_plugin_tools(
                 name: "plugins",
                 srcs: .build { binaries.map { Starlark.Label.named($0.label) } },
                 visibility: .public))

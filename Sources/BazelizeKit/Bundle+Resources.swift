@@ -32,4 +32,11 @@ extension Bundle {
     static var swiftpmDynamicLibrary: String {
         String(decoding: PackageResources.swiftpm_dynamic_library_bzl, as: UTF8.self)
     }
+
+    /// The Starlark rule written to `Packages/swiftpm_plugin_tools.bzl`: the
+    /// plugins `//:plugins` runs and their tools, built for the machine that
+    /// runs them rather than at the packages' deployment floor.
+    static var swiftpmPluginTools: String {
+        String(decoding: PackageResources.swiftpm_plugin_tools_bzl, as: UTF8.self)
+    }
 }

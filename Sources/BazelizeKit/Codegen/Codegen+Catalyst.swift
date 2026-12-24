@@ -1,6 +1,7 @@
 import BazelRules
 import Foundation
 import Starlark
+import SwiftPMLoader
 import Util
 import Xcode
 
@@ -16,30 +17,14 @@ extension Target {
         supportsMacCatalyst && prefer(\.platform.deviceFamily) == [.mac]
     }
 
-    /// The macOS release a Catalyst deployment target (an iOS version) is.
-    ///
-    /// Only the bundle's `LSMinimumSystemVersion` reads it: what the code is
-    /// compiled for is the iOS version in the `macabi` triple.
-    static func catalystMacOSVersion(iOS version: String) -> String {
-        let parts = version.split(separator: ".").map { Int($0) ?? 0 }
-        guard let major = parts.first else { return "10.15" }
-
-        let minor = parts.dropFirst().first ?? 0
-        switch major {
-        case ..<14: return "10.15"
-        case 14 ... 18: return "\(major - 3).\(minor)"
-        default: return "\(major).\(minor)"
-        }
-    }
-
     /// `<name>_maccatalyst`: the application built the way Catalyst builds an
     /// iOS one, next to the iOS rule.
     ///
     /// It is a `macos_application` over the target's own library, so it has
     /// the sources and resources the iOS rule has; what it cannot carry is what
     /// rules_apple only embeds in an iOS bundle.
-    func generateCatalystApplication(_ builder: CodeBuilder, _ kit: Kit) {
-        guard supportsMacCatalyst, let iOS = prefer(\.platform.iOS) else { return }
+    func generateCatalystApplication(_ builder: CodeBuilder, _ kit: Kit) throws {
+        guard supportsMacCatalyst, let iOS = kit.minimumOS(for: self, platform: .macCatalyst) else { return }
 
         let embedded = embeddedExtensions(project: kit.project) + embeddedFrameworks(project: kit.project)
         if !embedded.isEmpty {
@@ -67,7 +52,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: Self.catalystMacOSVersion(iOS: iOS),
+                minimum_os_version: try kit.deployment.catalystMacOSVersion(iOS: iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -87,8 +72,8 @@ extension Target {
     }
 
     /// `<name>_maccatalyst`: the unit test, run as a Catalyst process.
-    func generateCatalystUnitTest(_ builder: CodeBuilder, _: Kit) {
-        guard supportsMacCatalyst, let iOS = prefer(\.platform.iOS) else { return }
+    func generateCatalystUnitTest(_ builder: CodeBuilder, _ kit: Kit) throws {
+        guard supportsMacCatalyst, let iOS = kit.minimumOS(for: self, platform: .macCatalyst) else { return }
 
         let bundle = "\(name)_maccatalyst_bundle"
         builder.call(
@@ -97,7 +82,7 @@ extension Target {
                 deps: .build {
                     ":\(name)_library"
                 },
-                minimum_os_version: Self.catalystMacOSVersion(iOS: iOS),
+                minimum_os_version: try kit.deployment.catalystMacOSVersion(iOS: iOS),
                 tags: manual,
                 visibility: .private))
         builder.call(

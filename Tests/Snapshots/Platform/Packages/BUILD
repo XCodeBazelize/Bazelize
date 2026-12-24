@@ -1,6 +1,7 @@
 load("@bazel_skylib//lib:selects.bzl", "selects")
+load("//Packages:swiftpm_plugin_tools.bzl", "swiftpm_plugin_tools")
 
-filegroup(
+swiftpm_plugin_tools(
     name = "plugins",
     # srcs = None,
     visibility = [
