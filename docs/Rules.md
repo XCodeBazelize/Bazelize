@@ -5,10 +5,10 @@
       main rules such as `ios_application` / `ios_framework` / `macos_bundle`.
     * [frameworks](https://github.com/bazelbuild/rules_apple/blob/master/doc/frameworks.md)
         * prebuilt
-          `apple_dynamic_framework_import` (`.framework`)  
-          `apple_dynamic_xcframework_import` (`.xcframework` from `Xcode`)  
-          `apple_static_xcframework_import` (`SwiftPM` binary target)  
-          `apple_static_framework_import` (defined in `Rules.Apple`, but no generator emits it yet)
+          `apple_dynamic_framework_import` / `apple_static_framework_import` (`.framework` from Xcode)  
+          `apple_dynamic_xcframework_import` / `apple_static_xcframework_import` (`.xcframework` from Xcode or SwiftPM)  
+          The binary's archive or Mach-O header determines its linkage; static
+          imports link into the app instead of being embedded and signed.
     * [resources](https://github.com/bazelbuild/rules_apple/blob/master/doc/resources.md)
  * [rules_swift](https://github.com/bazelbuild/rules_swift/blob/master/doc/rules.md)
     * `swift_library` / `swift_library_group` / `swift_binary` / `swift_interop_hint`

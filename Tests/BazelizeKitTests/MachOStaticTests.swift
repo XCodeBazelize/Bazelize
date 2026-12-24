@@ -1,4 +1,5 @@
 import Foundation
+import PathKit
 import Testing
 @testable import BazelizeKit
 
@@ -26,7 +27,7 @@ struct MachOStaticTests {
     }
 
     private func isStatic(_ bytes: [UInt8], at offset: Int = 0) -> Bool {
-        SwiftPM.Generator.isStatic(binary: Data(bytes), offset: offset)
+        BinaryLinkage.isStatic(binary: Data(bytes), offset: offset)
     }
 
     @Test
@@ -88,5 +89,39 @@ struct MachOStaticTests {
     @Test(arguments: [[], [0x21], [0x21, 0x3C, 0x61], Array("hello world".utf8), Array("!<arch".utf8)] as [[UInt8]])
     func anythingElseIsNotStatic(bytes: [UInt8]) {
         #expect(!isStatic(bytes))
+    }
+
+    @Test(arguments: [false, true])
+    func frameworkContainersUseTheirBinaryLinkage(archive: Bool) throws {
+        let fixture = FrameworkFixture()
+        defer { try? fixture.root.delete() }
+        let bytes = archive
+            ? Data("!<arch>".utf8)
+            : Data(machO(magic: 0xCFFA_EDFE, fileType: dylib, littleEndian: true))
+        try fixture.framework.mkpath()
+        try fixture.xcframeworkSlice.mkpath()
+        try fixture.frameworkBinary.write(bytes)
+        try fixture.xcframeworkBinary.write(bytes)
+        #expect(try BinaryLinkage.isStatic(framework: fixture.framework) == archive)
+        #expect(try BinaryLinkage.isStatic(xcframework: fixture.xcframework) == archive)
+    }
+
+    @Test
+    func anUnreadableFrameworkBinaryReportsItsReadFailure() throws {
+        let fixture = FrameworkFixture()
+        defer { try? fixture.root.delete() }
+        try fixture.framework.mkpath()
+        #expect(throws: CocoaError.self) {
+            try BinaryLinkage.isStatic(framework: fixture.framework)
+        }
+    }
+
+    private struct FrameworkFixture {
+        let root = Path(NSTemporaryDirectory()) + UUID().uuidString
+        var framework: Path { root + "Library.framework" }
+        var frameworkBinary: Path { framework + "Library" }
+        var xcframework: Path { root + "Library.xcframework" }
+        var xcframeworkSlice: Path { xcframework + "macos-arm64/Library.framework" }
+        var xcframeworkBinary: Path { xcframeworkSlice + "Library" }
     }
 }

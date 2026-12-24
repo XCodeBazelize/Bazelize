@@ -1,6 +1,7 @@
 import ProjectDescription
 
 let deploymentTargets = DeploymentTargets.iOS("16.2")
+let macOSDeploymentTargets = DeploymentTargets.macOS("13.0")
 
 func settings(_ values: SettingsDictionary = [:]) -> Settings {
     .settings(
@@ -108,7 +109,7 @@ let project = Project(
             destinations: .macOS,
             product: .commandLineTool,
             bundleId: "com.bazel.PerFileFlags",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: nil,
             sources: [
                 .glob("PerFileFlags/main.m"),
@@ -125,7 +126,7 @@ let project = Project(
             destinations: .macOS,
             product: .commandLineTool,
             bundleId: "com.bazel.QuotedFlags",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: nil,
             sources: ["QuotedFlags/main.m"],
             dependencies: [.sdk(name: "Foundation", type: .framework)],
@@ -333,11 +334,24 @@ let project = Project(
             sources: ["WatchKinds/Extension/**/*.swift"],
             settings: settings(["APPLICATION_EXTENSION_API_ONLY": "YES"])),
         .target(
+            name: "StaticPrebuiltApp",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.StaticPrebuiltApp",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["StaticPrebuiltApp/**/*.swift"],
+            dependencies: [
+                .framework(path: "StaticPrebuilt/StaticPlain.framework"),
+                .xcframework(path: "StaticPrebuilt/StaticPacked.xcframework"),
+            ],
+            settings: settings()),
+        .target(
             name: "ResourceBundleApp",
             destinations: .macOS,
             product: .app,
             bundleId: "com.bazel.ResourceBundleApp",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: .extendingDefault(with: [:]),
             sources: ["ResourceBundleApp/**/*.swift"],
             dependencies: [.package(product: "ProbeLibraries")],
@@ -347,7 +361,7 @@ let project = Project(
             destinations: .macOS,
             product: .bundle,
             bundleId: "com.bazel.MacBundle",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: .extendingDefault(with: [:]),
             sources: ["MacBundle/**/*.swift"],
             resources: [.folderReference(path: "MacBundle/Resources")],
@@ -357,7 +371,7 @@ let project = Project(
             destinations: .macOS,
             product: .unitTests,
             bundleId: "com.bazel.MacBundleTests",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: .extendingDefault(with: [:]),
             sources: ["MacBundleTests/**/*.swift"],
             settings: settings()),

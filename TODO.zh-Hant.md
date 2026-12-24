@@ -55,6 +55,20 @@ target 都擷取」的規則。
 draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
 等的 visionOS constraint 修正，並在該版本上重新驗證。
 
+### A17. Linker flag 殘留 Xcode toolchain 變數 — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
+
+`OTHER_LDFLAGS` 可能以 `-L$$(DT_TOOLCHAIN_DIR)/usr/lib/swift/macosx` 傳入產生的
+rule。靜態預建 fixture 可建置並輸出 `42`，但 ld 會警告該字面值搜尋路徑不存在。
+在為 Bazel 跳脫前解析可支援的 build-setting 與 toolchain 引用，保留 symbol 中的
+字面值 dollar sign，並回報仍無法解析的引用。可執行的驗收條件已記錄於 issue。
+
+### A18. 依 configuration 而異的 build setting 被壓成單一值 — [#275](https://github.com/XCodeBazelize/Bazelize/issues/275)
+
+`OTHER_CFLAGS[config=Debug]` 與 `[config=Release]` 這類設定，在產生的 rule 中只剩一個值，
+也沒有任何產生的 target 對 `//:Debug` 或 `//:Release` 做 select。`--mode`、`--config`、
+`--//:mode` 都會設定 `//:mode`，但都不會改變 compiler 或 linker 輸入。應將不同的值以對
+configuration setting 的 `select()` 輸出；可執行的驗收條件已記錄於 issue。
+
 ## D. 程式組織
 
 ### D2. 重建產生器擁有的目錄時吞掉錯誤 — #229
@@ -72,20 +86,7 @@ pull request #233。
 `families`、`hdrs`、`strings`；`ios_application` 有 19 個參數，`tvos_application` 10
 個）。從程式看不出某個屬性是刻意不放還是漏掉。
 
-### D9. 靜態的預建 framework 被當成動態匯入 — #244
-
-`Bazel+PrebuiltBUILD.swift` 只看副檔名選擇 `apple_dynamic_framework_import` 與
-`apple_dynamic_xcframework_import`，SwiftPM 那邊則會讀 Mach-O header
-（`SwiftPM+Binary.swift:205-250`）。已決定：共用這個判斷，靜態 binary 改用
-`apple_static_framework_import` 與 `apple_static_xcframework_import`。
-
 ## E. Bazel 版本跟進
-
-### E3. 以 `--mode=` 作為 build mode 的別名 — #248
-
-Bazel 9 的 `MODULE.bazel` `flag_alias()` 讓 `--mode=Debug` 代表 `--//:mode=Debug`
-（`Bazel+RootBuild.swift`、`Bazel+BazelRC.swift:35`）。已決定：在既有的
-`--config=<name>` 寫法之外加上它。
 
 ### E5. 待實驗：`--file_write_strategy=remote`
 
