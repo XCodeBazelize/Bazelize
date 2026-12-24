@@ -120,12 +120,15 @@ extension Bazel {
             }
         }
 
+        /// Ordered by file name: targets come out of XcodeProj's object
+        /// dictionary in no fixed order, so their order cannot decide the output.
         private func unique(_ files: [Xcode.File]) -> [Xcode.File] {
             var seen = Set<String>()
             return files.filter { file in
                 guard let path = file.path, !path.isEmpty else { return false }
                 return seen.insert(path).inserted
             }
+            .sorted { Path($0.path ?? "").lastComponent < Path($1.path ?? "").lastComponent }
         }
     }
 }

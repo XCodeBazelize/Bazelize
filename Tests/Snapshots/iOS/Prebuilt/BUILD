@@ -12,16 +12,6 @@ apple_static_framework_import(
     ],
 )
 
-apple_static_xcframework_import(
-    name = "StaticPacked",
-    visibility = [
-        "//visibility:public",
-    ],
-    xcframework_imports = glob([
-        "StaticPacked.xcframework/**",
-    ]),
-)
-
 apple_dynamic_xcframework_import(
     name = "SVProgressHUD",
     visibility = [
@@ -29,5 +19,15 @@ apple_dynamic_xcframework_import(
     ],
     xcframework_imports = glob([
         "SVProgressHUD.xcframework/**",
+    ]),
+)
+
+apple_static_xcframework_import(
+    name = "StaticPacked",
+    visibility = [
+        "//visibility:public",
+    ],
+    xcframework_imports = glob([
+        "StaticPacked.xcframework/**",
     ]),
 )
