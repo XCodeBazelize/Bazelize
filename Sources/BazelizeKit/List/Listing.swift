@@ -14,10 +14,10 @@ import Foundation
 ///
 /// Configuration files are read after generation, and trait state comes from
 /// the same resolved workspace that generated the package rules.
-enum Listing {
+public enum Listing {
     /// The configurations this workspace defines, and what every build gets
     /// whether it names one or not.
-    static func config(output: Path) throws -> String {
+    public static func config(output: Path) throws -> String {
         let rc = try configurations(in: output)
 
         var lines: [String] = []
@@ -25,6 +25,13 @@ enum Listing {
             lines.append("This workspace defines no --config.")
         } else {
             lines.append("Configurations of this workspace, as `--config=<name>`:")
+            if
+                rc.configs.values.contains(where: { flags in
+                    flags.contains { $0.hasPrefix("build: --//:mode=") }
+                })
+            {
+                lines.append("Xcode configurations also accept --mode=<name> or --//:mode=<name>.")
+            }
             lines.append("")
             for name in rc.configs.keys.sorted() {
                 lines.append("  \(name)")

@@ -154,6 +154,8 @@ struct LayoutTreeBuilderTests {
         let module = try String(contentsOfFile: (output + "MODULE.bazel").string, encoding: .utf8)
         #expect(module.contains("rules_apple"))
         #expect(module.contains("rules_swift"))
+        #expect(module.contains("flag_alias("))
+        #expect(module.contains(#"starlark_flag = "//:mode""#))
         /// The packages are targets of this workspace, so nothing declares a
         /// generator for them.
         #expect(!module.contains("rules_swift_package_manager"))

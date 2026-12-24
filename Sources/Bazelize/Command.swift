@@ -25,6 +25,7 @@ struct Command: AsyncParsableCommand {
             GenerateCommand.self,
             ConfigCommand.self,
             DumpCommand.self,
+            ListCommand.self,
         ],
         defaultSubcommand: GenerateCommand.self)
 }
@@ -164,5 +165,24 @@ struct DumpCommand: AsyncParsableCommand {
         }
 
         print(try dump.jsonString())
+    }
+}
+
+// MARK: - ListCommand
+
+struct ListCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "list",
+        abstract: "List a generated workspace's build configurations and flags.")
+
+    @Option(name: .long, help: "Generated workspace directory (defaults to the current directory).")
+    var input = "."
+
+    func run() throws {
+        let output = Path.current + input
+        guard (output + "MODULE.bazel").isFile, (output + ".bazelrc").isFile else {
+            throw ValidationError("No generated workspace at \(output). Generate it first or pass --input <workspace>.")
+        }
+        print(try Listing.config(output: output))
     }
 }
