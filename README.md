@@ -45,8 +45,9 @@ bazelize --input path/to/Package.swift --output App
 ```
 
 `generate` is the default subcommand, so `bazelize generate --input … --output
-…` is the same command written out. `bazelize config init` and `bazelize dump`
-are the other two.
+…` is the same command written out. `bazelize config init` creates configuration,
+`bazelize dump` inspects parsed Xcode input, and `bazelize list --input App` lists
+an existing generated workspace's build configurations and flags.
 
 A package whose targets use a build tool plugin has its plugins run at the end
 of generation, with the `//:plugins` target the run writes:
@@ -281,10 +282,12 @@ compare the products and do not observe them at runtime. The controlled app uses
 explicit asset-symbol and accent-color settings so its inputs do not depend on
 Xcode defaults. Both project-format lanes build this app as well.
 
-After Tuist generation, CI runs `python3 .github/scripts/prepare-xcode-fixture.py`
-to make implicit empty copy-phase destinations explicit. Xcode 27.2's native
-JSON converter requires that field for the extension embed phase; the script
-preserves the traditional project format and the remaining properties.
+CI runs `make fixture`, which builds the static prebuilt framework fixtures from
+their C sources before Tuist generates the project. After generation,
+`python3 .github/scripts/prepare-xcode-fixture.py` makes implicit empty copy-phase
+destinations explicit. Xcode 27.2's native JSON converter requires that field for
+the extension embed phase; the script preserves the traditional project format
+and the remaining properties.
 
 This proves the packaging of the products, not their startup. It does not launch
 them, send a push notification to execute the notification service, or validate
@@ -608,10 +611,29 @@ config_setting(
 )
 ```
 
-`config.bazelrc` names each one, and the generated `.bazelrc` imports it, so a
-configuration is selected by name:
+`config.bazelrc` names each one, and the generated `.bazelrc` imports it.
+When the project has configurations, `MODULE.bazel` defines the `mode` flag alias,
+so these forms select the same configuration:
 
 ```sh
+bazel build --mode=Debug //Targets/Example
 bazel build --config=Debug //Targets/Example
-bazel build --//:mode=Debug //Targets/Example   # the same thing, spelled out
+bazel build --//:mode=Debug //Targets/Example
 ```
+
+Selecting a configuration sets `//:mode`. Build settings whose values differ
+between configurations, such as `OTHER_CFLAGS[config=Release]`, are not yet
+translated per configuration
+([#275](https://github.com/XCodeBazelize/Bazelize/issues/275)).
+
+Run `bazelize list --input App` (or `bazelize list` inside the generated workspace)
+to list the available names. `bazel run //tools:list-config` also lists them.
+
+The generated module owns one `mode` alias. Do not add a second
+`flag_alias(name = "mode", ...)`: Bazel 9.3.3 fails with a duplicate-key error,
+even when both entries point to the same flag. An alias named after a native
+Bazel option still has its value checked by that option (`--compilation_mode=Release`
+is rejected), so do not name custom aliases after native options. A command-line
+`--flag_alias=mode=//:other` overrides the module alias for subsequent arguments
+only; put an override before `--mode=...`, or in `user.bazelrc`. The fully
+qualified `--//:mode=...` form always addresses the configuration flag directly.

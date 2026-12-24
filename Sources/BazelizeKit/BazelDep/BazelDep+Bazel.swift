@@ -1,8 +1,9 @@
 extension BazelDep {
     /// https://github.com/bazelbuild/bazel
     enum Bazel: String {
-        static let latest: Bazel = .v9_3_3
+        static let latest: Bazel = .v9_4_0
 
+        case v9_4_0 = "9.4.0"
         case v9_3_3 = "9.3.3"
         case v9_3_2 = "9.3.2"
         case v9_3_1 = "9.3.1"
