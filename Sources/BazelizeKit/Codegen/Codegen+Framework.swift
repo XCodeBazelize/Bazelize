@@ -37,7 +37,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                     if !allStrings.isEmpty { ":Strings" }
@@ -61,7 +61,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                     if !allStrings.isEmpty { ":Strings" }

@@ -234,6 +234,7 @@ not survive.
 │   ├── BUILD
 │   ├── swiftpm_resource_bundle.bzl
 │   ├── swiftpm_dynamic_library.bzl
+│   ├── swiftpm_plugin_tools.bzl
 │   └── <Package>
 │       ├── BUILD
 │       ├── Sources

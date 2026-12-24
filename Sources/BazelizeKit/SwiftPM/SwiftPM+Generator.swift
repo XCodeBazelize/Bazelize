@@ -9,7 +9,10 @@ import BazelRules
 import Foundation
 @preconcurrency import PathKit
 import Starlark
+import SwiftPMLoader
 import Util
+
+// MARK: - SwiftPM.Generator
 
 extension SwiftPM {
     /// Writes one `BUILD` per package under `Packages/`, plus the source tree it
@@ -22,12 +25,16 @@ extension SwiftPM {
         let output: Path
         let workspace: Workspace
 
-        let deployment: Deployment
+        /// What the packages are compiled at. It grows as rules ask for a
+        /// platform nothing else answered: the SDK is read when a rule needs
+        /// the version, not for every package.
+        private(set) var deployment: Deployment
 
         let packagesDirectory: Bazel.PackageDirectory
         let toolsDirectory: Bazel.PackageDirectory
         let resourceBundleRulePath: Path
         let dynamicLibraryRulePath: Path
+        let pluginToolsRulePath: Path
         let packageManifestPath: Path
         let pluginHostPath: Path
         let pluginScriptPath: Path
@@ -92,6 +99,7 @@ extension SwiftPM {
             toolsDirectory = Bazel.PackageDirectory(output + "tools")
             resourceBundleRulePath = packagesDirectory.root + "swiftpm_resource_bundle.bzl"
             dynamicLibraryRulePath = packagesDirectory.root + "swiftpm_dynamic_library.bzl"
+            pluginToolsRulePath = packagesDirectory.root + "swiftpm_plugin_tools.bzl"
             packageManifestPath = output + "Package.swift"
             pluginHostPath = output + "plugin-host.swift"
             pluginScriptPath = output + "plugins.sh"
@@ -118,6 +126,12 @@ extension SwiftPM {
                         && package.manifest.targets.contains { !$0.pluginUsages.isEmpty }
                 }
                 .map(\.directory)
+
+            /// The package under the tool is built for the host whatever it
+            /// declares, so macOS always has a version.
+            for package in workspace.packages where package.isRoot {
+                try await resolveSDKDefaults(for: [.macOS], in: package)
+            }
 
             try preparePackagesRoot()
 
@@ -239,6 +253,7 @@ extension SwiftPM {
             try packagesDirectory.root.mkpath()
             try resourceBundleRulePath.write(Bundle.swiftpmResourceBundle)
             try dynamicLibraryRulePath.write(Bundle.swiftpmDynamicLibrary)
+            try pluginToolsRulePath.write(Bundle.swiftpmPluginTools)
         }
 
         private func generate(_ package: Package) async throws {
@@ -299,7 +314,7 @@ extension SwiftPM {
                     at: root,
                     kind: kind)
 
-                let resources = try buildResources(
+                let resources = try await buildResources(
                     target,
                     in: package,
                     prefix: prefix,
@@ -325,7 +340,7 @@ extension SwiftPM {
                         resources: resources,
                         builder: builder)
                 case .test:
-                    try buildTest(
+                    try await buildTest(
                         target,
                         in: package,
                         prefix: prefix,
@@ -376,5 +391,32 @@ extension SwiftPM {
 
             try packageOutput.build.write(builder.build())
         }
+    }
+}
+
+extension SwiftPM.Generator {
+    /// Reads the SDK for the platforms no declaration, project target or earlier
+    /// read has a version for. Nothing is read when everything is known.
+    func resolveSDKDefaults(
+        for platforms: [SwiftPM.ApplePlatform],
+        in package: SwiftPM.Package)
+        async throws
+    {
+        let missing = Set(platforms.filter { deployment.required(package, platform: $0) == nil })
+        guard !missing.isEmpty else { return }
+
+        deployment = try await deployment.resolvingSDKDefaults(for: missing)
+    }
+
+    /// A version a rule needs, after `resolveSDKDefaults` made sure there is one.
+    func requiredDeployment(
+        _ platform: SwiftPM.ApplePlatform,
+        in package: SwiftPM.Package)
+        throws -> String
+    {
+        guard let version = deployment.required(package, platform: platform) else {
+            throw SDKMetadataError.missing(sdk: "\(package.directory) \(platform.rawValue)", key: "deployment target")
+        }
+        return version
     }
 }

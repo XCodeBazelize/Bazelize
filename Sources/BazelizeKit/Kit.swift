@@ -16,6 +16,7 @@ public final class Kit {
     let project: Project
     let outputRoot: Path
     let configuration: BazelizeConfiguration
+    let deployment: SwiftPM.Deployment
     private let sdkFrameworkNames: [String: Set<String>]
     private let cacheRCPath: Path
 
@@ -62,12 +63,17 @@ public final class Kit {
         outputRoot = outputPath ?? Path(project.workspacePath)
         cacheRCPath = outputRoot + "cache.bazelrc"
         sdkFrameworkNames = try await SDKFrameworks.load(project: project)
+        deployment = try await SwiftPM.Deployment.of(project)
 
         try await pluginSPM.loadPackageNames(projPath: projPath)
     }
 
     func availableFrameworks(for target: borrowing Target) -> Set<String> {
         sdkFrameworkNames[SDKFrameworks.sdkName(for: target.platformSDK)] ?? []
+    }
+
+    func minimumOS(for target: borrowing Target, platform: SwiftPM.ApplePlatform) -> String? {
+        deployment.minimumOS(for: target, platform: platform)
     }
 
     // MARK: Public
@@ -164,7 +170,6 @@ extension Kit {
         let locals = project.packages.local.map { local in
             project.workspaceRoot + local.relativePath
         }
-        let deployment = await SwiftPM.Deployment.of(project)
         let workspace = try await SwiftPM.loadWorkspace(
             output: outputRoot,
             root: project.packageRoot,
@@ -186,7 +191,8 @@ extension Kit {
         /// for more than it provides is reported rather than allowed to raise
         /// everything else. A package handed in directly has no project targets
         /// to read, and then the graph's own floor is the only answer there is.
-        try generateConfig(packages: project.targets.isEmpty ? generator.workspace.deploymentFloors : [:])
+        let packageFloors = generator.deployment.sdk.merging(generator.workspace.deploymentFloors) { _, declared in declared }
+        try generateConfig(packages: project.targets.isEmpty ? packageFloors : [:])
 
         let count = generator.workspace.packages.count
         Log.codeGenerate.info("Generate \(count, privacy: .public) Swift packages")
@@ -287,7 +293,7 @@ extension Kit {
     /// package has no project targets to read a deployment floor from, and the
     /// graph's own is what SwiftPM compiles it at.
     private final func generateConfig(packages: SwiftPM.Deployment.Floors) throws {
-        config.setup(project: project, packages: packages)
+        config.setup(project: project, packages: packages, deployment: deployment)
         try config.write()
         try rootRC.ensureImport()
 

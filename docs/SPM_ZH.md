@@ -91,6 +91,7 @@ App/
     ├── BUILD                 # trait flag、config_setting 與它們的 group
     ├── swiftpm_resource_bundle.bzl   # 將 macOS resource bundle 實體化為目錄
     ├── swiftpm_dynamic_library.bzl   # dynamic library product 背後的規則
+    ├── swiftpm_plugin_tools.bzl      # 以 host 設定建置 plugin 與其 tool
     └── <PackageName>/
         ├── BUILD             # 該 package 全部 target 的規則（我們產生）
         ├── Generated/        # resource bundle accessor、module map、plist

@@ -156,6 +156,21 @@ regeneration. Keep credentials out of shared configuration and version control.
 
 See [the configuration contract and v2 candidates](docs/Configuration.md).
 
+### Deployment targets
+
+Generated bundle rules follow each target's deployment setting in the Xcode
+project. When no version is set, Bazelize uses the installed SDK's
+`SupportedTargets.<sdk>.MinimumDeploymentTarget` from `SDKSettings.plist`;
+Mac Catalyst reads `SupportedTargets.iosmac` in the macOS SDK. The same resolver
+supplies asset symbols and SwiftPM package defaults. `config.bazelrc` keeps the
+highest target version per platform, while package compatibility uses the lowest.
+
+Bazel's `--ios_minimum_os` and sibling flags, whether passed on the command line
+or in `user.bazelrc`, affect a library built on its own. Application and other
+bundle rules replace those flags with their own `minimum_os_version`. To change
+an application's deployment target, change the Xcode project and generate again.
+Bazelize has no deployment-version override option.
+
 ---
 
 ## Bazel

@@ -2,6 +2,8 @@ import BazelRules
 import Foundation
 import PathKit
 import Starlark
+import SwiftPM
+import SwiftPMLoader
 import Xcode
 
 /// `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
@@ -20,7 +22,7 @@ extension Target {
         generatesAssetSymbols ? [.named(":\(Self.assetSymbolsTarget)")] : []
     }
 
-    func generateAssetSymbols(_ builder: CodeBuilder, _: Kit) {
+    func generateAssetSymbols(_ builder: CodeBuilder, _ kit: Kit) throws {
         guard generatesAssetSymbols else { return }
 
         builder.call(
@@ -28,7 +30,10 @@ extension Target {
                 name: Self.assetSymbolsTarget,
                 catalogs: Starlark.glob(assets.map { "\($0)/**" }),
                 bundle_id: assetSymbolsBundleID,
-                minimum_os_version: assetSymbolsMinimumOS,
+                minimum_os_version: try kit.deployment.requiredMinimumOS(
+                    for: self,
+                    named: name,
+                    platform: assetSymbolsOSPlatform),
                 platform: assetSymbolsPlatform,
                 visibility: .private))
     }
@@ -61,13 +66,13 @@ extension Target {
         }
     }
 
-    private var assetSymbolsMinimumOS: String {
+    private var assetSymbolsOSPlatform: SwiftPM.ApplePlatform {
         switch platformSDK {
-        case .macOS: return prefer(\.platform.macOS) ?? "11.0"
-        case .tvOS: return prefer(\.platform.tvOS) ?? "15.0"
-        case .watchOS: return prefer(\.platform.watchOS) ?? "8.0"
-        case .visionOS: return prefer(\.platform.visionOS) ?? "1.0"
-        default: return prefer(\.platform.iOS) ?? "15.0"
+        case .macOS: return .macOS
+        case .tvOS: return .tvOS
+        case .watchOS: return .watchOS
+        case .visionOS: return .visionOS
+        default: return .iOS
         }
     }
 }

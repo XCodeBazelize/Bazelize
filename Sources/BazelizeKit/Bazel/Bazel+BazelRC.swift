@@ -7,6 +7,9 @@
 
 import Foundation
 import PathKit
+import SwiftPM
+import SwiftPMLoader
+import Xcode
 
 // MARK: - Bazel.BazelRC
 
@@ -28,7 +31,8 @@ extension Bazel {
         mutating
         func setup(
             project: borrowing Project,
-            packages: SwiftPM.Deployment.Floors = [:])
+            packages: SwiftPM.Deployment.Floors = [:],
+            deployment: SwiftPM.Deployment)
         {
             let configs = project.config?.keys.map { $0 } ?? []
             let modes = configs.map { config in
@@ -36,7 +40,7 @@ extension Bazel {
             }.sorted()
 
             code = (Self.defaults
-                + Self.minimumOSFlags(project: project, packages: packages)
+                + Self.minimumOSFlags(project: project, packages: packages, deployment: deployment)
                 + modes).withNewLine
         }
 
@@ -64,20 +68,21 @@ extension Bazel {
         /// falls back to the SDK version without it.
         private static func minimumOSFlags(
             project: borrowing Project,
-            packages: SwiftPM.Deployment.Floors)
+            packages: SwiftPM.Deployment.Floors,
+            deployment: SwiftPM.Deployment)
             -> [String]
         {
-            let platforms: [(flag: String, platform: SwiftPM.ApplePlatform, keyPath: KeyPath<BuildSettings, String?>)] = [
-                ("ios_minimum_os", .iOS, \.platform.iOS),
-                ("macos_minimum_os", .macOS, \.platform.macOS),
-                ("tvos_minimum_os", .tvOS, \.platform.tvOS),
-                ("watchos_minimum_os", .watchOS, \.platform.watchOS),
-                ("minimum_os_version", .visionOS, \.platform.visionOS),
+            let platforms: [(flag: String, platform: SwiftPM.ApplePlatform)] = [
+                ("ios_minimum_os", .iOS),
+                ("macos_minimum_os", .macOS),
+                ("tvos_minimum_os", .tvOS),
+                ("watchos_minimum_os", .watchOS),
+                ("minimum_os_version", .visionOS),
             ]
 
             return platforms.compactMap { platform in
                 let versions = project.mapTargets { target in
-                    target.prefer(platform.keyPath)
+                    deployment.minimumOS(for: target, platform: platform.platform)
                 }.compactMap { $0 }
                 guard let highest = versions.max(by: Self.isOlder) ?? packages[platform.platform] else {
                     return nil
