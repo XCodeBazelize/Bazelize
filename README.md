@@ -282,10 +282,12 @@ compare the products and do not observe them at runtime. The controlled app uses
 explicit asset-symbol and accent-color settings so its inputs do not depend on
 Xcode defaults. Both project-format lanes build this app as well.
 
-After Tuist generation, CI runs `python3 .github/scripts/prepare-xcode-fixture.py`
-to make implicit empty copy-phase destinations explicit. Xcode 27.2's native
-JSON converter requires that field for the extension embed phase; the script
-preserves the traditional project format and the remaining properties.
+CI runs `make fixture`, which builds the static prebuilt framework fixtures from
+their C sources before Tuist generates the project. After generation,
+`python3 .github/scripts/prepare-xcode-fixture.py` makes implicit empty copy-phase
+destinations explicit. Xcode 27.2's native JSON converter requires that field for
+the extension embed phase; the script preserves the traditional project format
+and the remaining properties.
 
 This proves the packaging of the products, not their startup. It does not launch
 them, send a push notification to execute the notification service, or validate

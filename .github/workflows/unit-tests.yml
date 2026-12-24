@@ -23,9 +23,7 @@ jobs:
 
     # The snapshot tests read the generated fixture project.
     - name: Generate iOS fixture
-      run: |
-        tuist generate --path fixture/iOS --no-open
-        python3 .github/scripts/prepare-xcode-fixture.py
+      run: make fixture
 
     - name: SPM Cache
       uses: ./.github/actions/swift-cache
