@@ -21,7 +21,7 @@ public final class Kit {
 
     private lazy var layout = Bazel.Layout(output: outputRoot)
     lazy var version = Bazel.Version(outputRoot)
-    lazy var module = Bazel.Module(outputRoot)
+    lazy var module = Bazel.Module(outputRoot, hasConfigurations: project.config?.isEmpty == false)
     lazy var build = Bazel.RootBuild(outputRoot)
     lazy var config = Bazel.BazelRC(outputRoot)
     lazy var rootRC = Bazel.RootRC(outputRoot)

@@ -62,6 +62,13 @@ rule。靜態預建 fixture 可建置並輸出 `42`，但 ld 會警告該字面�
 在為 Bazel 跳脫前解析可支援的 build-setting 與 toolchain 引用，保留 symbol 中的
 字面值 dollar sign，並回報仍無法解析的引用。可執行的驗收條件已記錄於 issue。
 
+### A18. 依 configuration 而異的 build setting 被壓成單一值 — [#275](https://github.com/XCodeBazelize/Bazelize/issues/275)
+
+`OTHER_CFLAGS[config=Debug]` 與 `[config=Release]` 這類設定，在產生的 rule 中只剩一個值，
+也沒有任何產生的 target 對 `//:Debug` 或 `//:Release` 做 select。`--mode`、`--config`、
+`--//:mode` 都會設定 `//:mode`，但都不會改變 compiler 或 linker 輸入。應將不同的值以對
+configuration setting 的 `select()` 輸出；可執行的驗收條件已記錄於 issue。
+
 ## D. 程式組織
 
 ### D2. 重建產生器擁有的目錄時吞掉錯誤 — #229
@@ -99,12 +106,6 @@ transition 取代它（`apple/internal/transition_support.bzl:434-454`、`:546-5
 個）。從程式看不出某個屬性是刻意不放還是漏掉。
 
 ## E. Bazel 版本跟進
-
-### E3. 以 `--mode=` 作為 build mode 的別名 — #248
-
-Bazel 9 的 `MODULE.bazel` `flag_alias()` 讓 `--mode=Debug` 代表 `--//:mode=Debug`
-（`Bazel+RootBuild.swift`、`Bazel+BazelRC.swift:35`）。已決定：在既有的
-`--config=<name>` 寫法之外加上它。
 
 ### E5. 待實驗：`--file_write_strategy=remote`
 
