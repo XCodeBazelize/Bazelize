@@ -175,11 +175,13 @@ Bazelize has no deployment-version override option.
 
 ## Bazel
 
-Generated workspaces pin Bazel **9.3.3**, `rules_apple` **5.5.0**,
-`rules_swift` **4.4.0**, `apple_support` **2.13.0**, and `rules_cc` **0.2.30**.
-The Apple rules use the versioned bundle layout for macOS frameworks.
+Generated workspaces pin Bazel, `rules_apple`, `rules_swift`, `apple_support`,
+`rules_cc`, and the other modules they load at the versions listed in
+[Versions](docs/Versions.md). `make update-repo-enums` rewrites that table
+whenever a pin changes. The Apple rules use the versioned bundle layout for
+macOS frameworks.
 
-`rules_swift` 4.4.0 carries
+Since 4.4.0, `rules_swift` has carried
 [rules_swift#2015](https://github.com/bazelbuild/rules_swift/pull/2015), which
 keeps framework module maps discoverable through `-F` without adding their
 `Modules/` directories to `-I`, so Objective-C consumers of generated Swift

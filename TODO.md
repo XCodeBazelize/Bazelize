@@ -109,11 +109,3 @@ it fails every command. Revisit once 9.4 is released and adopted through E1's
 process: write it automatically with a remote cache, offer it as a cache option,
 or leave it to `user.bazelrc`.
 
-### E6. README lists stale dependency pins — [#270](https://github.com/XCodeBazelize/Bazelize/issues/270)
-
-The README's current-version paragraph still names rules_swift 4.4.0 and
-apple_support 2.13.0, while the generated catalogs and `docs/Versions.md` pin
-4.5.0 and 2.14.0. Link the README to the existing version record so catalog
-updates do not require maintaining a second list; preserve release-specific
-explanations as historical feature notes.
-
