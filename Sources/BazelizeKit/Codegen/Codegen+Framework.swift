@@ -83,7 +83,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.tvOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .tvOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                     if !allStrings.isEmpty { ":Strings" }
@@ -106,7 +106,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                     if !allStrings.isEmpty { ":Strings" }
