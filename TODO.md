@@ -46,17 +46,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A15. App Intents metadata is not generated — #240
-
-Nothing in `Sources` passes rules_apple's `app_intents`, so an app with
-`AppIntent` types ships without `Metadata.appintents`; IceCubesApp and Maccy are
-affected. rules_apple fails on a module that does not link AppIntents and accepts
-one module only, so Xcode's "every Swift target" rule cannot be copied.
-
-Decided: pass a target's own module when its sources `import AppIntents`, honour
-`LM_SKIP_METADATA_EXTRACTION`, and name targets whose intents live in a
-dependency library as a known limitation.
-
 ### A16. `MODULE.bazel` declares the module `example` — #226
 
 Draft pull request #228 drops the `module()` call. It stays a draft until
@@ -116,4 +105,17 @@ apple_support 2.13.0, while the generated catalogs and `docs/Versions.md` pin
 4.5.0 and 2.14.0. Link the README to the existing version record so catalog
 updates do not require maintaining a second list; preserve release-specific
 explanations as historical feature notes.
+
+### E7. Waiting on rules_apple: App Intents hints follow declarations, not imports — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
+
+rules_apple 5.5.0 fails a bundle whose hinted graph declares no intent: the
+metadata processor writes nothing (`skipping writing output`) and the wrapper
+then sorts a `version.json` that does not exist. It also fails an app whose only
+intents belong to a framework it embeds. So Bazelize hints only libraries whose
+syntax declares an intent, and leaves a graph without hints where rules_apple
+would reject it, naming it at the end of the run. A base protocol visible only
+in another module (a prebuilt binary, a module outside the SDK interface) leaves
+its conformances without metadata. Once a rules_apple release accepts a graph
+without intents, relax this to "a library that imports AppIntents carries a
+hint".
 

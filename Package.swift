@@ -28,6 +28,9 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
 
         .package(url: "https://github.com/swiftlang/swift-serialization", from: "0.0.1"),
+        /// Already in the graph through swift-serialization, and pinned to its
+        /// range: App Intents detection parses the project's Swift sources.
+        .package(url: "https://github.com/swiftlang/swift-syntax", "604.0.0"..<"700.0.0"),
     ],
     targets: [
         // Targets are the basic building blocks of a package. A target can define a module or a test suite.
@@ -82,6 +85,8 @@ let package = Package(
                 "Util",
                 "Starlark",
                 .product(name: "NewCodable", package: "swift-serialization"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
             ],
             resources: [
                 .embedInCode("Resources/apple_simulator_test.bzl"),
