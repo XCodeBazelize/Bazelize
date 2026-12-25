@@ -40,10 +40,6 @@ extension Bazel {
         }
 
         private func setup() {
-            builder.call(
-                Rules.Builtin.Rule.module(
-                    name: "example",
-                    version: "0.0.1"))
             builder.bazel_dep(
                 name: "bazel_skylib",
                 version: skylib.rawValue)

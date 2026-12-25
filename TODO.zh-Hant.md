@@ -50,11 +50,6 @@ target 都擷取」的規則。
 已決定：原始碼有 `import AppIntents` 的 target 才傳入它自己的 module，遵守
 `LM_SKIP_METADATA_EXTRACTION`，intent 位於依賴 library 的 target 列為已知限制並回報。
 
-### A16. `MODULE.bazel` 的 module 名稱是 `example` — #226
-
-draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
-等的 visionOS constraint 修正，並在該版本上重新驗證。
-
 ### A17. Linker flag 殘留 Xcode toolchain 變數 — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` 可能以 `-L$$(DT_TOOLCHAIN_DIR)/usr/lib/swift/macosx` 傳入產生的
