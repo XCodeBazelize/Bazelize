@@ -340,7 +340,7 @@ extension Target {
     /// no executable.
     var unsupportedDefaultPlistKeys: Set<PlistKey> {
         var keys: Set<PlistKey> = []
-        if productType == .commandLineTool {
+        if productType?.isCommandLineTool == true {
             keys.insert(.bundleExecutable)
         }
         /// `plisttool` substitutes `$(PRODUCT_BUNDLE_IDENTIFIER)` from the rule's

@@ -24,6 +24,7 @@ struct GeneratedWorkspaceSnapshotTests {
                 "config.bazelrc",
                 "Prebuilt/BUILD",
                 "Targets/Example/BUILD",
+                "Targets/HostTool/BUILD",
                 "Targets/MacBundle/BUILD",
                 "Targets/Framework1/BUILD",
                 "Targets/StaticFramework1/BUILD",

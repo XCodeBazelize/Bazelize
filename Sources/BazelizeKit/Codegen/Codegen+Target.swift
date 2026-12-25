@@ -81,7 +81,8 @@ extension Target {
         /// Xcode defines an Intents extension for watchOS only.
         case .intentsServiceExtension where platformSDK == .watchOS:
             try generateBundleProduct(builder, kit)
-        case .commandLineTool:
+        /// A host build tool runs on the machine that builds, which is a Mac.
+        case .commandLineTool, .hostBuildTool:
             generateCommandLineApplicationCode(builder, kit)
         case .framework, .staticFramework:
             try generateFrameworkProduct(builder, kit)
