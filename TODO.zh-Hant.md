@@ -69,13 +69,6 @@ pull request #230。
 
 pull request #233。
 
-### D7. 待決定：各平台的 rule factory
-
-同一平台內有些 factory 完全相同（`ios_framework` 與 `ios_static_framework`）；跨平台的
-屬性清單則不同，與 rules_apple 的 rule 一致（`tvos_static_framework` 沒有
-`families`、`hdrs`、`strings`；`ios_application` 有 19 個參數，`tvos_application` 10
-個）。從程式看不出某個屬性是刻意不放還是漏掉。
-
 ## E. Bazel 版本跟進
 
 ### E5. 待實驗：`--file_write_strategy=remote`
@@ -83,12 +76,6 @@ pull request #233。
 Bazel 9.4.0rc1 新增：building without the bytes 時，file-write action 的輸出留在 remote
 或 disk cache。9.4 之前沒有這個旗標，寫了會讓每個指令失敗。等 9.4 正式發布並依 E1 的流程
 升級後再評估：有 remote cache 時自動寫入、提供成 cache 選項，或交給 `user.bazelrc`。
-
-### E6. README 的依賴 pins 已過時 — [#270](https://github.com/XCodeBazelize/Bazelize/issues/270)
-
-README 的現行版本段落仍寫 rules_swift 4.4.0、apple_support 2.13.0，但生成 catalog
-與 `docs/Versions.md` 已釘住 4.5.0、2.14.0。讓 README 引用既有版本紀錄，避免 catalog
-更新還要維護第二份清單；特定 release 的說明保留為歷史功能註記。
 
 ### E7. 等 rules_apple：App Intents hint 依宣告而非 import 加上 — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
 

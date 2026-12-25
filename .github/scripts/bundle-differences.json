@@ -54,6 +54,8 @@
       "executable:Info.plist": "rules_apple archives the application plist as executable while Xcode records it as data",
       "executable:PkgInfo": "rules_apple archives package metadata as executable while Xcode records it as data",
       "executable:PlugIns/ProductProbeExtension.appex/Info.plist": "rules_apple archives the extension plist as executable while Xcode records it as data",
+      "extra:Frameworks/ProductProbeFramework.framework/Headers": "Xcode's Embed Frameworks phase sets RemoveHeadersOnCopy; rules_apple bundles a framework's hdrs and has no option to strip them when embedding",
+      "extra:Frameworks/ProductProbeFramework.framework/Headers/ProductProbeFramework.h": "Xcode's Embed Frameworks phase sets RemoveHeadersOnCopy; rules_apple bundles a framework's hdrs and has no option to strip them when embedding",
       "macho:Frameworks/ProductProbeFramework.framework/ProductProbeFramework:dependencies:extra:/System/Library/Frameworks/UIKit.framework/UIKit": "rules_apple's iOS framework links UIKit in addition to the frameworks selected by Xcode",
       "macho:Frameworks/ProductProbeFramework.framework/ProductProbeFramework:dependencies:extra:/usr/lib/libc++.1.dylib": "the generated framework links the C++ runtime in addition to Xcode's selected libraries",
       "macho:Frameworks/ProductProbeFramework.framework/ProductProbeFramework:exports:missing:_ProductProbeFrameworkVersionNumber": "Xcode's apple-generic versioning emits a version-number global; the generated framework does not emit that versioning source",

@@ -2,7 +2,10 @@
 
  * [rules_apple](https://github.com/bazelbuild/rules_apple/tree/master/doc)
     * [rules](https://github.com/bazelbuild/rules_apple/tree/master/doc) —
-      main rules such as `ios_application` / `ios_framework` / `macos_bundle`.
+      main rules such as `ios_application` / `macos_bundle`.
+      Dynamic framework targets use `ios_framework`, `macos_framework`,
+      `tvos_framework`, or `watchos_framework` for their platform, including
+      their public headers and localized strings.
     * [frameworks](https://github.com/bazelbuild/rules_apple/blob/master/doc/frameworks.md)
         * prebuilt
           `apple_dynamic_framework_import` / `apple_static_framework_import` (`.framework` from Xcode)  

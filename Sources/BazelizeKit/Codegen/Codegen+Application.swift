@@ -47,9 +47,12 @@ extension Target {
     /// A native visionOS application, or the visionOS variant of a multiplatform
     /// one, which `generateVisionApplication` names `<name>_visionos`.
     func buildVision(_ builder: CodeBuilder, _ kit: Kit, name ruleName: String) {
+        let icons = appIconSelection(project: kit.project, platform: .visionOS)
         builder.call(
             Rules.Apple.VisionOS.Rule.visionos_application(
                 name: ruleName,
+                app_icons: icons?.appIcons,
+                primary_app_icon: icons?.primaryAppIcon,
                 bundle_id: bundleIdentifier(project: kit.project),
                 bundle_name: ruleName == name ? nil : name,
                 deps: .build {
@@ -59,6 +62,7 @@ extension Target {
                 entitlements: entitlementsLabel(project: kit.project),
                 extensions: ruleName == name ? embeddedExtensions(project: kit.project) : nil,
                 frameworks: ruleName == name ? embeddedFrameworks(project: kit.project) : nil,
+                families: prefer(\.platform.deviceFamily)?.filter { $0 == .applevision }.map(\.code),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -80,12 +84,16 @@ extension Target {
         builder.call(
             Rules.Apple.WatchOS.Rule.watchos_application(
                 name: name,
+                app_icons: appIcons(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
                     ":\(name)_library"
                     linkedFrameworks(project: kit.project)
                 },
+                entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -154,6 +162,7 @@ extension Target {
                 entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
                 frameworks: embeddedFrameworks(project: kit.project),
+                families: deviceFamilies,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -172,15 +181,21 @@ extension Target {
     }
 
     private func buildTV(_ builder: CodeBuilder, _ kit: Kit) {
+        let icons = appIconSelection(project: kit.project)
         builder.call(
             Rules.Apple.TVOS.Rule.tvos_application(
                 name: name,
+                app_icons: icons?.appIcons,
+                primary_app_icon: icons?.primaryAppIcon,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
                     ":\(name)_library"
                     linkedFrameworks(project: kit.project)
                 },
+                entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -337,8 +352,12 @@ extension Target {
         builder.call(
             Rules.Apple.WatchOS.Rule.watchos_application(
                 name: name,
+                app_icons: appIcons(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),
+                entitlements: entitlementsLabel(project: kit.project),
                 extension: .named("//Targets/\(only):\(only)"),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
