@@ -12,7 +12,9 @@ or left to the user, are removed; their record is in git history and the issues.
 Item numbers are identifiers other documents and issues cite, so none is
 renumbered or reused, and gaps are expected. An item marked "to try" is an
 experiment: the pull request that settles it removes the item. An item marked
-"undecided" has no agreed direction yet, and therefore no issue.
+"undecided" has no agreed direction yet, and therefore no issue. An item marked
+"low priority" is recorded so it is not lost; it is picked up after the other
+items.
 
 ## A. Generator behaviour
 
@@ -80,6 +82,26 @@ generated rule as a single value, and no generated target selects on
 `//:mode`, but none changes compiler or linker input. Emit differing values as
 `select()` over the configuration settings; the issue records the runnable
 acceptance criteria.
+
+### A19. Low priority: an `.xcworkspace` is not an accepted input — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
+
+`--input` takes one `.xcodeproj` or one Swift package. The only workspace path
+`Sources` reads is the `Package.resolved` inside an `.xcodeproj`
+(`Plugin+SwiftPM.swift:191,201`), so an app whose projects are grouped in a
+workspace, with targets in one project depending on targets in another, cannot
+be converted in one run. Read the projects `contents.xcworkspacedata` lists,
+load each, and generate one workspace where cross-project dependencies resolve
+to labels; the issue records the runnable acceptance criteria.
+
+### A20. Low priority, undecided: derive the root module name from the project
+
+Since #228 dropped `module(name = "example")`, the root module is `<root>`. A
+name could come from the `.xcodeproj` name (an `.xcworkspace` name once A19
+lands) or `Package(name:)`, converted to Bazel's module-name rules (lowercase,
+legal characters, starting with a letter), left out when it collides with a
+`bazel_dep`, and written without a version; or `bazelize.yaml` could let the
+user name it. Only `bazel mod graph` shows the name today, so nothing is done
+until something needs it.
 
 ## D. Code organisation
 
