@@ -91,14 +91,6 @@ Pull request #230.
 
 Pull request #233.
 
-### D7. Undecided: per-platform rule factories
-
-Within a platform some factories are identical (`ios_framework` and
-`ios_static_framework`); across platforms the attribute lists differ, as
-rules_apple's rules do (`tvos_static_framework` has no `families`, `hdrs`,
-`strings`; `ios_application` takes 19 parameters, `tvos_application` 10). Whether
-an attribute is missing by design or by omission is not visible from the code.
-
 ## E. Bazel currency
 
 ### E5. To try: `--file_write_strategy=remote`

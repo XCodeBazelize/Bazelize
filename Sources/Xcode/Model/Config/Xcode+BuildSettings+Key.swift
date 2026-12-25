@@ -99,6 +99,7 @@ extension Xcode.BuildSettings {
         case otherLinkerFlags = "OTHER_LDFLAGS"
         case machOType = "MACH_O_TYPE"
         case bundleLoader = "BUNDLE_LOADER"
+        case applicationExtensionAPIOnly = "APPLICATION_EXTENSION_API_ONLY"
 
         // MARK: Testing
 

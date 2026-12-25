@@ -28,12 +28,15 @@ extension Rules.Apple.VisionOS {
         /// Builds a `visionos_application` target.
         public static func visionos_application(
             name: String,
+            app_icons: Starlark.Value? = nil,
+            primary_app_icon: Starlark.Value? = nil,
             bundle_id: String? = nil,
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
             entitlements: Starlark.Label? = nil,
             extensions: [Starlark.Label]? = nil,
             frameworks: [Starlark.Label]? = nil,
+            families: [String]? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -44,12 +47,15 @@ extension Rules.Apple.VisionOS {
         {
             Rules.Apple.VisionOS.visionos_application.call {
                 Attr.name(name)
+                Attr.app_icons(app_icons)
+                Attr.primary_app_icon(primary_app_icon)
                 Attr.bundle_id(bundle_id)
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
                 Attr.entitlements(entitlements)
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
+                Attr.families(families)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)

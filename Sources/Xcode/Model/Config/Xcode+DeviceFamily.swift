@@ -8,15 +8,17 @@ extension Xcode {
         case applewatch = "4"
         case homepod = "5"
         case mac = "6"
+        case applevision = "7"
 
         public var code: String {
             switch self {
             case .iphone: return "iphone"
             case .ipad: return "ipad"
-            case .appletv: return "appletv"
+            case .appletv: return "tv"
             case .applewatch: return "watch"
             case .homepod: return "homepod"
             case .mac: return "mac"
+            case .applevision: return "vision"
             }
         }
 

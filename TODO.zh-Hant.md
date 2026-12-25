@@ -79,13 +79,6 @@ pull request #230。
 
 pull request #233。
 
-### D7. 待決定：各平台的 rule factory
-
-同一平台內有些 factory 完全相同（`ios_framework` 與 `ios_static_framework`）；跨平台的
-屬性清單則不同，與 rules_apple 的 rule 一致（`tvos_static_framework` 沒有
-`families`、`hdrs`、`strings`；`ios_application` 有 19 個參數，`tvos_application` 10
-個）。從程式看不出某個屬性是刻意不放還是漏掉。
-
 ## E. Bazel 版本跟進
 
 ### E5. 待實驗：`--file_write_strategy=remote`

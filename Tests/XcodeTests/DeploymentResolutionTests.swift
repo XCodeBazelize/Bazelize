@@ -24,6 +24,27 @@ struct DeploymentResolutionTests {
         #expect(rc.contains("build --\(flag(sdk))=27.0"))
     }
 
+    @Test(arguments: [
+        ("macosx", "macos_framework"),
+        ("iphoneos", "ios_framework"),
+        ("appletvos", "tvos_framework"),
+        ("watchos", "watchos_framework"),
+    ])
+    func missingAndExplicitTargetVersionsReachFrameworks(sdk: String, rule: String) async throws {
+        let fixture = Fixture()
+        defer { try? fixture.root.delete() }
+        try fixture.prepare(sdk: sdk, package: false, product: .framework)
+        let minimum = try await sdkMinimum(sdk)
+        let kit = try await Kit(fixture.project, "Debug", outputPath: fixture.output)
+        try await kit.run()
+
+        let missing: String = try fixture.missingBuild.read(.utf8)
+        let explicit: String = try fixture.explicitBuild.read(.utf8)
+        #expect(missing.contains("\(rule)("))
+        #expect(missing.contains(#"minimum_os_version = "\#(minimum)""#))
+        #expect(explicit.contains(#"minimum_os_version = "27.0""#))
+    }
+
     @Test
     func sdkDefaultParticipatesInLowestPackageAndHighestRCSelection() async throws {
         let fixture = Fixture()
@@ -59,6 +80,14 @@ struct DeploymentResolutionTests {
         }
     }
 
+    private enum Product: String {
+        case application
+        case framework
+
+        var type: String { "wrapper.\(rawValue)" }
+        var fileExtension: String { rawValue == "application" ? "app" : rawValue }
+    }
+
     private struct Fixture {
         let root = Path(NSTemporaryDirectory()) + UUID().uuidString
         var project: Path { root + "Probe.xcodeproj" }
@@ -75,7 +104,7 @@ struct DeploymentResolutionTests {
         var packageBuild: Path { output + "Packages/FloorDependency/BUILD" }
         var rc: Path { output + "config.bazelrc" }
 
-        func prepare(sdk: String, package: Bool) throws {
+        func prepare(sdk: String, package: Bool, product: Product = .application) throws {
             try project.mkpath()
             try catalog.parent().mkpath()
             try source.write("""
@@ -98,8 +127,8 @@ struct DeploymentResolutionTests {
                 var target: [String: Any] = [
                     "name": name,
                     "id": String(format: "%024X", index + 100),
-                    "product": "Products/\(name).app",
-                    "product-type": "application",
+                    "product": "Products/\(name).\(product.fileExtension)",
+                    "product-type": product.rawValue,
                     "build-phases": ["compile-sources", "frameworks", "resources"],
                     "build-settings": index == 1 ? [deploymentKey: "27.0"] : [:],
                 ]
@@ -120,8 +149,8 @@ struct DeploymentResolutionTests {
                     ["path": "Assets.xcassets", "target-membership": names.map { "\($0)/resources" }],
                     ["kind": "group", "name": "Products", "children": names.enumerated().map { index, name in
                         [
-                            "path": "<PRODUCTS>/\(name).app",
-                            "type": "wrapper.application",
+                            "path": "<PRODUCTS>/\(name).\(product.fileExtension)",
+                            "type": product.type,
                             "id": String(format: "%024X", index + 200),
                         ]
                     }],
