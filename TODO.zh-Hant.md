@@ -40,16 +40,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A15. 沒有產生 App Intents metadata — #240
-
-`Sources` 沒有任何地方傳入 rules_apple 的 `app_intents`，含 `AppIntent` 型別的 app
-出貨時沒有 `Metadata.appintents`；IceCubesApp 與 Maccy 都受影響。rules_apple 對沒有連結
-AppIntents 的 module 直接失敗，且只收一個 module，因此無法照搬 Xcode「每個 Swift
-target 都擷取」的規則。
-
-已決定：原始碼有 `import AppIntents` 的 target 才傳入它自己的 module，遵守
-`LM_SKIP_METADATA_EXTRACTION`，intent 位於依賴 library 的 target 列為已知限制並回報。
-
 ### A16. `MODULE.bazel` 的 module 名稱是 `example` — #226
 
 draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
@@ -86,4 +76,14 @@ pull request #233。
 Bazel 9.4.0rc1 新增：building without the bytes 時，file-write action 的輸出留在 remote
 或 disk cache。9.4 之前沒有這個旗標，寫了會讓每個指令失敗。等 9.4 正式發布並依 E1 的流程
 升級後再評估：有 remote cache 時自動寫入、提供成 cache 選項，或交給 `user.bazelrc`。
+
+### E7. 等 rules_apple：App Intents hint 依宣告而非 import 加上 — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
+
+rules_apple 5.5.0 在帶 hint 的圖內沒有任何 intent 宣告時讓 bundle 失敗：metadata
+processor 沒有輸出（`skipping writing output`），wrapper 接著排序不存在的
+`version.json`。app 的 intent 全都屬於它嵌入的 framework 時也會失敗。因此 Bazelize 只為
+語法上宣告了 intent 的 library 加 hint，rules_apple 會拒絕的圖則不加 hint，並在執行結束時
+列出。base protocol 只在其他 module 可見（預建 binary、SDK interface 以外的 module）時，
+其 conformance 沒有 metadata。rules_apple 之後的版本若接受沒有 intent 的圖，可放寬為
+「import AppIntents 的 library 即加 hint」。
 

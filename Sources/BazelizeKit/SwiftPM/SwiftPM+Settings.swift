@@ -135,9 +135,11 @@ extension SwiftPM.Generator {
     }
 
     /// A package can name a system library or framework it needs; nothing else in
-    /// the graph knows about it.
+    /// the graph knows about it. A library hinted for App Intents also links
+    /// AppIntents, which rules_apple's aspect requires.
     func linkopts(of target: SwiftPM.PackageTarget, in package: SwiftPM.Package) -> Starlark.Value? {
-        grouped(target.settings, in: package, always: [], flags: Self.linkerFlags)
+        let intents = intentHint(of: target, in: package) == nil ? [] : IntentDetection.Hint.linkopts
+        return grouped(target.settings, in: package, always: intents, flags: Self.linkerFlags)
     }
 
     /// The flags of one Swift setting.
