@@ -29,21 +29,21 @@ struct EncodingTests {
             subfolder: nil,
             subfolderSpec: .init(rawValue: spec))
 
-        #expect(try json(destination) == "{\"path\":\"Assets\",\"subfolderSpec\":\(spec)}")
+        #expect(try json(destination) == #"{"path":"Assets","subfolderSpec":\#(spec)}"#)
     }
 
     @Test
     func buildSettingsEncodeKeysSorted() throws {
         let settings = Xcode.BuildSettings(name: "Debug", setting: ["B": "2", "A": "1", "a": "3"])
 
-        #expect(try json(settings) == "{\"name\":\"Debug\",\"setting\":{\"A\":\"1\",\"B\":\"2\",\"a\":\"3\"}}")
+        #expect(try json(settings) == #"{"name":"Debug","setting":{"A":"1","B":"2","a":"3"}}"#)
     }
 
     @Test
     func requirementsEncodeLikeSynthesizedEnums() throws {
-        #expect(try json(Xcode.RemotePackage.Requirement.exact("1.0.0")) == "{\"exact\":{\"_0\":\"1.0.0\"}}")
+        #expect(try json(Xcode.RemotePackage.Requirement.exact("1.0.0")) == #"{"exact":{"_0":"1.0.0"}}"#)
         #expect(
             try json(Xcode.RemotePackage.Requirement.range(from: "1.0.0", to: "2.0.0"))
-                == "{\"range\":{\"from\":\"1.0.0\",\"to\":\"2.0.0\"}}")
+                == #"{"range":{"from":"1.0.0","to":"2.0.0"}}"#)
     }
 }

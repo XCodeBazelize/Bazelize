@@ -45,8 +45,9 @@ bazelize --input path/to/Package.swift --output App
 ```
 
 `generate` is the default subcommand, so `bazelize generate --input … --output
-…` is the same command written out. `bazelize config init` and `bazelize dump`
-are the other two.
+…` is the same command written out. `bazelize config init` creates configuration,
+`bazelize dump` inspects parsed Xcode input, and `bazelize list --input App` lists
+an existing generated workspace's build configurations and flags.
 
 A package whose targets use a build tool plugin has its plugins run at the end
 of generation, with the `//:plugins` target the run writes:
@@ -155,24 +156,38 @@ regeneration. Keep credentials out of shared configuration and version control.
 
 See [the configuration contract and v2 candidates](docs/Configuration.md).
 
+### Deployment targets
+
+Generated bundle rules follow each target's deployment setting in the Xcode
+project. When no version is set, Bazelize uses the installed SDK's
+`SupportedTargets.<sdk>.MinimumDeploymentTarget` from `SDKSettings.plist`;
+Mac Catalyst reads `SupportedTargets.iosmac` in the macOS SDK. The same resolver
+supplies asset symbols and SwiftPM package defaults. `config.bazelrc` keeps the
+highest target version per platform, while package compatibility uses the lowest.
+
+Bazel's `--ios_minimum_os` and sibling flags, whether passed on the command line
+or in `user.bazelrc`, affect a library built on its own. Application and other
+bundle rules replace those flags with their own `minimum_os_version`. To change
+an application's deployment target, change the Xcode project and generate again.
+Bazelize has no deployment-version override option.
+
 ---
 
 ## Bazel
 
-Generated workspaces pin Bazel **9.2.0**, `rules_apple` **5.4.0**,
-`rules_swift` **4.2.2**, `apple_support` **2.12.0**, and `rules_cc` **0.2.28**.
-The Apple rules use the versioned bundle layout for macOS frameworks.
+Generated workspaces pin Bazel, `rules_apple`, `rules_swift`, `apple_support`,
+`rules_cc`, and the other modules they load at the versions listed in
+[Versions](docs/Versions.md). `make update-repo-enums` rewrites that table
+whenever a pin changes. The Apple rules use the versioned bundle layout for
+macOS frameworks.
 
-For `rules_swift` 4.2.2, generated workspaces include a source patch under
-`tools/rules_swift`, applied through `single_version_override`. It is the
-upstream fix [rules_swift#2015](https://github.com/bazelbuild/rules_swift/pull/2015),
-which no release carries yet (4.3.0 does not). It keeps framework module maps
-discoverable through `-F` without adding their `Modules/` directories to `-I`, so
-Objective-C consumers of generated Swift headers can import binary frameworks
-such as Sparkle or SVProgressHUD. Non-framework Clang modules retain their
-include paths. The iOS fixture's `Mixed` target is a Swift and Objective-C
-framework that fails to build without the patch; it is what tells a version bump
-whether the patch is still needed.
+Since 4.4.0, `rules_swift` has carried
+[rules_swift#2015](https://github.com/bazelbuild/rules_swift/pull/2015), which
+keeps framework module maps discoverable through `-F` without adding their
+`Modules/` directories to `-I`, so Objective-C consumers of generated Swift
+headers can import binary frameworks such as Sparkle or SVProgressHUD. The iOS
+fixture's `Mixed` target is a Swift and Objective-C framework that fails to
+build without that fix.
 
 ### Project Hierarchy
 
@@ -233,6 +248,28 @@ cannot be represented without changing the module. Generation names each file
 and omitted flag and still produces the workspace. Compiler flags containing
 unresolved build-setting references are also reported.
 
+### Run Script build phases
+
+Bazelize does not execute or translate Xcode Run Script build phases. Generation
+ends with a note naming each omitted phase and its target, including phases
+without an explicit name (shown as `ShellScript`). A project without script
+phases produces no such note.
+
+Xcode scripts can depend on implicit build settings and undeclared inputs, or
+modify sources and bundles in place. A Bazel action needs explicit inputs,
+tools, and outputs, and each output must be connected to its consumer.
+
+Replace deterministic file generation with a hand-written
+[`genrule`](https://bazel.build/reference/be/general#genrule) in your own Bazel
+package: declare inputs in `srcs`, tools in `tools`, generated files in `outs`,
+and reference that rule's outputs from the consuming rule's source or resource
+attributes. Run lint, formatting, or release-only steps as explicit Bazel or CI
+commands instead.
+
+Keep custom packages outside generator-owned `Targets/`, `Prebuilt/`, and
+`Packages/`. Changes to generated `BUILD` files, including consumer wiring,
+must be reapplied after regeneration; these files are rebuilt on each run.
+
 
 ### Asset symbols
 
@@ -262,10 +299,12 @@ compare the products and do not observe them at runtime. The controlled app uses
 explicit asset-symbol and accent-color settings so its inputs do not depend on
 Xcode defaults. Both project-format lanes build this app as well.
 
-After Tuist generation, CI runs `python3 .github/scripts/prepare-xcode-fixture.py`
-to make implicit empty copy-phase destinations explicit. Xcode 27.2's native
-JSON converter requires that field for the extension embed phase; the script
-preserves the traditional project format and the remaining properties.
+CI runs `make fixture`, which builds the static prebuilt framework fixtures from
+their C sources before Tuist generates the project. After generation,
+`python3 .github/scripts/prepare-xcode-fixture.py` makes implicit empty copy-phase
+destinations explicit. Xcode 27.2's native JSON converter requires that field for
+the extension embed phase; the script preserves the traditional project format
+and the remaining properties.
 
 This proves the packaging of the products, not their startup. It does not launch
 them, send a push notification to execute the notification service, or validate
@@ -282,7 +321,7 @@ names and `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS=YES` select the
 target's alternate icons, including bundles in synchronized folders. A legacy
 set with the primary's name remains an input when supplied for older systems.
 
-The generated workspace patches its pinned rules_apple 5.4.0 to compile mixed
+The generated workspace patches its pinned rules_apple 5.5.0 to compile mixed
 Icon Composer and legacy inputs for deployment targets below 26. The actool
 wrapper materializes `.icon` files inside the consuming action, because a copy
 in a preceding action becomes symlinks again in the consumer's sandbox.
@@ -537,9 +576,18 @@ line rule applies that deployment floor only to the host and its dependencies.
 Plugin protocol messages remain binary, and build commands retain their
 arguments, environment overrides, working directory, and failure diagnostics.
 
-Regenerate repository dependency catalogs with `make update-repo-enums` or
-`swift run RepoEnumGenerator`. The generator reads `RepoSources.yml` and writes
-`Generated/` by default.
+Check pinned dependency versions with `make check-deps`. It prints each
+module's pinned and latest stable versions with their publication dates, red
+when behind and green when current. Piped output and `NO_COLOR` disable colour.
+The check leaves pins unchanged, exits successfully even when versions are
+behind, and records its UTC date in the ignored `.deps-check`. It uses
+`GITHUB_TOKEN`, or `gh auth token` when that variable is unset.
+
+After reading release notes and choosing an upgrade, run
+`make update-repo-enums` or `swift run RepoEnumGenerator`. The generator reads
+`RepoSources.yml` and writes directly to `Sources/BazelizeKit/BazelDep/`, plus
+the bilingual publication-date table in [Versions](docs/Versions.md). The table
+changes only when pins change; there is no separate copy step.
 
 ### Unsupported targets
 
@@ -580,10 +628,29 @@ config_setting(
 )
 ```
 
-`config.bazelrc` names each one, and the generated `.bazelrc` imports it, so a
-configuration is selected by name:
+`config.bazelrc` names each one, and the generated `.bazelrc` imports it.
+When the project has configurations, `MODULE.bazel` defines the `mode` flag alias,
+so these forms select the same configuration:
 
 ```sh
+bazel build --mode=Debug //Targets/Example
 bazel build --config=Debug //Targets/Example
-bazel build --//:mode=Debug //Targets/Example   # the same thing, spelled out
+bazel build --//:mode=Debug //Targets/Example
 ```
+
+Selecting a configuration sets `//:mode`. Build settings whose values differ
+between configurations, such as `OTHER_CFLAGS[config=Release]`, are not yet
+translated per configuration
+([#275](https://github.com/XCodeBazelize/Bazelize/issues/275)).
+
+Run `bazelize list --input App` (or `bazelize list` inside the generated workspace)
+to list the available names. `bazel run //tools:list-config` also lists them.
+
+The generated module owns one `mode` alias. Do not add a second
+`flag_alias(name = "mode", ...)`: Bazel 9.3.3 fails with a duplicate-key error,
+even when both entries point to the same flag. An alias named after a native
+Bazel option still has its value checked by that option (`--compilation_mode=Release`
+is rejected), so do not name custom aliases after native options. A command-line
+`--flag_alias=mode=//:other` overrides the module alias for subsequent arguments
+only; put an override before `--mode=...`, or in `user.bazelrc`. The fully
+qualified `--//:mode=...` form always addresses the configuration flag directly.

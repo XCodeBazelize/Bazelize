@@ -63,6 +63,40 @@ and everything else borrows it. `Xcode.Target` is the existing case: the
 dependencies are never duplicated. This is permission, not a requirement;
 models that are shared by value stay copyable.
 
+## Self-review
+
+Before a pull request is opened, and whenever the project is reviewed, answer
+these three questions against the current tree and current upstream releases,
+not against memory or earlier documents. Each answer cites evidence: a
+`file:line`, command output, or a release-notes link.
+
+1. **Pending work.** A gap found while working is recorded where the next
+   reader looks: an item in `TODO.md` and `TODO.zh-Hant.md` with a linked
+   issue. `TODO.md` saying nothing is pending while the code throws
+   `UnsupportedTarget`, reads input it never translates, or a compatibility
+   lane stays disabled for a Bazelize-side reason is a contradiction to
+   resolve. Project input the generator does not translate (for example a
+   run-script phase) is named at the end of the run, never dropped silently.
+2. **Code smells.** Check the change and the code it touches for duplicated
+   per-platform logic, files that own unrelated concerns, `try?` on a path the
+   generated workspace ownership contract depends on, versions or deployment
+   floors hard-coded in more than one place, rules or symbols nothing emits, and
+   breaches of the rules above (`Commands`, `swift-subprocess`, declarative
+   paths). Fix what the change touches; file an issue for the rest.
+3. **Bazel currency.** Compare the versions pinned in
+   `Sources/BazelizeKit/BazelDep/` with the latest stable releases using
+   `make check-deps`. Run it and report the result when `.deps-check` is missing
+   or its recorded UTC date is more than seven days old. This read-only check
+   records its successful check date in the ignored `.deps-check`; an outdated
+   pin is a reminder, not an automatic upgrade or a failing exit status.
+   Read release notes before choosing an upgrade. `make update-repo-enums`
+   writes the catalogs directly to `Sources/BazelizeKit/BazelDep/` and records
+   the pins' publication dates in `docs/Versions.md`; that document changes only
+   when pins change. The emitted `.bazelversion` follows the newest stable
+   Bazel, never a release candidate. When a Bazel or ruleset release adds a
+   feature that replaces something Bazelize emits by hand, adopting it becomes
+   a `TODO.md` item with an issue.
+
 ## Issue language
 
 Every issue this repository files carries both English and 中文, in that order,
@@ -99,7 +133,7 @@ Do not preserve hand-written files inside those directories. Rebuilding
 `Packages/` is required: a stale `BUILD` left by a dependency or target that
 left the resolved SwiftPM graph remains part of `bazel build //...`.
 
-The root rc files have distinct ownership:
+The root configuration files have distinct ownership:
 
 - `.bazelrc` is project-owned. Preserve its existing content and ensure each
   generated import occurs exactly once.
@@ -107,6 +141,8 @@ The root rc files have distinct ownership:
   are generated and may be overwritten on every run.
 - `user.bazelrc` is user-owned and optional. Preserve it and ensure its
   `try-import` occurs once after the generated imports so local overrides win.
+- `.bazelignore` is project-owned. Preserve its existing entries and ensure
+  `.build` occurs exactly once when generating SwiftPM packages.
 
 Keep `.build/`, `Package.resolved`, `MODULE.bazel.lock`, `bazel-*`, and unrelated
 root files intact. When changing regeneration behavior, cover both sides of the

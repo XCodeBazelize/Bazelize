@@ -28,7 +28,7 @@ final class PluginSubprocess: PluginBuiltin {
     override var custom: [PluginBuiltin.Custom]? {
         guard hasPackages else { return nil }
         return [
-            .init(path: "tools/subprocess/BUILD", content: "exports_files([\"subprocess.BUILD\"])\n"),
+            .init(path: "tools/subprocess/BUILD", content: #"exports_files(["subprocess.BUILD"])"# + "\n"),
             .init(path: "tools/subprocess/subprocess.BUILD", content: Self.buildFile),
         ]
     }

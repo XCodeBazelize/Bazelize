@@ -60,6 +60,18 @@ extension Rules.Builtin.Rule {
         }
     }
 
+    /// A root module's command-line alias for a Starlark build setting.
+    public static func flag_alias(
+        name: String,
+        starlark_flag: String)
+        -> Starlark.Statement.Call
+    {
+        .init("flag_alias") {
+            Attr.name(name)
+            Attr.starlark_flag(starlark_flag)
+        }
+    }
+
     public static func bazel_dep(
         name: String,
         version: String,
@@ -114,7 +126,9 @@ extension Rules.Builtin.Rule {
             Attr.name(name)
             Attr.srcs(srcs)
             Attr.outs(outs)
-            Attr.cmd(Starlark.custom("\"\"\"\(cmd)\"\"\""))
+            Attr.cmd(Starlark.custom(#"""
+            """\#(cmd)"""
+            """#))
             Attr.visibility(visibility)
         }
     }

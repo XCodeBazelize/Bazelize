@@ -5,7 +5,7 @@ import Testing
 @testable import Xcode
 @testable import XcodeLoader
 
-struct RoadmapTreeBuilderTests {
+struct LayoutTreeBuilderTests {
     @Test(arguments: [false, true])
     func missingInputsAreSeparatedUnderRealAndSymlinkRoots(linked: Bool) async throws {
         let scratch = Path(NSTemporaryDirectory()).realPath + UUID().uuidString
@@ -101,16 +101,16 @@ struct RoadmapTreeBuilderTests {
 
         let exampleBuild = try String(contentsOfFile: (output + "Targets/Example/BUILD").string, encoding: .utf8)
         #expect(exampleBuild.contains("ios_application("))
-        #expect(exampleBuild.contains("name = \"Example\""))
+        #expect(exampleBuild.contains(#"name = "Example""#))
         #expect(exampleBuild.contains("swift_library("))
-        #expect(exampleBuild.contains("name = \"Example_swift\""))
+        #expect(exampleBuild.contains(#"name = "Example_swift""#))
         #expect(exampleBuild.contains("alias("))
-        #expect(exampleBuild.contains("name = \"Example_library\""))
+        #expect(exampleBuild.contains(#"name = "Example_library""#))
         #expect(exampleBuild.contains("//Targets/Framework1:Framework1_library"))
         #expect(exampleBuild.contains("//Prebuilt:SVProgressHUD"))
         /// A target depends on the package product, never on the repository that
         /// happens to implement it.
-        #expect(exampleBuild.contains("\"//Packages/AnyCodable\","))
+        #expect(exampleBuild.contains(#""//Packages/AnyCodable","#))
         #expect(!exampleBuild.contains("//Packages/AnyCodable:AnyCodable"))
         #expect(exampleBuild.contains("//Packages/Local1:LocalLib1"))
         #expect(exampleBuild.contains("//Packages/Local1:LocalLib2"))
@@ -119,23 +119,23 @@ struct RoadmapTreeBuilderTests {
 
         let frameworkBuild = try String(contentsOfFile: (output + "Targets/Framework1/BUILD").string, encoding: .utf8)
         #expect(frameworkBuild.contains("ios_framework("))
-        #expect(frameworkBuild.contains("name = \"Framework1\""))
+        #expect(frameworkBuild.contains(#"name = "Framework1""#))
         #expect(frameworkBuild.contains("plist_fragment("))
-        #expect(frameworkBuild.contains("name = \"plist_default\""))
+        #expect(frameworkBuild.contains(#"name = "plist_default""#))
         #expect(frameworkBuild.contains("infoplists = ["))
-        #expect(frameworkBuild.contains("\":plist_default\""))
+        #expect(frameworkBuild.contains(#"":plist_default""#))
 
         let static2Build = try String(contentsOfFile: (output + "Targets/Static2/BUILD").string, encoding: .utf8)
         #expect(static2Build.contains("objc_library("))
-        #expect(static2Build.contains("name = \"Static2_objc\""))
+        #expect(static2Build.contains(#"name = "Static2_objc""#))
 
         /// A static framework has no bundle to load: its label is the library, and
         /// whatever links it gets the objects.
         let staticFrameworkBuild = try String(contentsOfFile: (output + "Targets/StaticFramework1/BUILD").string, encoding: .utf8)
         #expect(staticFrameworkBuild.contains("swift_library("))
         #expect(staticFrameworkBuild.contains("alias("))
-        #expect(staticFrameworkBuild.contains("name = \"StaticFramework1\""))
-        #expect(staticFrameworkBuild.contains("actual = \"StaticFramework1_library\""))
+        #expect(staticFrameworkBuild.contains(#"name = "StaticFramework1""#))
+        #expect(staticFrameworkBuild.contains(#"actual = "StaticFramework1_library""#))
         #expect(!staticFrameworkBuild.contains("ios_framework("))
         #expect(exampleBuild.contains("//Targets/StaticFramework1:StaticFramework1_library"))
 
@@ -143,17 +143,23 @@ struct RoadmapTreeBuilderTests {
         /// the one that was read.
         let rootBuild = try String(contentsOfFile: (output + "BUILD").string, encoding: .utf8)
         #expect(rootBuild.contains("xcodeproj("))
-        #expect(rootBuild.contains("project_name = \"Example\""))
+        #expect(rootBuild.contains(#"project_name = "Example""#))
         #expect(rootBuild.contains("//Targets/Example:Example"))
         #expect(!rootBuild.contains("top_level_target("))
 
         let prebuiltBuild = try String(contentsOfFile: (output + "Prebuilt/BUILD").string, encoding: .utf8)
         #expect(prebuiltBuild.contains("apple_dynamic_xcframework_import("))
-        #expect(prebuiltBuild.contains("name = \"SVProgressHUD\""))
+        #expect(prebuiltBuild.contains(#"name = "SVProgressHUD""#))
+        #expect(prebuiltBuild.contains("apple_static_framework_import("))
+        #expect(prebuiltBuild.contains(#"name = "StaticPlain""#))
+        #expect(prebuiltBuild.contains("apple_static_xcframework_import("))
+        #expect(prebuiltBuild.contains(#"name = "StaticPacked""#))
 
         let module = try String(contentsOfFile: (output + "MODULE.bazel").string, encoding: .utf8)
         #expect(module.contains("rules_apple"))
         #expect(module.contains("rules_swift"))
+        #expect(module.contains("flag_alias("))
+        #expect(module.contains(#"starlark_flag = "//:mode""#))
         /// The packages are targets of this workspace, so nothing declares a
         /// generator for them.
         #expect(!module.contains("rules_swift_package_manager"))
@@ -162,19 +168,19 @@ struct RoadmapTreeBuilderTests {
         /// A product of a local package is the rules of its targets.
         let localBuild = try String(contentsOfFile: (output + "Packages/Local1/BUILD").string, encoding: .utf8)
         #expect(localBuild.contains("swift_library("))
-        #expect(localBuild.contains("name = \"LocalTarget1\""))
-        #expect(localBuild.contains("module_name = \"LocalTarget1\""))
+        #expect(localBuild.contains(#"name = "LocalTarget1""#))
+        #expect(localBuild.contains(#"module_name = "LocalTarget1""#))
         /// A product of several targets is a group over them.
         #expect(localBuild.contains("swift_library_group("))
-        #expect(localBuild.contains("name = \"LocalLib1\""))
-        #expect(localBuild.contains("\":LocalTarget1\""))
+        #expect(localBuild.contains(#"name = "LocalLib1""#))
+        #expect(localBuild.contains(#"":LocalTarget1""#))
         #expect(localBuild.contains("tags = ["))
-        #expect(localBuild.contains("\"manual\""))
+        #expect(localBuild.contains(#""manual""#))
         #expect(!localBuild.contains("@swiftpkg_"))
 
         /// A remote package's sources are linked per target, next to its rules.
         let remoteBuild = try String(contentsOfFile: (output + "Packages/AnyCodable/BUILD").string, encoding: .utf8)
-        #expect(remoteBuild.contains("name = \"AnyCodable\""))
+        #expect(remoteBuild.contains(#"name = "AnyCodable""#))
         #expect(remoteBuild.contains("Sources/AnyCodable/**/*.swift"))
         #expect(!remoteBuild.contains("@swiftpkg_"))
         #expect((output + "Packages/AnyCodable/Sources/AnyCodable").isSymlink)
@@ -226,39 +232,39 @@ struct RoadmapTreeBuilderTests {
         try await kit.run()
 
         let cliBuild = try String(contentsOfFile: (output + "Targets/iina-cli/BUILD").string, encoding: .utf8)
-        #expect(cliBuild.contains("module_name = \"iina_cli\""))
-        #expect(cliBuild.contains("minimum_os_version = \"10.15\""))
+        #expect(cliBuild.contains(#"module_name = "iina_cli""#))
+        #expect(cliBuild.contains(#"minimum_os_version = "10.15""#))
 
         let pluginBuild = try String(contentsOfFile: (output + "Targets/iina-plugin/BUILD").string, encoding: .utf8)
-        #expect(pluginBuild.contains("module_name = \"iina_plugin\""))
+        #expect(pluginBuild.contains(#"module_name = "iina_plugin""#))
 
         let appBuild = try String(contentsOfFile: (output + "Targets/iina/BUILD").string, encoding: .utf8)
         #expect(appBuild.contains("mixed_language_library("))
-        #expect(appBuild.contains("name = \"iina_mixed\""))
+        #expect(appBuild.contains(#"name = "iina_mixed""#))
         /// `PRODUCT_NAME` comes from the target's xcconfig, and it is the module a
         /// target's own sources import: iina's Objective-C includes `IINA-Swift.h`.
-        #expect(appBuild.contains("module_name = \"IINA\""))
+        #expect(appBuild.contains(#"module_name = "IINA""#))
         #expect(appBuild.contains("app_icons = glob(["))
         #expect(appBuild.contains("Sources/iina/Assets.xcassets/AppIcon.appiconset/**"))
         #expect(appBuild.contains("sdk_frameworks = ["))
-        #expect(appBuild.contains("\"CoreDisplay\""))
-        #expect(appBuild.contains("\"PIP\""))
-        #expect(!appBuild.contains("\"CoreDisplay.framework\""))
-        #expect(!appBuild.contains("\"PIP.framework\""))
+        #expect(appBuild.contains(#""CoreDisplay""#))
+        #expect(appBuild.contains(#""PIP""#))
+        #expect(!appBuild.contains(#""CoreDisplay.framework""#))
+        #expect(!appBuild.contains(#""PIP.framework""#))
         /// iina links its own dylibs out of `deps/lib`, which the SDK knows nothing
         /// about: they are imported by path when the checkout has them, never linked
         /// by name.
-        #expect(!appBuild.contains("\"libX11.6\""))
-        #expect(!appBuild.contains("\"libXau.6\""))
-        #expect(!appBuild.contains("\"libXdmcp.6\""))
+        #expect(!appBuild.contains(#""libX11.6""#))
+        #expect(!appBuild.contains(#""libXau.6""#))
+        #expect(!appBuild.contains(#""libXdmcp.6""#))
         #expect(!appBuild.contains("cc_import("))
         /// The two command line tools Xcode copies into `Contents/MacOS`.
-        #expect(appBuild.contains("\"//Targets/iina-cli:iina-cli\": \"MacOS\""))
-        #expect(appBuild.contains("\"//Targets/iina-plugin:iina-plugin\": \"MacOS\""))
+        #expect(appBuild.contains(#""//Targets/iina-cli:iina-cli": "MacOS""#))
+        #expect(appBuild.contains(#""//Targets/iina-plugin:iina-plugin": "MacOS""#))
         #expect(appBuild.contains("//Packages/GRMustache.swift:Mustache"))
         #expect(!appBuild.contains("@swiftpkg_"))
         #expect(appBuild.contains("macos_application("))
-        #expect(appBuild.contains("minimum_os_version = \"10.15\""))
+        #expect(appBuild.contains(#"minimum_os_version = "10.15""#))
 
         let nightlyOutput = Path(NSTemporaryDirectory()) + UUID().uuidString
         defer { try? nightlyOutput.delete() }
@@ -276,14 +282,14 @@ struct RoadmapTreeBuilderTests {
         #expect(prebuiltBuild.contains("libX11.6") == hasDylibs)
         #expect(prebuiltBuild.contains("libXau.6") == hasDylibs)
         #expect(prebuiltBuild.contains("libXdmcp.6") == hasDylibs)
-        #expect(!prebuiltBuild.contains("name = \"PIP\""))
-        #expect(!prebuiltBuild.contains("name = \"CoreDisplay\""))
+        #expect(!prebuiltBuild.contains(#"name = "PIP""#))
+        #expect(!prebuiltBuild.contains(#"name = "CoreDisplay""#))
 
         /// A package whose name carries a dot keeps it: the directory is the name a
         /// human refers to the package by.
         let mustacheBuild = try String(contentsOfFile: (output + "Packages/GRMustache.swift/BUILD").string, encoding: .utf8)
-        #expect(mustacheBuild.contains("name = \"Mustache\""))
-        #expect(mustacheBuild.contains("name = \"GRMustacheKeyAccess\""))
+        #expect(mustacheBuild.contains(#"name = "Mustache""#))
+        #expect(mustacheBuild.contains(#"name = "GRMustacheKeyAccess""#))
         #expect(mustacheBuild.contains("objc_library("))
     }
 }

@@ -45,13 +45,13 @@ extension BazelizeConfiguration {
             var lines: [String] = []
             for (flag, value) in [("disk_cache", disk), ("repository_cache", repository), ("remote_cache", remote)] {
                 if let value {
-                    let quoted = value.replacingOccurrences(of: "\\", with: "\\\\")
-                        .replacingOccurrences(of: "\"", with: "\\\"")
-                    lines.append("build --\(flag)=\"\(quoted)\"")
+                    let quoted = value.replacingOccurrences(of: #"\"#, with: #"\\"#)
+                        .replacingOccurrences(of: "\"", with: #"\""#)
+                    lines.append(#"common --\#(flag)="\#(quoted)""#)
                 }
             }
             if let uploadLocalResults {
-                lines.append("build --remote_upload_local_results=\(uploadLocalResults)")
+                lines.append("common --remote_upload_local_results=\(uploadLocalResults)")
             }
             return lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n"
         }

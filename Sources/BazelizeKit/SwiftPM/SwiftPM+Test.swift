@@ -31,9 +31,16 @@ extension SwiftPM.Generator {
         root: Path,
         generated: PluginGenerated,
         resources: ResourceBundle?,
-        builder: CodeBuilder)
+        builder: CodeBuilder) async throws
     {
         let name = ruleName(of: target.name, in: package)
+
+        /// The version of every platform the rules below say, from the package,
+        /// the project or the SDK, in that order.
+        let hasCatalyst = package.manifest.platforms.contains { $0.apple == .macCatalyst }
+        try await resolveSDKDefaults(
+            for: [.macOS, .iOS, .tvOS, .watchOS, .visionOS] + (hasCatalyst ? [.macCatalyst] : []),
+            in: package)
         let library = "\(name)_library"
 
         /// A test target that mixes languages is one module, like any other
@@ -66,7 +73,7 @@ extension SwiftPM.Generator {
                     testonly: true,
                     visibility: .private))
         } else if isMixed(target, in: package) {
-            buildMixed(
+            try buildMixed(
                 target,
                 in: package,
                 prefix: prefix,
@@ -102,12 +109,12 @@ extension SwiftPM.Generator {
         /// built the way Catalyst builds an iOS one and run as a Catalyst
         /// process. `manual`, so a wildcard does not compile the package a
         /// second time.
-        if let catalyst = package.manifest.platforms.first(where: { $0.apple == .macCatalyst }) {
+        if hasCatalyst {
             builder.call(
                 Rules.Workspace.Rule.maccatalyst_unit_test(
                     name: "\(name)_maccatalyst",
                     bundle: .named(":\(name).__internal__.__test_bundle"),
-                    ios_version: catalyst.version ?? SwiftPM.ApplePlatform.macCatalyst.swiftPMFloor,
+                    ios_version: try requiredDeployment(.macCatalyst, in: package),
                     tags: Self.manual,
                     visibility: .public))
         }

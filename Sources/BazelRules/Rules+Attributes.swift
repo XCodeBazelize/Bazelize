@@ -255,6 +255,10 @@ enum Attr {
         value.map { "extension" => $0 }
     }
 
+    static func extension_safe(_ value: Bool?) -> Starlark.Statement.Argument? {
+        value.map { "extension_safe" => $0 }
+    }
+
     static func extensions(_ value: [Starlark.Label]?) -> Starlark.Statement.Argument? {
         value.map { "extensions" => $0 }
     }
@@ -530,6 +534,11 @@ enum Attr {
     static func stamp(_ value: Int?) -> Starlark.Statement.Argument? {
         value.map { "stamp" => $0 }
     }
+
+    static func starlark_flag(_ value: String?) -> Starlark.Statement.Argument? {
+        value.map { "starlark_flag" => $0 }
+    }
+
 
     static func static_library(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
         value.map { "static_library" => $0 }

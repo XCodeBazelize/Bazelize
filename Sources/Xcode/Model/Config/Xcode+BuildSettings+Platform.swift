@@ -7,6 +7,7 @@ public enum SDK: String, Hashable {
     case macOS = "macosx"
     case tvOS = "appletvos"
     case watchOS = "watchos"
+    case visionOS = "xros"
     case driverKit = "driverkit"
     case auto
 }
@@ -51,6 +52,10 @@ extension Xcode.BuildSettings {
             settings[.watchOSDeploymentTarget]
         }
 
+        public var visionOS: String? {
+            settings[.visionOSDeploymentTarget]
+        }
+
         public var driverKit: String? {
             settings[.driverKitDeploymentTarget]
         }
@@ -61,6 +66,7 @@ extension Xcode.BuildSettings {
                 "macOS": macOS,
                 "tvOS": tvOS,
                 "watchOS": watchOS,
+                "visionOS": visionOS,
                 "driverKit": driverKit,
             ].compactMapValues { $0 }
         }
@@ -91,6 +97,9 @@ extension Xcode.BuildSettings {
             }
             if watchOS != nil {
                 return .watchOS
+            }
+            if visionOS != nil {
+                return .visionOS
             }
 
             return sdk

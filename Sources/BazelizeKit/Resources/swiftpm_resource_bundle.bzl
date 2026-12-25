@@ -31,3 +31,18 @@ swiftpm_resource_bundle = rule(
         "bundle_name": attr.string(mandatory = True),
     },
 )
+
+def _swiftpm_resource_runfiles_impl(ctx):
+    # Apple resource aspects collect library data files. Keep the materialized
+    # directory only in runfiles; ResourcesByPlatform owns the structured copy.
+    return [DefaultInfo(
+        files = depset(),
+        runfiles = ctx.attr.bundle[DefaultInfo].default_runfiles,
+    )]
+
+swiftpm_resource_runfiles = rule(
+    implementation = _swiftpm_resource_runfiles_impl,
+    attrs = {
+        "bundle": attr.label(mandatory = True),
+    },
+)

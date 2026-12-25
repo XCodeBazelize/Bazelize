@@ -68,6 +68,7 @@ extension Xcode.BuildSettings {
         case macOSXDeploymentTarget = "MACOSX_DEPLOYMENT_TARGET"
         case tvOSDeploymentTarget = "TVOS_DEPLOYMENT_TARGET"
         case watchOSDeploymentTarget = "WATCHOS_DEPLOYMENT_TARGET"
+        case visionOSDeploymentTarget = "XROS_DEPLOYMENT_TARGET"
         case driverKitDeploymentTarget = "DRIVERKIT_DEPLOYMENT_TARGET"
         case targetedDeviceFamily = "TARGETED_DEVICE_FAMILY"
 
@@ -98,6 +99,7 @@ extension Xcode.BuildSettings {
         case otherLinkerFlags = "OTHER_LDFLAGS"
         case machOType = "MACH_O_TYPE"
         case bundleLoader = "BUNDLE_LOADER"
+        case applicationExtensionAPIOnly = "APPLICATION_EXTENSION_API_ONLY"
 
         // MARK: Testing
 

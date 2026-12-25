@@ -15,11 +15,11 @@ extension Bazel {
             builder.build()
         }
 
-        mutating func setup(_ kit: Kit) {
+        mutating func setup(_ kit: Kit) throws {
             /// A binary that only exists after a bootstrap script has run is
             /// not importable, and declaring it leaves the workspace
             /// unloadable — iina references dylibs it builds separately. The
-            /// roadmap is what says the file is missing; here it is simply left
+            /// layout is what says the file is missing; here it is simply left
             /// out.
             let imported = kit.project.mapTargets { $0.files.frameworks }
                 .flatMap { $0 }
@@ -45,8 +45,8 @@ extension Bazel {
                 file.fileType == "compiled.mach-o.dylib"
             }
 
-            buildFrameworks(frameworks)
-            buildXCFrameworks(xcframeworks)
+            try buildFrameworks(frameworks)
+            try buildXCFrameworks(xcframeworks)
             buildLibraries(staticLibraries, dynamicLibraries)
         }
 
@@ -74,44 +74,61 @@ extension Bazel {
             }
         }
 
-        private func buildXCFrameworks(_ files: [Xcode.File]) {
+        private func buildXCFrameworks(_ files: [Xcode.File]) throws {
             guard !files.isEmpty else { return }
 
             for file in unique(files) {
-                guard let path = file.path, !path.isEmpty else { continue }
+                guard let path = file.path, !path.isEmpty, let fullPath = file.fullPath else { continue }
                 let name = Path(path).lastComponentWithoutExtension
-                builder.call(
-                    Rules.Apple.General.Rule.apple_dynamic_xcframework_import(
-                        name: name,
-                        xcframework_imports: Starlark.glob([
-                            "\(Path(path).lastComponent)/**",
-                        ]),
-                        visibility: .public))
+                let imports = Starlark.glob(["\(Path(path).lastComponent)/**"])
+                if try BinaryLinkage.isStatic(xcframework: Path(fullPath)) {
+                    builder.call(
+                        Rules.Apple.General.Rule.apple_static_xcframework_import(
+                            name: name,
+                            xcframework_imports: imports,
+                            visibility: .public))
+                } else {
+                    builder.call(
+                        Rules.Apple.General.Rule.apple_dynamic_xcframework_import(
+                            name: name,
+                            xcframework_imports: imports,
+                            visibility: .public))
+                }
             }
         }
 
-        private func buildFrameworks(_ files: [Xcode.File]) {
+        private func buildFrameworks(_ files: [Xcode.File]) throws {
             guard !files.isEmpty else { return }
 
             for file in unique(files) {
-                guard let path = file.path, !path.isEmpty else { continue }
+                guard let path = file.path, !path.isEmpty, let fullPath = file.fullPath else { continue }
                 let name = Path(path).lastComponentWithoutExtension
-                builder.call(
-                    Rules.Apple.General.Rule.apple_dynamic_framework_import(
-                        name: name,
-                        framework_imports: Starlark.glob([
-                            "\(Path(path).lastComponent)/**",
-                        ]),
-                        visibility: .public))
+                let imports = Starlark.glob(["\(Path(path).lastComponent)/**"])
+                if try BinaryLinkage.isStatic(framework: Path(fullPath)) {
+                    builder.call(
+                        Rules.Apple.General.Rule.apple_static_framework_import(
+                            name: name,
+                            framework_imports: imports,
+                            visibility: .public))
+                } else {
+                    builder.call(
+                        Rules.Apple.General.Rule.apple_dynamic_framework_import(
+                            name: name,
+                            framework_imports: imports,
+                            visibility: .public))
+                }
             }
         }
 
+        /// Ordered by file name: targets come out of XcodeProj's object
+        /// dictionary in no fixed order, so their order cannot decide the output.
         private func unique(_ files: [Xcode.File]) -> [Xcode.File] {
             var seen = Set<String>()
             return files.filter { file in
                 guard let path = file.path, !path.isEmpty else { return false }
                 return seen.insert(path).inserted
             }
+            .sorted { Path($0.path ?? "").lastComponent < Path($1.path ?? "").lastComponent }
         }
     }
 }

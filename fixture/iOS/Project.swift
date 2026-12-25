@@ -1,6 +1,7 @@
 import ProjectDescription
 
 let deploymentTargets = DeploymentTargets.iOS("16.2")
+let macOSDeploymentTargets = DeploymentTargets.macOS("13.0")
 
 func settings(_ values: SettingsDictionary = [:]) -> Settings {
     .settings(
@@ -62,6 +63,7 @@ let project = Project(
             url: "https://github.com/Flight-School/AnyCodable",
             requirement: .upToNextMajor(from: "0.6.7")),
         .local(path: "Local1"),
+        .local(path: "../../spm/ExecutableResource"),
     ],
     settings: settings(),
     targets: [
@@ -107,7 +109,7 @@ let project = Project(
             destinations: .macOS,
             product: .commandLineTool,
             bundleId: "com.bazel.PerFileFlags",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: nil,
             sources: [
                 .glob("PerFileFlags/main.m"),
@@ -124,7 +126,7 @@ let project = Project(
             destinations: .macOS,
             product: .commandLineTool,
             bundleId: "com.bazel.QuotedFlags",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: nil,
             sources: ["QuotedFlags/main.m"],
             dependencies: [.sdk(name: "Foundation", type: .framework)],
@@ -332,11 +334,34 @@ let project = Project(
             sources: ["WatchKinds/Extension/**/*.swift"],
             settings: settings(["APPLICATION_EXTENSION_API_ONLY": "YES"])),
         .target(
+            name: "StaticPrebuiltApp",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.StaticPrebuiltApp",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["StaticPrebuiltApp/**/*.swift"],
+            dependencies: [
+                .framework(path: "StaticPrebuilt/StaticPlain.framework"),
+                .xcframework(path: "StaticPrebuilt/StaticPacked.xcframework"),
+            ],
+            settings: settings()),
+        .target(
+            name: "ResourceBundleApp",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.ResourceBundleApp",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["ResourceBundleApp/**/*.swift"],
+            dependencies: [.package(product: "ProbeLibraries")],
+            settings: settings()),
+        .target(
             name: "MacBundle",
             destinations: .macOS,
             product: .bundle,
             bundleId: "com.bazel.MacBundle",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: .extendingDefault(with: [:]),
             sources: ["MacBundle/**/*.swift"],
             resources: [.folderReference(path: "MacBundle/Resources")],
@@ -346,7 +371,7 @@ let project = Project(
             destinations: .macOS,
             product: .unitTests,
             bundleId: "com.bazel.MacBundleTests",
-            deploymentTargets: .macOS("13.0"),
+            deploymentTargets: macOSDeploymentTargets,
             infoPlist: .extendingDefault(with: [:]),
             sources: ["MacBundleTests/**/*.swift"],
             settings: settings()),
@@ -380,6 +405,49 @@ let project = Project(
             infoPlist: .default,
             sources: ["CatalystKitTests/**/*.swift"],
             dependencies: [.target(name: "CatalystKit")],
+            settings: settings()),
+        /// visionOS: an application, the static library, and a test of that
+        /// library. `XROS_DEPLOYMENT_TARGET` is what the generator reads. A visionOS
+        /// framework is not here: rules_apple's visionOS framework rules fail
+        /// analysis, so generation stops on one.
+        .target(
+            name: "SpatialKit",
+            destinations: .visionOS,
+            product: .staticLibrary,
+            bundleId: "com.bazel.SpatialKit",
+            deploymentTargets: .visionOS("1.0"),
+            sources: ["SpatialKit/**/*.swift"],
+            settings: settings()),
+        .target(
+            name: "VisionApp",
+            destinations: .visionOS,
+            product: .app,
+            bundleId: "com.bazel.VisionApp",
+            deploymentTargets: .visionOS("1.0"),
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["VisionApp/**/*.swift"],
+            dependencies: [.target(name: "SpatialKit")],
+            settings: settings()),
+        .target(
+            name: "SpatialKitTests",
+            destinations: .visionOS,
+            product: .unitTests,
+            bundleId: "com.bazel.SpatialKitTests",
+            deploymentTargets: .visionOS("1.0"),
+            infoPlist: .default,
+            sources: ["SpatialKitTests/**/*.swift"],
+            dependencies: [.target(name: "SpatialKit")],
+            settings: settings()),
+        /// An application built for iOS and visionOS: `SDKROOT = auto`, and the
+        /// generator writes `MultiplatformApp_visionos` beside the iOS rule.
+        .target(
+            name: "MultiplatformApp",
+            destinations: [.iPhone, .iPad, .appleVision],
+            product: .app,
+            bundleId: "com.bazel.MultiplatformApp",
+            deploymentTargets: .multiplatform(iOS: "16.2", visionOS: "1.0"),
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MultiplatformApp/**/*.swift"],
             settings: settings()),
         target(
             "Static",

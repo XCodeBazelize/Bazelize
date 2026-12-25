@@ -24,8 +24,8 @@ extension Bazel {
 
         let path: Path
 
-        let code = """
-        \"\"\"The asset catalog symbols a target compiles.\"\"\"
+        let code = #"""
+        """The asset catalog symbols a target compiles."""
 
         load("@apple_support//lib:apple_support.bzl", "apple_support")
 
@@ -37,13 +37,46 @@ extension Bazel {
             "watchos": ("watchos", "watchsimulator"),
         }
 
+        # `actool` hands its work to an `ibtoold` daemon that outlives the action
+        # and serves every later `actool`, whoever started it. rules_apple's own
+        # `actool` actions allow for that in two ways, and so does this one:
+        #
+        # - It is not sandboxed. A daemon started inside a sandbox keeps it, and
+        #   the next action that reuses the daemon cannot write its outputs.
+        # - Its paths reach `actool` absolute. A daemon another client started —
+        #   `xcodebuild`, for one — resolves a relative path against that
+        #   client's directory instead of this action's.
+        #
+        # The command makes the paths absolute against the directory the action
+        # runs in, so the action's key keeps them relative and stays the same on
+        # every machine. Its arguments are the compiled catalog's directory, the
+        # symbols file, every catalog, `--`, and then the rest of the options.
+        # A catalog whose name has a space in it stays one argument.
+        #
+        # `actool` reports what it compiled on stdout, which Bazel would print
+        # for every target that has a catalog, and it reports its errors there
+        # too: the output is kept, and shown on stderr only when `actool` fails.
+        _ACTOOL = """
+        compiled="$PWD/$1"
+        symbols="$PWD/$2"
+        shift 2
+        catalogs=()
+        while [ "$1" != -- ]; do catalogs+=("$PWD/$1"); shift; done
+        shift
+        output=$(/usr/bin/xcrun actool "${catalogs[@]}" --compile "$compiled" --generate-swift-asset-symbols "$symbols" "$@") || {
+            status=$?
+            echo "$output" >&2
+            exit $status
+        }
+        """
+
         def _platform(ctx):
-            \"\"\"The `--platform` actool compiles for, from the configuration.
+            """The `--platform` actool compiles for, from the configuration.
 
             A build that carries no Apple platform constraint — the rule asked for
             on its own, outside the bundle that transitions to its platform — falls
             back to what the project was read as.
-            \"\"\"
+            """
             target_os = apple_support.target_os_from_rule_ctx(
                 ctx,
                 fail_on_missing_constraint = False,
@@ -59,7 +92,7 @@ extension Bazel {
             return simulator if environment == "simulator" else device
 
         def _catalogs(files):
-            \"\"\"The catalog directories the given files belong to, in order.\"\"\"
+            """The catalog directories the given files belong to, in order."""
             catalogs = []
             for file in files:
                 index = file.path.find(".xcassets/")
@@ -83,25 +116,23 @@ extension Bazel {
             compiled = ctx.actions.declare_directory(ctx.label.name + ".compiled")
 
             arguments = ctx.actions.args()
+            arguments.add(compiled.path)
+            arguments.add(symbols.path)
             arguments.add_all(catalogs)
-            arguments.add("--compile", compiled.path)
+            arguments.add("--")
             arguments.add("--platform", _platform(ctx))
             arguments.add("--minimum-deployment-target", ctx.attr.minimum_os_version)
             arguments.add("--bundle-identifier", ctx.attr.bundle_id)
             arguments.add("--output-format", "human-readable-text")
             arguments.add("--generate-swift-asset-symbol-extensions", "YES")
-            arguments.add("--generate-swift-asset-symbols", symbols.path)
 
-            # `actool` reports what it compiled on stdout, which Bazel would print
-            # for every target that has a catalog. The shell is here for that
-            # redirect alone: the arguments are still passed as arguments, so a
-            # catalog whose name has a space in it stays one argument.
             apple_support.run_shell(
                 actions = ctx.actions,
                 xcode_config = ctx.attr._xcode_config[apple_common.XcodeVersionConfig],
                 apple_fragment = ctx.fragments.apple,
-                command = '/usr/bin/xcrun actool "$@" > /dev/null',
+                command = _ACTOOL,
                 arguments = [arguments],
+                execution_requirements = {"no-sandbox": "1"},
                 inputs = ctx.files.catalogs,
                 outputs = [symbols, compiled],
                 mnemonic = "AssetSymbols",
@@ -135,6 +166,6 @@ extension Bazel {
             doc = "Generates the Swift asset symbols a target's sources reference.",
         )
 
-        """
+        """#
     }
 }

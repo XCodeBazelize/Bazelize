@@ -99,6 +99,8 @@ extension Rules {
             case tvos_application
             /// Builds a tvOS application extension.
             case tvos_extension
+            /// Builds a tvOS framework for applications and extensions.
+            case tvos_framework
             /// Builds and bundles a tvOS static framework.
             case tvos_static_framework
             /// Builds and bundles a tvOS dynamic framework that Xcode can consume.
@@ -120,6 +122,8 @@ extension Rules {
             case watchos_application
             /// Builds a watchOS application extension.
             case watchos_extension
+            /// Builds a watchOS framework for applications and extensions.
+            case watchos_framework
             /// Builds and bundles a watchOS static framework.
             case watchos_static_framework
             /// Builds and bundles a watchOS dynamic framework that Xcode can consume.
@@ -137,6 +141,10 @@ extension Rules {
                 "@build_bazel_rules_apple//apple:visionos.bzl"
             }
 
+            /// Builds a visionOS application bundle.
+            case visionos_application
+            /// Builds and runs a visionOS UI test bundle.
+            case visionos_ui_test
             /// Builds and runs a visionOS unit test bundle.
             case visionos_unit_test
         }

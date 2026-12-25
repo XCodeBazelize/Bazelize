@@ -16,12 +16,13 @@ public final class Kit {
     let project: Project
     let outputRoot: Path
     let configuration: BazelizeConfiguration
+    let deployment: SwiftPM.Deployment
     private let sdkFrameworkNames: [String: Set<String>]
     private let cacheRCPath: Path
 
-    private lazy var roadmap = Bazel.Roadmap(output: outputRoot)
+    private lazy var layout = Bazel.Layout(output: outputRoot)
     lazy var version = Bazel.Version(outputRoot)
-    lazy var module = Bazel.Module(outputRoot)
+    lazy var module = Bazel.Module(outputRoot, hasConfigurations: project.config?.isEmpty == false)
     lazy var build = Bazel.RootBuild(outputRoot)
     lazy var config = Bazel.BazelRC(outputRoot)
     lazy var rootRC = Bazel.RootRC(outputRoot)
@@ -61,13 +62,18 @@ public final class Kit {
         project = try await Project.load(path: projPath, preferConfig: preferConfig)
         outputRoot = outputPath ?? Path(project.workspacePath)
         cacheRCPath = outputRoot + "cache.bazelrc"
-        sdkFrameworkNames = await SDKFrameworks.load(project: project)
+        sdkFrameworkNames = try await SDKFrameworks.load(project: project)
+        deployment = try await SwiftPM.Deployment.of(project)
 
         try await pluginSPM.loadPackageNames(projPath: projPath)
     }
 
     func availableFrameworks(for target: borrowing Target) -> Set<String> {
         sdkFrameworkNames[SDKFrameworks.sdkName(for: target.platformSDK)] ?? []
+    }
+
+    func minimumOS(for target: borrowing Target, platform: SwiftPM.ApplePlatform) -> String? {
+        deployment.minimumOS(for: target, platform: platform)
     }
 
     // MARK: Public
@@ -110,6 +116,16 @@ public final class Kit {
 
     public final func run() async throws {
         defer { tips() }
+
+        for index in project.targets.indices {
+            for phase in project.targets[index].buildPhases where phase.type == "Run Script" {
+                let name = phase.name ?? phase.type
+                note("""
+                \(project.targets[index].name) has Run Script phase "\(name)", which is not translated.
+                See https://github.com/XCodeBazelize/Bazelize#run-script-build-phases.
+                """)
+            }
+        }
 
         try generate()
         /// Which package a product belongs to is the resolved graph's answer,
@@ -154,7 +170,6 @@ extension Kit {
         let locals = project.packages.local.map { local in
             project.workspaceRoot + local.relativePath
         }
-        let deployment = await SwiftPM.Deployment.of(project)
         let workspace = try await SwiftPM.loadWorkspace(
             output: outputRoot,
             root: project.packageRoot,
@@ -176,7 +191,8 @@ extension Kit {
         /// for more than it provides is reported rather than allowed to raise
         /// everything else. A package handed in directly has no project targets
         /// to read, and then the graph's own floor is the only answer there is.
-        try generateConfig(packages: project.targets.isEmpty ? generator.workspace.deploymentFloors : [:])
+        let packageFloors = generator.deployment.sdk.merging(generator.workspace.deploymentFloors) { _, declared in declared }
+        try generateConfig(packages: project.targets.isEmpty ? packageFloors : [:])
 
         let count = generator.workspace.packages.count
         Log.codeGenerate.info("Generate \(count, privacy: .public) Swift packages")
@@ -219,7 +235,7 @@ extension Kit {
 // MARK: - Generate
 extension Kit {
     private final func generate() throws {
-        try generateRoadmap()
+        try generateLayout()
         try generateVersion()
         try generateModule()
         try generateBuild()
@@ -240,8 +256,8 @@ extension Kit {
         try macCatalystApplication.write()
     }
 
-    private func generateRoadmap() throws {
-        try roadmap.prepare(project: project).forEach(note)
+    private func generateLayout() throws {
+        try layout.prepare(project: project).forEach(note)
     }
 
     private func generateVersion() throws {
@@ -277,7 +293,7 @@ extension Kit {
     /// package has no project targets to read a deployment floor from, and the
     /// graph's own is what SwiftPM compiles it at.
     private final func generateConfig(packages: SwiftPM.Deployment.Floors) throws {
-        config.setup(project: project, packages: packages)
+        config.setup(project: project, packages: packages, deployment: deployment)
         try config.write()
         try rootRC.ensureImport()
 
@@ -286,7 +302,7 @@ extension Kit {
     }
 
     private final func generatePrebuiltBuild() throws {
-        prebuilt.setup(self)
+        try prebuilt.setup(self)
         try prebuilt.path.parent().mkpath()
         try prebuilt.write()
 
@@ -323,6 +339,7 @@ extension Kit {
                     ofItemAtPath: path.string)
             }
         }
+        try pluginSPM.ensureBuildIgnored()
     }
 
     private func resolvedOutputPath(_ path: String) -> Path {

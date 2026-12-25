@@ -170,7 +170,7 @@ struct BazelizeConfigurationTests {
         let root = try scratch()
         defer { try? root.delete() }
         let existing = root + BazelizeConfiguration.fileName
-        try existing.write("keep me\n")
+        try existing.write("keep me" + "\n")
 
         do {
             _ = try BazelizeConfiguration.createExample(at: root)
@@ -178,7 +178,7 @@ struct BazelizeConfigurationTests {
         } catch {
             #expect(error.localizedDescription.contains("Configuration file already exists"))
         }
-        #expect(try existing.read() == "keep me\n")
+        #expect(try existing.read() == "keep me" + "\n")
     }
 
     @Test
@@ -199,12 +199,26 @@ struct BazelizeConfigurationTests {
         let yaml = try BazelizeConfiguration.load(explicitPath: fixture.configuration, inputPath: fixture.root)
         #expect(yaml.cache.disk == fixture.disk.absolute().string)
         #expect(yaml.cache.repository == fixture.repository.absolute().string)
+        #expect(yaml.cache.rc == """
+        common --disk_cache="\(fixture.disk.absolute().string)"
+        common --repository_cache="\(fixture.repository.absolute().string)"
+        common --remote_cache="https://cache.example.test"
+        common --remote_upload_local_results=true
+
+        """)
         let overridden = try yaml.overridingCache(
             disk: "cli cache", repository: nil, remote: "", uploadLocalResults: false)
         #expect(overridden.cache.disk == (Path.current + "cli cache").absolute().string)
         #expect(overridden.cache.repository == yaml.cache.repository)
         #expect(overridden.cache.remote == "")
         #expect(overridden.cache.uploadLocalResults == false)
+        #expect(overridden.cache.rc == """
+        common --disk_cache="\((Path.current + "cli cache").absolute().string)"
+        common --repository_cache="\(fixture.repository.absolute().string)"
+        common --remote_cache=""
+        common --remote_upload_local_results=false
+
+        """)
     }
 
     @Test
@@ -217,7 +231,15 @@ struct BazelizeConfigurationTests {
             "remote: https://user:secret@cache.example.test",
             "remote: not-a-url",
         ] {
-            try fixture.configuration.write("schema: 1\nbuildifier:\n  version: \"10.1.0\"\ncache:\n  \(entry)\n")
+            try fixture.configuration.write(
+                #"""
+                schema: 1
+                buildifier:
+                  version: "10.1.0"
+                cache:
+                  \#(entry)
+
+                """#)
             do {
                 _ = try BazelizeConfiguration.load(explicitPath: fixture.configuration, inputPath: fixture.root)
                 Issue.record("Expected invalid cache configuration to fail")
@@ -231,7 +253,10 @@ struct BazelizeConfigurationTests {
     func cacheRejectsRCStatementInjection() throws {
         #expect(throws: (any Error).self) {
             try BazelizeConfiguration.default.overridingCache(
-                disk: "/tmp/cache\nbuild --remote_cache=https://wrong.example.test",
+                disk: """
+                /tmp/cache
+                build --remote_cache=https://wrong.example.test
+                """,
                 repository: nil, remote: nil, uploadLocalResults: nil)
         }
     }
@@ -239,7 +264,7 @@ struct BazelizeConfigurationTests {
     private func scratch() throws -> Path {
         let root = Path(NSTemporaryDirectory()) + "bazelize-config-\(UUID().uuidString)"
         try root.mkpath()
-        try (root + "Package.swift").write("// swift-tools-version: 6.0\n")
+        try (root + "Package.swift").write("// swift-tools-version: 6.0" + "\n")
         return root
     }
 }

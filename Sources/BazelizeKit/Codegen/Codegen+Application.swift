@@ -6,10 +6,12 @@ extension Target {
         switch platformSDK {
         case .iOS:
             if !isMacCatalystOnly { buildIOS(builder, kit) }
-            generateCatalystApplication(builder, kit)
+            try generateCatalystApplication(builder, kit)
+            generateVisionApplication(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
         case .watchOS: buildWatch(builder, kit)
+        case .visionOS: buildVision(builder, kit, name: name)
         case .auto:
             /// No SDK of its own: the device families the project targets are what
             /// is left to read the platform from.
@@ -17,6 +19,7 @@ extension Target {
                 throw UnsupportedTarget.applicationPlatform(target: name, sdk: platformSDK?.rawValue)
             }
             buildIOS(builder, kit)
+            generateVisionApplication(builder, kit)
         default:
             throw UnsupportedTarget.applicationPlatform(target: name, sdk: platformSDK?.rawValue)
         }
@@ -35,28 +38,68 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 visibility: .public))
     }
 
     // MARK: Private
 
-    private func buildWatch(_ builder: CodeBuilder, _ kit: Kit) {
+    /// A native visionOS application, or the visionOS variant of a multiplatform
+    /// one, which `generateVisionApplication` names `<name>_visionos`.
+    func buildVision(_ builder: CodeBuilder, _ kit: Kit, name ruleName: String) {
+        let icons = appIconSelection(project: kit.project, platform: .visionOS)
         builder.call(
-            Rules.Apple.WatchOS.Rule.watchos_application(
-                name: name,
+            Rules.Apple.VisionOS.Rule.visionos_application(
+                name: ruleName,
+                app_icons: icons?.appIcons,
+                primary_app_icon: icons?.primaryAppIcon,
                 bundle_id: bundleIdentifier(project: kit.project),
+                bundle_name: ruleName == name ? nil : name,
                 deps: .build {
                     ":\(name)_library"
                     linkedFrameworks(project: kit.project)
                 },
-                extensions: embeddedExtensions(project: kit.project),
+                entitlements: entitlementsLabel(project: kit.project),
+                extensions: ruleName == name ? embeddedExtensions(project: kit.project) : nil,
+                frameworks: ruleName == name ? embeddedFrameworks(project: kit.project) : nil,
+                families: prefer(\.platform.deviceFamily)?.filter { $0 == .applevision }.map(\.code),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .visionOS),
+                resources: .build {
+                    bundleResources(project: kit.project)
+                },
+                strings: .build {
+                    if !allStrings.isEmpty {
+                        ":Strings"
+                    }
+                },
+                visibility: .public))
+    }
+
+    private func buildWatch(_ builder: CodeBuilder, _ kit: Kit) {
+        builder.call(
+            Rules.Apple.WatchOS.Rule.watchos_application(
+                name: name,
+                app_icons: appIcons(project: kit.project),
+                bundle_id: bundleIdentifier(project: kit.project),
+                deps: .build {
+                    ":\(name)_library"
+                    linkedFrameworks(project: kit.project)
+                },
+                entitlements: entitlementsLabel(project: kit.project),
+                extensions: embeddedExtensions(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
+                infoplists: .build {
+                    plistFile(kit)
+                    plist_auto
+                    plistDefault(kit)
+                },
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -92,7 +135,7 @@ extension Target {
                     plistDefault(kit)
                 },
                 // "launch_storyboard" => ":Base.lproj/LaunchScreen.storyboard"
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -119,12 +162,13 @@ extension Target {
                 entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
                 frameworks: embeddedFrameworks(project: kit.project),
+                families: deviceFamilies,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -137,21 +181,27 @@ extension Target {
     }
 
     private func buildTV(_ builder: CodeBuilder, _ kit: Kit) {
+        let icons = appIconSelection(project: kit.project)
         builder.call(
             Rules.Apple.TVOS.Rule.tvos_application(
                 name: name,
+                app_icons: icons?.appIcons,
+                primary_app_icon: icons?.primaryAppIcon,
                 bundle_id: bundleIdentifier(project: kit.project),
                 deps: .build {
                     ":\(name)_library"
                     linkedFrameworks(project: kit.project)
                 },
+                entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.tvOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .tvOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -182,7 +232,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -220,7 +270,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -264,7 +314,7 @@ extension Target {
                     plistDefault(kit)
                     ":plist_container"
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -302,14 +352,18 @@ extension Target {
         builder.call(
             Rules.Apple.WatchOS.Rule.watchos_application(
                 name: name,
+                app_icons: appIcons(project: kit.project),
                 bundle_id: bundleIdentifier(project: kit.project),
+                entitlements: entitlementsLabel(project: kit.project),
                 extension: .named("//Targets/\(only):\(only)"),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },

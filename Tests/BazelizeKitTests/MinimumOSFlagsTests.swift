@@ -57,12 +57,12 @@ struct MinimumOSFlagsTests {
             targets: array)
 
         var bazelrc = Bazel.BazelRC(Path("/tmp"))
-        bazelrc.setup(project: project, packages: packages)
+        bazelrc.setup(project: project, packages: packages, deployment: .init(project: [:]))
         return bazelrc.code.components(separatedBy: "\n")
     }
 
     private func minimumOS(_ lines: [String]) -> [String] {
-        lines.filter { $0.contains("_minimum_os=") }
+        lines.filter { $0.contains("_minimum_os=") || $0.contains("--minimum_os_version=") }
     }
 
     @Test
@@ -94,6 +94,7 @@ struct MinimumOSFlagsTests {
     func eachPlatformGetsItsOwnFlagInAFixedOrder() {
         let flags = minimumOS(lines([
             [
+                "XROS_DEPLOYMENT_TARGET": "2.0",
                 "WATCHOS_DEPLOYMENT_TARGET": "9.0",
                 "TVOS_DEPLOYMENT_TARGET": "17.0",
                 "MACOSX_DEPLOYMENT_TARGET": "13.0",
@@ -106,7 +107,15 @@ struct MinimumOSFlagsTests {
             "build --macos_minimum_os=13.0",
             "build --tvos_minimum_os=17.0",
             "build --watchos_minimum_os=9.0",
+            "build --minimum_os_version=2.0",
         ])
+    }
+
+    @Test
+    func visionOSUsesTheGenericFlagOnlyWhenAProjectTargetsIt() {
+        #expect(minimumOS(lines([["XROS_DEPLOYMENT_TARGET": "1.0"], ["XROS_DEPLOYMENT_TARGET": "2.1"]]))
+            == ["build --minimum_os_version=2.1"])
+        #expect(minimumOS(lines([["IPHONEOS_DEPLOYMENT_TARGET": "16.0"]])) == ["build --ios_minimum_os=16.0"])
     }
 
     @Test

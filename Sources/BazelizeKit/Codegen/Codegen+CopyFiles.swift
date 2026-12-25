@@ -173,7 +173,7 @@ extension Target {
     /// Files — not products — a copy phase places in the bundle, grouped by the
     /// subdirectory of `Contents` they belong in.
     ///
-    /// The roadmap stages them under `CopyFiles/<subdirectory>/` so the path a rule
+    /// The layout stages them under `CopyFiles/<subdirectory>/` so the path a rule
     /// sees is the path the bundle wants; a build phase entry itself only names the
     /// file, and the same name can be copied to two different places.
     func copiedFileGroups(project: borrowing Project) -> [CopiedFileGroup] {

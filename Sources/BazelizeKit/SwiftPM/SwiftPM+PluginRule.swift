@@ -129,20 +129,20 @@ extension SwiftPM.Generator {
         }
 
         let path = root + script
-        try path.write("""
+        try path.write(#"""
         #!/bin/bash
         # Bazel supplies the host, the plugin and this request.
         set -euo pipefail
         runfiles="${RUNFILES_DIR:-$0.runfiles}/_main"
-        \(announcements.joined(separator: "\n"))
+        \#(announcements.joined(separator: "\n"))
         # Where the user ran `bazel run`, which is what the package directory
         # means to a plugin that writes to it.
         cd "${BUILD_WORKSPACE_DIRECTORY:-$PWD}"
-        exec "$runfiles/_plugin_host" --command \\
-            "$runfiles/\(PluginSwiftPM.packagesDirectory)/\(package.directory)/\(request)" \\
+        exec "$runfiles/_plugin_host" --command \
+            "$runfiles/\#(PluginSwiftPM.packagesDirectory)/\#(package.directory)/\#(request)" \
             "$runfiles" "$@"
 
-        """)
+        """#)
         /// `sh_binary` refuses a script that is not executable.
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path.string)
 
@@ -209,7 +209,7 @@ extension SwiftPM.Generator {
         try packagesDirectory.root.mkpath()
         let group = CodeBuilder()
         group.call(
-            Rules.Builtin.Rule.filegroup(
+            Rules.Workspace.Rule.swiftpm_plugin_tools(
                 name: "plugins",
                 srcs: .build { binaries.map { Starlark.Label.named($0.label) } },
                 visibility: .public))

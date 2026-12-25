@@ -10,12 +10,13 @@ import Foundation
 extension Target {
     // MARK: Internal
 
-    func generateExtension(_ builder: CodeBuilder, _ kit: Kit) {
+    func generateExtension(_ builder: CodeBuilder, _ kit: Kit) throws {
         switch platformSDK {
         case .iOS: buildIOS(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
         case .watchOS: buildWatch(builder, kit, applicationExtension: true)
+        case .visionOS: throw UnsupportedTarget.visionOSExtension(target: name)
         default: break
         }
     }
@@ -37,13 +38,16 @@ extension Target {
                     ":\(name)_library"
                     linkedFrameworks(project: kit.project)
                 },
+                entitlements: entitlementsLabel(project: kit.project),
                 extensions: embeddedExtensions(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.watchOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .watchOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -73,7 +77,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -100,7 +104,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 sticker_assets: catalogs.isEmpty ? nil : Starlark.glob(catalogs),
                 strings: .build {
                     if !allStrings.isEmpty {
@@ -127,7 +131,7 @@ extension Target {
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -150,12 +154,13 @@ extension Target {
                 },
                 entitlements: entitlementsLabel(project: kit.project),
                 frameworks: embeddedFrameworks(project: kit.project),
+                families: deviceFamilies,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.macOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -180,12 +185,13 @@ extension Target {
                 },
                 entitlements: entitlementsLabel(project: kit.project),
                 families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.iOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .iOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },
@@ -206,12 +212,15 @@ extension Target {
                     ":\(name)_library"
                     frameworks
                 },
+                entitlements: entitlementsLabel(project: kit.project),
+                families: deviceFamilies,
+                frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
                     plistDefault(kit)
                 },
-                minimum_os_version: prefer(\.platform.tvOS),
+                minimum_os_version: kit.minimumOS(for: self, platform: .tvOS),
                 resources: .build {
                     bundleResources(project: kit.project)
                 },

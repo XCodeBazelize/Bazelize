@@ -44,7 +44,7 @@ extension SwiftPM.Generator {
         root: Path,
         kind: TargetKind,
         generated: [String],
-        builder: CodeBuilder) throws
+        builder: CodeBuilder) async throws
         -> ResourceBundle?
     {
         guard let directory = sourceDirectory(of: target, in: package) else { return nil }
@@ -154,6 +154,9 @@ extension SwiftPM.Generator {
             ? resources.nonEmpty.map { self.files(matching: $0, allowEmpty: true) }
             : .build { groups.map { Starlark.Label.named(":\($0)") } }
 
+        /// The bundle a macOS build embeds is versioned: the package's own
+        /// declaration, the project's version, or what the SDK supports.
+        try await resolveSDKDefaults(for: [.macOS], in: package)
         let emitted = emit(
             ResourceRule(
                 name: name,

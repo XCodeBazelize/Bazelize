@@ -57,6 +57,27 @@ struct BuildSettingsTests {
     }
 
     @Test
+    func visionOSIsReadFromSDKRootAndDeploymentTarget() {
+        let native = Xcode.BuildSettings(
+            name: "Debug",
+            setting: ["SDKROOT": "xros", "XROS_DEPLOYMENT_TARGET": "1.0"])
+        #expect(native.platform.resolvedSDK == .visionOS)
+        #expect(native.platform.visionOS == "1.0")
+        #expect(native.platform.deploymentTargets == ["visionOS": "1.0"])
+
+        let multiplatform = Xcode.BuildSettings(
+            name: "Debug",
+            setting: [
+                "SDKROOT": "auto",
+                "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator xros xrsimulator",
+                "IPHONEOS_DEPLOYMENT_TARGET": "16.2",
+                "XROS_DEPLOYMENT_TARGET": "1.0",
+            ])
+        #expect(multiplatform.platform.resolvedSDK == .iOS)
+        #expect(multiplatform.platform.supportedPlatforms.contains(.visionOS))
+    }
+
+    @Test
     func buildSettingsPlatformHelpersReadAppleFamiliesLiteral() {
         let settings = Xcode.BuildSettings(
             name: "Release",
@@ -108,7 +129,7 @@ struct BuildSettingsTests {
             setting: [
                 "EXTRA_ICON": "Dark Mode",
                 "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES":
-                    "$(inherited) Pride \"$(EXTRA_ICON)\" 'Tinted Icon' Plain",
+                    #"$(inherited) Pride "$(EXTRA_ICON)" 'Tinted Icon' Plain"#,
                 "ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS": "YES",
             ])
 
@@ -176,13 +197,15 @@ struct BuildSettingsTests {
 
     @Test(arguments: [
         (#"-ObjC $(inherited)  -lz"#, ["-ObjC", "-lz"]),
-        ("\"$(SRCROOT)/Vendor Dir\" other", ["$(SRCROOT)/Vendor Dir", "other"]),
-        ("$(SRCROOT)/\"Vendor Dir\"/include", ["$(SRCROOT)/Vendor Dir/include"]),
-        ("MESSAGE='\"two words\"'", ["MESSAGE=\"two words\""]),
-        ("\"-DQUOTE=\\\"a b\\\"\"", ["-DQUOTE=\"a b\""]),
-        ("\"keep\\n\"", ["keep\\n"]),
-        ("Vendor\\ Dir 'it''s'", ["Vendor Dir", "its"]),
-        ("\"\" '' x", ["x"]),
+        (#""$(SRCROOT)/Vendor Dir" other"#, ["$(SRCROOT)/Vendor Dir", "other"]),
+        (#"$(SRCROOT)/"Vendor Dir"/include"#, ["$(SRCROOT)/Vendor Dir/include"]),
+        (#"MESSAGE='"two words"'"#, [#"MESSAGE="two words""#]),
+        (#""-DQUOTE=\"a b\"""#, [#"-DQUOTE="a b""#]),
+        (#""keep\n""#, [#"keep\n"#]),
+        (#"Vendor\ Dir 'it''s'"#, ["Vendor Dir", "its"]),
+        ("""
+        "" '' x
+        """, ["x"]),
     ])
     func listSettingsAreReadAsShellWords(value: String, words: [String]) {
         #expect(Xcode.BuildSettings.words(value) == words)

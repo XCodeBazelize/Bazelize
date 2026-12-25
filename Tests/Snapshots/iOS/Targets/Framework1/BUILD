@@ -89,6 +89,9 @@ plist_fragment(
 
 ios_framework(
     name = "Framework1",
+    hdrs = [
+        "Sources/Framework1/Framework1.h",
+    ],
     bundle_id = "com.bazel.Example.Framework1",
     families = [
         "iphone",
@@ -100,7 +103,6 @@ ios_framework(
     ],
     minimum_os_version = "16.2",
     # resources = None,
-    # strings = None,
     visibility = [
         "//visibility:public",
     ],

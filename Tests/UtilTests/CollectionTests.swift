@@ -28,8 +28,8 @@ struct CollectionTests {
     @Test
     func unquotedStripsOneMatchingPairOfQuotes() {
         #expect("'a b'".unquoted == "a b")
-        #expect("\"a b\"".unquoted == "a b")
-        #expect("'a\"".unquoted == "'a\"")
+        #expect(#""a b""#.unquoted == "a b")
+        #expect(#"'a""#.unquoted == #"'a""#)
         #expect("'".unquoted == "'")
         #expect("''".unquoted == "")
     }

@@ -28,9 +28,7 @@ jobs:
           cache_save: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
       - name: Generate Xcode project
-        run: |
-          tuist generate --path fixture/iOS --no-open
-          python3 .github/scripts/prepare-xcode-fixture.py
+        run: make fixture
 
       # Every `bazel` in this job reads these: the disk cache holds what the
       # build produced, the repository cache what it downloaded. Without the
@@ -95,7 +93,34 @@ jobs:
 
       - name: Build Products
         working-directory: fixture/iOS/App
-        run: bazel build //Targets/Example //Targets/MacBundle //Targets/ProductProbe
+        run: bazel build //Targets/Example //Targets/MacBundle //Targets/ProductProbe //Targets/ResourceBundleApp //Targets/StaticPrebuiltApp
+
+      - name: Verify Shared Resource Bundles
+        working-directory: fixture/iOS/App
+        run: |
+          archive=$(bazel cquery //Targets/ResourceBundleApp --output=files | grep '\.zip$')
+          bundle=$(mktemp -d "$RUNNER_TEMP/resource-bundle-app.XXXXXX")
+          trap 'rm -rf "$bundle"' EXIT
+          unzip -q "$archive" -d "$bundle"
+          resources="$bundle/ResourceBundleApp.app/Contents/Resources"
+          test ! -e "$resources/Contents"
+          for library in ProbeSupport ProbeCompanion; do
+            test -f "$resources/ExecutableResource_$library.bundle/Contents/Info.plist"
+          done
+          "$bundle/ResourceBundleApp.app/Contents/MacOS/ResourceBundleApp"
+
+      - name: Verify Static Prebuilt Frameworks
+        working-directory: fixture/iOS/App
+        run: |
+          archive=$(bazel cquery //Targets/StaticPrebuiltApp --output=files | grep '\.zip$')
+          bundle=$(mktemp -d "$RUNNER_TEMP/static-prebuilt-app.XXXXXX")
+          trap 'rm -rf "$bundle"' EXIT
+          unzip -q "$archive" -d "$bundle"
+          contents="$bundle/StaticPrebuiltApp.app/Contents"
+          test "$("$contents/MacOS/StaticPrebuiltApp")" = 42
+          for library in StaticPlain StaticPacked; do
+            test ! -e "$contents/Frameworks/$library.framework"
+          done
 
       # Each embedded product has to land where Xcode puts it, including
       # the watch app and its nested Intents or WatchKit extension.

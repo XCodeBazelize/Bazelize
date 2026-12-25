@@ -68,6 +68,8 @@ YAML 相對路徑以被選用的 YAML 所在目錄為基準，CLI 相對路徑�
 字元會在修改生成目錄前被拒絕。認證請放在使用者／CI 設定，不要放入共享 YAML 或 URL。
 
 每次生成都依本次 CLI／YAML 覆寫 `cache.bazelrc`；下次省略 CLI 選項時不沿用舊值。
+Cache 旗標寫在 Bazel 的 `common` 範圍，因此 `query`、`mod` 也會使用設定的 repository
+cache；各指令會略過自己不支援的旗標。
 專案擁有的 `.bazelrc` 保留其他內容，每個生成 import 只出現一次，最後加入
 `try-import %workspace%/user.bazelrc`。`user.bazelrc` 可不存在，產生器不建立也不覆寫它。
 包含本機路徑或認證時，請將它加入版本控制的忽略清單。

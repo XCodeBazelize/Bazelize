@@ -92,18 +92,6 @@ struct ConditionLabelTests {
                 == ["@platforms//os:macos", "//tools:catalyst_off"])
     }
 
-    @Test(arguments: [
-        ("13.0", "10.15"),
-        ("13.1", "10.15"),
-        ("14.0", "11.0"),
-        ("16.2", "13.2"),
-        ("18.4", "15.4"),
-        ("26.0", "26.0"),
-    ])
-    func aCatalystDeploymentTargetIsTheMacOSReleaseItShips(iOS: String, macOS: String) {
-        #expect(Target.catalystMacOSVersion(iOS: iOS) == macOS)
-    }
-
     @Test
     func aPlatformWithNoConstraintStaysFalseAndIsReportedOnce() {
         let generator = SwiftPMFixture.generator()

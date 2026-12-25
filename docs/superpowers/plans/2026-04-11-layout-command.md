@@ -1,15 +1,15 @@
-# Roadmap Command Implementation Plan
+# Layout Command Implementation Plan
 
 > Historical: a plan for a CLI that no longer exists. There is no `bazelize
-> roadmap` command and no `Xcode.RoadmapTreeBuilder`; the work is done by
+> layout` command and no `Xcode.LayoutTreeBuilder`; the work is done by
 > `generate` through `BazelizeKit`, and `fixture/iOS2` was never added — only
 > `fixture/iOS`. The empty-`BUILD`-placeholder step was abandoned and the
-> deferred missing-file behaviour has since shipped. The text below is kept
-> unchanged.
+> deferred missing-file behaviour has since shipped. The text below uses the
+> current layout terminology.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add a `bazelize roadmap` command that creates the roadmap directory tree and target source symlinks for an Xcode project.
+**Goal:** Add a `bazelize layout` command that creates the layout directory tree and target source symlinks for an Xcode project.
 
 **Architecture:** The CLI command will parse `--project`, `--output`, and optional config, then load `Xcode.Project` and hand off to a small tree builder. The tree builder will create root placeholders, per-target directories, and symlink target-owned filesystem entries into `Sources/` while preserving relative paths from the project root.
 
@@ -20,7 +20,7 @@
 ### Task 1: Lock down the expected output tree with a failing test
 
 **Files:**
-- Create: `Tests/Xcode2Tests/RoadmapTreeBuilderTests.swift`
+- Create: `Tests/Xcode2Tests/LayoutTreeBuilderTests.swift`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -30,7 +30,7 @@ func testBuildCreatesTargetTreeAndSymlinks() throws {
     let project = try Xcode.Project.load(path: projectPath, preferConfig: nil)
     let output = Path(NSTemporaryDirectory()) + UUID().uuidString
 
-    try Xcode.RoadmapTreeBuilder(output: output).build(project: project)
+    try Xcode.LayoutTreeBuilder(output: output).build(project: project)
 
     XCTAssertTrue((output + "Targets/Example/Sources").exists)
     XCTAssertTrue((output + "Targets/Example/Generated").exists)
@@ -42,19 +42,19 @@ func testBuildCreatesTargetTreeAndSymlinks() throws {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `swift test --filter RoadmapTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
-Expected: FAIL because `RoadmapTreeBuilder` does not exist yet.
+Run: `swift test --filter LayoutTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
+Expected: FAIL because `LayoutTreeBuilder` does not exist yet.
 
 ### Task 2: Implement the tree builder
 
 **Files:**
-- Create: `Sources/Xcode2/RoadmapTreeBuilder.swift`
+- Create: `Sources/Xcode2/LayoutTreeBuilder.swift`
 
 - [ ] **Step 1: Add a minimal tree builder**
 
 ```swift
 public extension Xcode {
-    struct RoadmapTreeBuilder {
+    struct LayoutTreeBuilder {
         let output: Path
 
         public func build(project: Xcode.Project) throws {
@@ -91,7 +91,7 @@ and symlinks target `sources`, `headers`, `resources`, and `others` entries usin
 
 - [ ] **Step 4: Run the focused test to verify green**
 
-Run: `swift test --filter RoadmapTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
+Run: `swift test --filter LayoutTreeBuilderTests/testBuildCreatesTargetTreeAndSymlinks`
 Expected: PASS
 
 ### Task 3: Wire the CLI command
@@ -102,7 +102,7 @@ Expected: PASS
 - [ ] **Step 1: Add the new command type**
 
 ```swift
-struct RoadmapCommand: AsyncParsableCommand {
+struct LayoutCommand: AsyncParsableCommand {
     @Option var project: String
     @Option var output: String
     @Option var config: String?
@@ -111,18 +111,18 @@ struct RoadmapCommand: AsyncParsableCommand {
 
 - [ ] **Step 2: Register it in the root command**
 
-Add `RoadmapCommand.self` to `subcommands`.
+Add `LayoutCommand.self` to `subcommands`.
 
 - [ ] **Step 3: Call the builder**
 
 ```swift
 let dump = try Xcode.Project.load(path: path, preferConfig: config)
-try Xcode.RoadmapTreeBuilder(output: Path.current + output).build(project: dump)
+try Xcode.LayoutTreeBuilder(output: Path.current + output).build(project: dump)
 ```
 
 - [ ] **Step 4: Re-run the focused test**
 
-Run: `swift test --filter RoadmapTreeBuilderTests`
+Run: `swift test --filter LayoutTreeBuilderTests`
 Expected: PASS
 
 ### Task 4: Verify the CLI end to end
@@ -132,10 +132,10 @@ Expected: PASS
 
 - [ ] **Step 1: Run the test suite for the new builder**
 
-Run: `swift test --filter RoadmapTreeBuilderTests`
+Run: `swift test --filter LayoutTreeBuilderTests`
 Expected: PASS
 
 - [ ] **Step 2: Run the command against the fixture**
 
-Run: `swift run bazelize roadmap --project fixture/iOS2/Example.xcodeproj --output fixture/iOS2_O`
+Run: `swift run bazelize layout --project fixture/iOS2/Example.xcodeproj --output fixture/iOS2_O`
 Expected: creates `fixture/iOS2_O/Targets/Example/Sources`, `fixture/iOS2_O/Targets/Example/Generated`, root `Prebuilt`, and representative source symlinks.

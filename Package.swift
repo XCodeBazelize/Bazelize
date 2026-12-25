@@ -46,6 +46,7 @@ let package = Package(
             name: "RepoEnumGenerator",
             dependencies: [
                 "RepoEnumCore",
+                "Commands",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]),
 
@@ -87,6 +88,7 @@ let package = Package(
                 .embedInCode("Resources/plugin_host.swift"),
                 .embedInCode("Resources/swiftpm_dynamic_library.bzl"),
                 .embedInCode("Resources/swiftpm_resource_bundle.bzl"),
+                .embedInCode("Resources/swiftpm_plugin_tools.bzl"),
             ]),
         .testTarget(
             name: "BazelizeKitTests",

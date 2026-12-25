@@ -23,10 +23,16 @@ extension Bazel {
         /// that rule.
         private let shell: BazelDep.RulesShell = .latest
 
-        init(_ root: Path) {
+        init(_ root: Path, hasConfigurations: Bool) {
             path = root + "MODULE.bazel"
 
             setup()
+            if hasConfigurations {
+                builder.call(
+                    Rules.Builtin.Rule.flag_alias(
+                        name: "mode",
+                        starlark_flag: "//:mode"))
+            }
         }
 
         var code: String {

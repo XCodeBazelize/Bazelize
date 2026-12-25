@@ -2,13 +2,16 @@
 
  * [rules_apple](https://github.com/bazelbuild/rules_apple/tree/master/doc)
     * [rules](https://github.com/bazelbuild/rules_apple/tree/master/doc) —
-      main rules such as `ios_application` / `ios_framework` / `macos_bundle`.
+      main rules such as `ios_application` / `macos_bundle`.
+      Dynamic framework targets use `ios_framework`, `macos_framework`,
+      `tvos_framework`, or `watchos_framework` for their platform, including
+      their public headers and localized strings.
     * [frameworks](https://github.com/bazelbuild/rules_apple/blob/master/doc/frameworks.md)
         * prebuilt
-          `apple_dynamic_framework_import` (`.framework`)  
-          `apple_dynamic_xcframework_import` (`.xcframework` from `Xcode`)  
-          `apple_static_xcframework_import` (`SwiftPM` binary target)  
-          `apple_static_framework_import` (defined in `Rules.Apple`, but no generator emits it yet)
+          `apple_dynamic_framework_import` / `apple_static_framework_import` (`.framework` from Xcode)  
+          `apple_dynamic_xcframework_import` / `apple_static_xcframework_import` (`.xcframework` from Xcode or SwiftPM)  
+          The binary's archive or Mach-O header determines its linkage; static
+          imports link into the app instead of being embedded and signed.
     * [resources](https://github.com/bazelbuild/rules_apple/blob/master/doc/resources.md)
  * [rules_swift](https://github.com/bazelbuild/rules_swift/blob/master/doc/rules.md)
     * `swift_library` / `swift_library_group` / `swift_binary` / `swift_interop_hint`
@@ -31,5 +34,7 @@
  * [rules_apple_linker](https://github.com/keith/rules_apple_linker) — optional `zld`/`lld` linker plugin.
  * Rules written into the generated workspace, because no ruleset provides them:
    `tools/*.bzl` (`apple_simulator_test`, `asset_symbols`, `maccatalyst_application`,
-   `maccatalyst_unit_test`) and, for `SwiftPM`, `Packages/swiftpm_resource_bundle.bzl` and
-   `Packages/swiftpm_dynamic_library.bzl` (a library product linked as a dylib).
+   `maccatalyst_unit_test`) and, for `SwiftPM`, `Packages/swiftpm_resource_bundle.bzl`,
+   `Packages/swiftpm_dynamic_library.bzl` (a library product linked as a dylib), and
+   `Packages/swiftpm_plugin_tools.bzl` (build tool plugins and their tools, built in
+   Bazel's exec configuration for the machine that runs them).

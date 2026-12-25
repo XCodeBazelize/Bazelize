@@ -25,6 +25,72 @@ extension Rules.Apple.VisionOS {
     /// )
     /// ```
     public enum Rule {
+        /// Builds a `visionos_application` target.
+        public static func visionos_application(
+            name: String,
+            app_icons: Starlark.Value? = nil,
+            primary_app_icon: Starlark.Value? = nil,
+            bundle_id: String? = nil,
+            bundle_name: String? = nil,
+            deps: Starlark.Value? = nil,
+            entitlements: Starlark.Label? = nil,
+            extensions: [Starlark.Label]? = nil,
+            frameworks: [Starlark.Label]? = nil,
+            families: [String]? = nil,
+            infoplists: Starlark.Value? = nil,
+            minimum_os_version: String? = nil,
+            resources: Starlark.Value? = nil,
+            strings: Starlark.Value? = nil,
+            tags: [String]? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Apple.VisionOS.visionos_application.call {
+                Attr.name(name)
+                Attr.app_icons(app_icons)
+                Attr.primary_app_icon(primary_app_icon)
+                Attr.bundle_id(bundle_id)
+                Attr.bundle_name(bundle_name)
+                Attr.deps(deps)
+                Attr.entitlements(entitlements)
+                if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
+                if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
+                Attr.families(families)
+                Attr.infoplists(infoplists)
+                Attr.minimum_os_version(minimum_os_version)
+                Attr.resources(resources)
+                Attr.strings(strings)
+                Attr.tags(tags)
+                Attr.visibility(visibility)
+            }
+        }
+
+        /// Builds a `visionos_ui_test` target.
+        public static func visionos_ui_test(
+            name: String,
+            data: Starlark.Value? = nil,
+            deps: Starlark.Value? = nil,
+            env: [String: String]? = nil,
+            minimum_os_version: String? = nil,
+            runner: Starlark.Label? = nil,
+            test_filter: String? = nil,
+            test_host: Starlark.Label? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Apple.VisionOS.visionos_ui_test.call {
+                Attr.name(name)
+                Attr.data(data)
+                Attr.deps(deps)
+                Attr.env(env)
+                Attr.minimum_os_version(minimum_os_version)
+                Attr.runner(runner)
+                Attr.test_filter(test_filter)
+                Attr.test_host(test_host)
+                Attr.visibility(visibility)
+            }
+        }
+
         /// Builds a `visionos_unit_test` target.
         public static func visionos_unit_test(
             name: String,
