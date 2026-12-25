@@ -114,6 +114,7 @@ extension SwiftPM {
                 kinds[package.directory] = try supportedTargets(of: package)
                 report(deploymentOf: package)
                 report(pluginsOf: package)
+                report(removedLinkerOf: package)
             }
 
             executableReach = targetsReachedByExecutables()
@@ -212,6 +213,21 @@ extension SwiftPM {
 
                 Log.codeGenerate.warning("\(message, privacy: .public)")
                 notes.append(message)
+            }
+        }
+
+        /// Linker `unsafeFlags` that select ld64, one note per target and flag.
+        private func report(removedLinkerOf package: Package) {
+            for target in package.manifest.targets {
+                let flags = target.settings
+                    .filter { $0.tool == "linker" && $0.name == .unsafeFlags }
+                    .flatMap(\.values)
+                for flag in Set(RemovedLinker.flags(in: flags)).sorted() {
+                    note(RemovedLinker.note(
+                        "\(package.directory)/\(target.name)",
+                        flag: flag,
+                        setting: "linkerSettings unsafeFlags"))
+                }
             }
         }
 
