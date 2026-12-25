@@ -18,6 +18,8 @@ RETYPED = {
                       'com.apple.product-type.application.messages'),
     'WatchContainer': ('com.apple.product-type.application',
                        'com.apple.product-type.application.watchapp2-container'),
+    'HostTool': ('com.apple.product-type.tool',
+                 'com.apple.product-type.tool.host-build'),
 }
 
 

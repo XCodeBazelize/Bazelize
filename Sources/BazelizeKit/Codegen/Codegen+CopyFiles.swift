@@ -137,7 +137,7 @@ extension Target {
                 let product = "//Targets/\(name):\(name)"
                 guard
                     component != name,
-                    project.targets[index].productType == .commandLineTool
+                    project.targets[index].productType?.isCommandLineTool == true
                 else {
                     result.append(.init(label: product, subdirectory: subdirectory, rename: nil))
                     continue

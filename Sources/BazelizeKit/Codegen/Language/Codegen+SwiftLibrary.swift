@@ -79,11 +79,8 @@ extension Target {
     /// symbol. Xcode only does that for executables, so anything else — a framework
     /// with a `main.swift` is common — has to be parsed as a library.
     var parseAsLibraryCopts: [String] {
-        switch productType {
-        case .application, .commandLineTool:
+        if productType == .application || productType?.isCommandLineTool == true {
             return []
-        default:
-            break
         }
 
         guard srcs_swift.contains(where: { $0.hasSuffix("/main.swift") || $0 == "main.swift" }) else {

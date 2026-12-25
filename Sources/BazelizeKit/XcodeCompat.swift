@@ -56,9 +56,13 @@ extension Target {
             return true
         }
 
+        if productType.isCommandLineTool {
+            return false
+        }
+
         switch productType {
         case .application, .onDemandInstallCapableApplication, .messagesApplication, .watch2App,
-             .watch2AppContainer, .watch2Extension, .commandLineTool, .bundle, .unitTestBundle, .uiTestBundle:
+             .watch2AppContainer, .watch2Extension, .bundle, .unitTestBundle, .uiTestBundle:
             return false
         default:
             return !productType.isAppExtension

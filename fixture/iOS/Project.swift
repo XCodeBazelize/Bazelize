@@ -118,6 +118,18 @@ let project = Project(
             ],
             dependencies: [.sdk(name: "Foundation", type: .framework)],
             settings: settings(["CLANG_ENABLE_OBJC_ARC": "YES", "CLANG_ENABLE_MODULES": "YES"])),
+        /// `com.apple.product-type.tool.host-build`, a tool built for the
+        /// machine that runs the build (#239). Tuist has no product for it, so
+        /// `prepare-xcode-fixture.py` retypes this command line tool.
+        .target(
+            name: "HostTool",
+            destinations: .macOS,
+            product: .commandLineTool,
+            bundleId: "com.bazel.HostTool",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["HostTool/**/*.swift"],
+            settings: settings()),
         /// Xcode reads a list setting as shell words, so a quoted value with a
         /// space in it is one argument. `main.m` does not compile, link, or
         /// exit zero unless every value below reached clang or the linker so.

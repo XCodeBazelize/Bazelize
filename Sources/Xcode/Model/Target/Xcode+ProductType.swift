@@ -47,6 +47,17 @@ extension Xcode {
             }
         }
 
+        /// A bare Mach-O executable: a command line tool, or a host build tool,
+        /// which is the same product built for the machine that runs the build.
+        public var isCommandLineTool: Bool {
+            switch self {
+            case .commandLineTool, .hostBuildTool:
+                true
+            default:
+                false
+            }
+        }
+
         public var isTest: Bool {
             switch self {
             case .unitTestBundle, .uiTestBundle:
