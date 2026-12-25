@@ -126,6 +126,7 @@ public final class Kit {
                 """)
             }
         }
+        noteRemovedLinkerFlags()
 
         try generate()
         /// Which package a product belongs to is the resolved graph's answer,
@@ -157,6 +158,26 @@ extension Kit {
             print("# Swift packages")
             packageTips.forEach { tip in
                 print(tip)
+            }
+        }
+    }
+
+    /// Every configuration whose `OTHER_LDFLAGS` selects ld64, one note per
+    /// target and flag.
+    private final func noteRemovedLinkerFlags() {
+        for index in project.targets.indices {
+            let configs = project.targets[index].configs
+            var configurations: [String: [String]] = [:]
+            for name in configs.keys.sorted() {
+                for flag in RemovedLinker.flags(in: configs[name]?.otherLinkerFlags ?? []) {
+                    configurations[flag, default: []].append(name)
+                }
+            }
+            for (flag, names) in configurations.sorted(by: { $0.key < $1.key }) {
+                note(RemovedLinker.note(
+                    project.targets[index].name,
+                    flag: flag,
+                    setting: "OTHER_LDFLAGS (\(names.joined(separator: ", ")))"))
             }
         }
     }
