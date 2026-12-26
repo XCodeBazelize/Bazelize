@@ -35,6 +35,12 @@ extension Target {
 
     func generateCode(_ kit: Kit) throws -> String {
         let builder = CodeBuilder()
+        /// A metal library is shaders and nothing else: no library, Info.plist,
+        /// or resources go with it.
+        if productType == .metalLibrary {
+            generateMetalLibrary(builder, kit)
+            return builder.build()
+        }
         generateIntentLibraries(builder, kit)
         try generateAssetSymbols(builder, kit)
         generateStringSymbols(builder, kit)

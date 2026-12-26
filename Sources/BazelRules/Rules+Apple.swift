@@ -193,6 +193,8 @@ extension Rules {
             case apple_core_data_model
             /// Generates source code from a Core ML model.
             case apple_core_ml_library
+            /// Compiles Metal shader sources into a `.metallib`.
+            case apple_metal_library
             /// Builds a resource bundle.
             case apple_resource_bundle
             /// Groups resources so they can be shared by several targets.
