@@ -35,6 +35,8 @@ extension Xcode {
         case metalLibrary = "com.apple.product-type.metal-library"
         case driverExtension = "com.apple.product-type.driver-extension"
         case systemExtension = "com.apple.product-type.system-extension"
+        case kernelExtension = "com.apple.product-type.kernel-extension"
+        case ioKitKernelExtension = "com.apple.product-type.kernel-extension.iokit"
 
         /// Every product type whose identifier is an `app-extension` one: the
         /// plain one, and the tvOS, Messages, sticker pack, and Intents variants.

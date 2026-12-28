@@ -613,7 +613,11 @@ changes only when pins change; there is no separate copy step.
 A target whose product type — or, for an application, whose platform — has no
 rule here stops generation with an error naming it. A workspace that silently
 omits a target is a workspace that builds the wrong thing. A target that needs
-compiled sources but has none is reported as a note and skipped. Sticker packs,
+compiled sources but has none is reported as a note and skipped. Kernel
+extensions (`kernel-extension`, `kernel-extension.iokit`) are rejected because
+bazelize does not currently support them, and an Instruments package is rejected
+because rules_apple has no corresponding rule; both stop generation even without
+sources. Sticker packs,
 iMessage apps, watchOS 2 apps, and watch-only iOS containers can be generated
 without sources of their own because they bundle resources or embedded products.
 An iMessage app or watchOS 2 app must carry exactly one matching extension; a

@@ -1,4 +1,5 @@
 import Util
+import Xcode
 
 extension Target {
     /// A target's library is compiled through the bundle rule that transitions it
@@ -34,6 +35,12 @@ extension Target {
     }
 
     func generateCode(_ kit: Kit) throws -> String {
+        /// Rejected before anything is generated or skipped: a target with no
+        /// sources must not slip past as one with nothing to bundle.
+        if let productType, let unsupported = Xcode.UnsupportedProductType(target: name, productType: productType.rawValue) {
+            throw unsupported
+        }
+
         let builder = CodeBuilder()
         generateIntentLibraries(builder, kit)
         try generateAssetSymbols(builder, kit)
