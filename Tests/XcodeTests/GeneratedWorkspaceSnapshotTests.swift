@@ -26,6 +26,7 @@ struct GeneratedWorkspaceSnapshotTests {
                 "Targets/Example/BUILD",
                 "Targets/MacBundle/BUILD",
                 "Targets/XcodeExtension/BUILD",
+                "Targets/MetalShaders/BUILD",
                 "Targets/Framework1/BUILD",
                 "Targets/StaticFramework1/BUILD",
                 "Packages/Local1/BUILD",

@@ -20,6 +20,8 @@ RETYPED = {
                        'com.apple.product-type.application.watchapp2-container'),
     'XcodeExtension': ('com.apple.product-type.app-extension',
                        'com.apple.product-type.xcode-extension'),
+    'MetalShaders': ('com.apple.product-type.bundle',
+                     'com.apple.product-type.metal-library'),
 }
 
 
