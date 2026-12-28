@@ -202,7 +202,8 @@ struct UnsupportedProductTypeTests {
             "targets": [[
                 "name": "Probe",
                 "id": String(format: "%024X", 100),
-                "product-type": scenario.productType,
+                /// As Xcode writes it: without the `com.apple.product-type.` prefix.
+                "product-type": scenario.productType.replacingOccurrences(of: "com.apple.product-type.", with: ""),
                 "build-phases": ["compile-sources"],
                 "dependencies": [],
                 "build-settings": [:],

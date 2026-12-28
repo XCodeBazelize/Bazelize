@@ -32,24 +32,31 @@ enum ProductTypePreflight {
 
     // MARK: Private
 
-    /// Xcode 27's JSON project: `targets` is an array of objects with a `name` and
-    /// a `product-type`.
+    /// Xcode 27's JSON project: `targets` is an array of objects with a `name`.
+    /// A product type under `com.apple.product-type.` is written without that
+    /// prefix as `product-type`; any other is written whole as
+    /// `full-product-type`.
     @CommonDecodable
     struct JSONProject {
         @CommonDecodable
         struct Target {
             let name: String
-            @CodingKey("product-type") let productType: String?
+            @CodingKey("product-type") let abbreviatedProductType: String?
+            @CodingKey("full-product-type") let fullProductType: String?
         }
 
         let targets: [Target]?
     }
 
+    private static let abbreviatedProductTypePrefix = "com.apple.product-type."
+
     private static func xcprojTargets(_ file: Path) throws -> [(name: String, productType: String)] {
         let data = try Data(contentsOf: file.url)
         let project = try NewJSONDecoder().decode(JSONProject.self, from: data.bytes)
         return (project.targets ?? []).compactMap { target in
-            target.productType.map { (target.name, $0) }
+            let productType = target.abbreviatedProductType.map { abbreviatedProductTypePrefix + $0 }
+                ?? target.fullProductType
+            return productType.map { (target.name, $0) }
         }
     }
 
