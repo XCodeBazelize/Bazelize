@@ -16,11 +16,11 @@ extension Rules {
     public enum Workspace: String, LoadableRule {
         public var bzl: Starlark.Label {
             switch self {
-            case .apple_simulator_test, .asset_symbols, .maccatalyst_application, .maccatalyst_unit_test:
+            case .apple_simulator_test, .asset_symbols, .maccatalyst_application, .maccatalyst_unit_test, .dynamic_library:
                 .init("//tools:\(rawValue).bzl")
             case .swiftpm_resource_bundle, .swiftpm_resource_runfiles:
                 .init("//Packages:swiftpm_resource_bundle.bzl")
-            case .swiftpm_dynamic_library, .swiftpm_plugin_tools:
+            case .swiftpm_plugin_tools:
                 .init("//Packages:\(rawValue).bzl")
             }
         }
@@ -39,7 +39,7 @@ extension Rules {
         case swiftpm_resource_runfiles
         /// The facade of a dynamic library product: the modules of its targets for
         /// whoever compiles against it, and the dylib for whoever links it.
-        case swiftpm_dynamic_library
+        case dynamic_library
         /// The build tool plugins and their tools, built for the machine that
         /// runs them.
         case swiftpm_plugin_tools
@@ -181,8 +181,8 @@ extension Rules.Workspace {
             }
         }
 
-        /// The product a consumer names when SwiftPM links a library as a dylib.
-        public static func swiftpm_dynamic_library(
+        /// Compile against a library's modules and link its dynamic product.
+        public static func dynamic_library(
             name: String,
             deps: Starlark.Value,
             dylib: Starlark.Label,
@@ -190,7 +190,7 @@ extension Rules.Workspace {
             visibility: Starlark.Statement.Argument.Visibility? = nil)
             -> Starlark.Statement.Call
         {
-            Rules.Workspace.swiftpm_dynamic_library.call {
+            Rules.Workspace.dynamic_library.call {
                 Attr.name(name)
                 Attr.deps(deps)
                 Attr.dylib(dylib)

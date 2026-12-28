@@ -20,6 +20,35 @@ struct DynamicLibraryTests {
         #expect(build.contains(#"":Probe_library","#))
     }
 
+    /// Xcode's install name rules: an explicit name wins and expands its
+    /// references; otherwise the base, then `INSTALL_PATH`, then
+    /// `/usr/local/lib`, followed by the file name.
+    @Test(arguments: [
+        ([:], "/usr/local/lib/libProbe.dylib"),
+        (["DYLIB_INSTALL_NAME_BASE": "@rpath"], "@rpath/libProbe.dylib"),
+        (["DYLIB_INSTALL_NAME_BASE": "/opt/probe/"], "/opt/probe/libProbe.dylib"),
+        (["INSTALL_PATH": "/opt/lib"], "/opt/lib/libProbe.dylib"),
+        (["LD_DYLIB_INSTALL_NAME": "@loader_path/../lib/$(EXECUTABLE_PATH)"], "@loader_path/../lib/libProbe.dylib"),
+        (
+            ["DYLIB_INSTALL_NAME_BASE": "@executable_path", "LD_DYLIB_INSTALL_NAME": "$(DYLIB_INSTALL_NAME_BASE)/Custom.dylib"],
+            "@executable_path/Custom.dylib"),
+    ] as [([String: String], String)])
+    func installNameFollowsTheProjectSettings(settings: [String: String], installName: String) async throws {
+        let fixture = Fixture()
+        defer { try? fixture.root.delete() }
+        try fixture.prepare(sdk: "macosx", settings: settings)
+
+        let kit = try await Kit(fixture.project, "Debug", outputPath: fixture.output)
+        kit.runsBuildToolPlugins = false
+        try await kit.run()
+
+        let build: String = try fixture.build.read(.utf8)
+        #expect(build.contains("""
+                "-install_name",
+                "\(installName)",
+        """))
+    }
+
     @Test
     func dynamicLibraryForAnotherPlatformNamesTheReason() async throws {
         let fixture = Fixture()
@@ -43,7 +72,7 @@ struct DynamicLibraryTests {
         var output: Path { root + "App" }
         var build: Path { output + "Targets/Probe/BUILD" }
 
-        func prepare(sdk: String) throws {
+        func prepare(sdk: String, settings: [String: String] = [:]) throws {
             try project.mkpath()
             try source.write("public let answer = 42\n")
             let json: [String: Any] = [
@@ -63,6 +92,7 @@ struct DynamicLibraryTests {
                     "product": "Products/libProbe.dylib",
                     "product-type": "library.dynamic",
                     "build-phases": ["compile-sources", "frameworks"],
+                    "build-settings": settings,
                 ]],
                 "build-settings": [
                     "SDKROOT": sdk, "MACOSX_DEPLOYMENT_TARGET": "13.0", "IPHONEOS_DEPLOYMENT_TARGET": "16.0",

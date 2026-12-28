@@ -3,6 +3,7 @@
 load("@Plist//build-system/ios-utils:plist_fragment.bzl", "plist_fragment")
 load("@build_bazel_rules_apple//apple:macos.bzl", "macos_dylib")
 load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
+load("//tools:dynamic_library.bzl", "dynamic_library")
 
 swift_library(
     name = "MacDylib_swift",
@@ -68,9 +69,35 @@ plist_fragment(
 )
 
 macos_dylib(
-    name = "MacDylib",
+    name = "libRenamedMath",
     bundle_id = "com.bazel.MacDylib",
+    linkopts = [
+        "-install_name",
+        "@rpath/libRenamedMath.dylib",
+    ],
     minimum_os_version = "13.0",
+    visibility = [
+        "//visibility:public",
+    ],
+    deps = [
+        ":MacDylib_library",
+    ],
+)
+
+alias(
+    name = "MacDylib",
+    actual = ":libRenamedMath",
+    visibility = [
+        "//visibility:public",
+    ],
+)
+
+dynamic_library(
+    name = "MacDylib_dynamic",
+    dylib = ":MacDylib",
+    tags = [
+        "manual",
+    ],
     visibility = [
         "//visibility:public",
     ],

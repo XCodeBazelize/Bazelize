@@ -84,13 +84,12 @@ App/
 ├── plugins.sh                # 進入 Bazel 建出的 SwiftPM plugin host
 ├── plugin-host.swift         # 由 Bazel 編成 `//:plugins` 的 host
 ├── plugin-plan.json          # plugin request 與 runfile 路徑
-├── tools/                    # Bazel 原生的 workspace 查詢指令
+├── tools/                    # workspace 查詢指令與共用 rule，含 dynamic_library.bzl
 ├── Prebuilt/
 ├── Targets/<XcodeTarget>/    # 完全不變
 └── Packages/                 # ★ 新增
     ├── BUILD                 # trait flag、config_setting 與它們的 group
     ├── swiftpm_resource_bundle.bzl   # 將 macOS resource bundle 實體化為目錄
-    ├── swiftpm_dynamic_library.bzl   # dynamic library product 背後的規則
     ├── swiftpm_plugin_tools.bzl      # 以 host 設定建置 plugin 與其 tool
     └── <PackageName>/
         ├── BUILD             # 該 package 全部 target 的規則（我們產生）
@@ -221,7 +220,7 @@ target 的 `deps` 需要改。測試也不釘 package 的規則是怎麼產生�
 | executable product | `alias` 指向該 target 的 binary |
 | library product，automatic 或 `.static`，單一 target | `alias` |
 | library product，automatic 或 `.static`，多個 target | `swift_library_group` |
-| library product，`.dynamic` | `cc_binary(linkshared)` 建出 `lib<Product>.dylib`、對它的 `cc_import`，以及以 product 名稱命名的 `swiftpm_dynamic_library` facade：使用端用各 target 的 module 編譯，只連結那份 dylib |
+| library product，`.dynamic` | `cc_binary(linkshared)` 建出 `lib<Product>.dylib`、對它的 `cc_import`，以及以 product 名稱命名的 `dynamic_library` facade：使用端用各 target 的 module 編譯，只連結那份 dylib |
 | `.process` / `.copy` resources | `apple_resource_bundle` + `Generated/<Target>ResourceBundleAccessor.swift`；C 系 target 則是一組 `.h`/`.m`；macOS configuration 下 bundle 改由 `macos_bundle` 建成 `<Name>.bundle/Contents/{Info.plist,Resources}`，即 SwiftPM 與 Xcode 產出的結構，其他平台仍用 `apple_resource_bundle` 的扁平結構 |
 | 被程式連結到的 target 的 resources | 實體化的 macOS bundle 目錄也放進該執行檔的 runfiles：`apple_resource_bundle` 只會傳給 Apple bundler，而 command line tool 沒有 |
 | `.embedInCode` resources | `Generated/<Target>EmbeddedResources.swift`：把 bytes 變成 `PackageResources`，bundle 裡什麼都不放 |

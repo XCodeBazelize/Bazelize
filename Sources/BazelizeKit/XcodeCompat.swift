@@ -137,13 +137,13 @@ extension Target {
     }
 
     func linkedFrameworksLibrary(project: borrowing Project) -> [Starlark.Label] {
-        /// Every dependency is compiled and linked against as a library; a bundle
-        /// that embeds one of them passes it in `frameworks` as well, and rules_apple
-        /// then keeps those symbols out of the embedding binary.
+        /// A dylib exposes modules for compilation and only its dynamic product
+        /// for linking. Other dependencies keep their library interface.
         let targetLabels = linkedTargetDependencyNames(project: project)
             .sorted()
             .map { target in
-                Starlark.Label.named("//Targets/\(target):\(target)_library")
+                let suffix = productTypeOfTarget(named: target, in: project) == .dynamicLibrary ? "dynamic" : "library"
+                return Starlark.Label.named("//Targets/\(target):\(target)_\(suffix)")
             }
         let frameworkLabels = dependencies.frameworks
             .sorted()

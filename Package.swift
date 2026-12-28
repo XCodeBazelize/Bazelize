@@ -91,7 +91,7 @@ let package = Package(
             resources: [
                 .embedInCode("Resources/apple_simulator_test.bzl"),
                 .embedInCode("Resources/plugin_host.swift"),
-                .embedInCode("Resources/swiftpm_dynamic_library.bzl"),
+                .embedInCode("Resources/dynamic_library.bzl"),
                 .embedInCode("Resources/swiftpm_resource_bundle.bzl"),
                 .embedInCode("Resources/swiftpm_plugin_tools.bzl"),
             ]),

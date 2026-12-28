@@ -6,6 +6,11 @@
       Dynamic framework targets use `ios_framework`, `macos_framework`,
       `tvos_framework`, or `watchos_framework` for their platform, including
       their public headers and localized strings.
+      A source-built macOS dynamic library uses `macos_dylib`; consumers compile
+      against its module or headers and link the dylib instead of its objects.
+      Its product file name is retained with an `@rpath` install name. A macOS
+      bundle embeds it only where the project's Copy Files phase requests it,
+      including `Contents/Frameworks`; linking alone does not embed it.
     * [frameworks](https://github.com/bazelbuild/rules_apple/blob/master/doc/frameworks.md)
         * prebuilt
           `apple_dynamic_framework_import` / `apple_static_framework_import` (`.framework` from Xcode)  
@@ -33,8 +38,8 @@
  * [platforms](https://github.com/bazelbuild/platforms) — `@platforms//os:<name>` constraints.
  * [rules_apple_linker](https://github.com/keith/rules_apple_linker) — optional `zld`/`lld` linker plugin.
  * Rules written into the generated workspace, because no ruleset provides them:
-   `tools/*.bzl` (`apple_simulator_test`, `asset_symbols`, `maccatalyst_application`,
-   `maccatalyst_unit_test`) and, for `SwiftPM`, `Packages/swiftpm_resource_bundle.bzl`,
-   `Packages/swiftpm_dynamic_library.bzl` (a library product linked as a dylib), and
+   `tools/*.bzl` (`apple_simulator_test`, `asset_symbols`, `dynamic_library`,
+   `maccatalyst_application`, `maccatalyst_unit_test`) and, for `SwiftPM`,
+   `Packages/swiftpm_resource_bundle.bzl` and
    `Packages/swiftpm_plugin_tools.bzl` (build tool plugins and their tools, built in
    Bazel's exec configuration for the machine that runs them).

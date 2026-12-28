@@ -156,6 +156,10 @@ jobs:
           dylib=$(bazel cquery //Targets/MacDylib --output=files | grep '\.dylib$')
           [[ "$(otool -hv "$dylib")" == *DYLIB* ]] || { echo "MacDylib is not a dynamic library" >&2; exit 1; }
 
+      - name: Verify Dynamic Library Consumers
+        working-directory: fixture/iOS/App
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/check-dylib-consumers.py" . --xcode-project ../Example.xcodeproj
+
       - name: Run Per-File Flag Probe
         working-directory: fixture/iOS/App
         run: bazel run //Targets/PerFileFlags --config=Debug

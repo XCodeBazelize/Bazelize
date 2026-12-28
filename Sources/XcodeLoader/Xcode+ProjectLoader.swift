@@ -78,6 +78,11 @@ final class ProjectLoader {
     /// Names of every native target in the project.
     lazy var targetNames: Set<String> = Set(native.nativeTargets.map(\.name))
 
+    /// A built product can be renamed independently of the target that owns it.
+    func targetName(for product: PBXFileElement) -> String? {
+        native.nativeTargets.first { $0.product === product }?.name
+    }
+
     /// The project-level build configuration list every target inherits.
     ///
     /// Picking it by elimination (all lists minus the native targets') is both wrong

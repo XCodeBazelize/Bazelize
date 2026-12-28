@@ -26,6 +26,27 @@ def main():
         ['plutil', '-convert', 'json', '-o', '-', str(PROJECT)], text=True))
     contents = PROJECT.read_text()
     changed = 0
+    # Tuist embeds dylibs automatically. This target deliberately models an Xcode
+    # app whose Frameworks phase links a dylib but whose Copy Files does not.
+    objects = model['objects']
+    for identifier, target in objects.items():
+        if target.get('isa') != 'PBXNativeTarget' or target.get('name') != 'MacDylibLinkedOnly':
+            continue
+        copied = {
+            phase for phase in target.get('buildPhases', [])
+            if objects[phase].get('isa') == 'PBXCopyFilesBuildPhase'
+        }
+        if copied:
+            block = re.compile(rf'(?ms)^([ \t]*){re.escape(identifier)}(?: /\* [^\n]* \*/)? = \{{\n.*?^\1\}};')
+            def unlink_copy_phases(match):
+                text = match.group(0)
+                for phase in copied:
+                    text = re.sub(rf'(?m)^[ \t]*{re.escape(phase)}(?: /\* [^\n]* \*/)?,\n', '', text)
+                return text
+            contents, count = block.subn(unlink_copy_phases, contents)
+            if count != 1:
+                raise RuntimeError('Expected exactly one MacDylibLinkedOnly target')
+            changed += 1
     for identifier, value in model['objects'].items():
         if value.get('isa') == 'PBXNativeTarget' and value.get('name') in RETYPED:
             name = value['name']

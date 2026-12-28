@@ -93,13 +93,12 @@ App/
 ├── plugins.sh                # enters the Bazel-built SwiftPM plugin host
 ├── plugin-host.swift         # compiled by Bazel for `//:plugins`
 ├── plugin-plan.json          # plugin requests and runfile paths
-├── tools/                    # Bazel-native workspace inspection commands
+├── tools/                    # workspace commands and shared rules, including dynamic_library.bzl
 ├── Prebuilt/
 ├── Targets/<XcodeTarget>/    # unchanged
 └── Packages/                 # ★ new
     ├── BUILD                 # trait flags, config settings and their groups
     ├── swiftpm_resource_bundle.bzl   # materializes macOS resource bundle directories
-    ├── swiftpm_dynamic_library.bzl   # rule behind a dynamic library product
     ├── swiftpm_plugin_tools.bzl      # builds plugins and their tools for the host
     └── <PackageName>/
         ├── BUILD             # the rules for every target of that package
@@ -246,7 +245,7 @@ No test pins how a package's rules are produced either.
 | executable product | `alias` to the target's binary |
 | library product, automatic or `.static`, one target | `alias` |
 | library product, automatic or `.static`, several targets | `swift_library_group` |
-| library product, `.dynamic` | `cc_binary(linkshared)` building `lib<Product>.dylib`, a `cc_import` of it, and a `swiftpm_dynamic_library` facade under the product's name: dependents compile against the targets' modules and link only the dylib |
+| library product, `.dynamic` | `cc_binary(linkshared)` building `lib<Product>.dylib`, a `cc_import` of it, and a `dynamic_library` facade under the product's name: dependents compile against the targets' modules and link only the dylib |
 | `.process` / `.copy` resources | `apple_resource_bundle` + `Generated/<Target>ResourceBundleAccessor.swift`, or a `.h`/`.m` pair for a C-family target; in a macOS configuration the bundle is instead built by `macos_bundle` as `<Name>.bundle/Contents/{Info.plist,Resources}`, the layout SwiftPM and Xcode produce, while every other platform keeps `apple_resource_bundle`'s flat one |
 | resources of a target a program links | the materialized macOS bundle directory also travels in the executable's runfiles: `apple_resource_bundle` only propagates to an Apple bundler, and a command line tool has none |
 | `.embedInCode` resources | `Generated/<Target>EmbeddedResources.swift`: the bytes as `PackageResources`, and nothing in a bundle |

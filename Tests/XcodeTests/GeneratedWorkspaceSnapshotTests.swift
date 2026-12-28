@@ -26,6 +26,9 @@ struct GeneratedWorkspaceSnapshotTests {
                 "Targets/Example/BUILD",
                 "Targets/MacBundle/BUILD",
                 "Targets/MacDylib/BUILD",
+                "Targets/MacDylibApp/BUILD",
+                "Targets/MacDylibBridge/BUILD",
+                "Targets/MacDylibLinkedOnly/BUILD",
                 "Targets/Framework1/BUILD",
                 "Targets/StaticFramework1/BUILD",
                 "Packages/Local1/BUILD",
@@ -103,7 +106,7 @@ struct GeneratedWorkspaceSnapshotTests {
             input: "spm/DynamicLibrary",
             snapshot: "DynamicLibrary",
             files: [
-                "Packages/swiftpm_dynamic_library.bzl",
+                "tools/dynamic_library.bzl",
                 "Packages/Dynamic/BUILD",
                 "Packages/DynamicLibrary/BUILD",
             ])
