@@ -155,6 +155,14 @@ jobs:
         working-directory: fixture/iOS/App
         run: bazel run //Targets/QuotedFlags --config=Debug
 
+      # `metal-library` compiles to a Metal library file (#239).
+      - name: Build Metal Library
+        working-directory: fixture/iOS/App
+        run: |
+          bazel build //Targets/MetalShaders
+          library=$(bazel cquery //Targets/MetalShaders --output=files | grep '\.metallib$')
+          test "$(head -c 4 "$library")" = MTLB
+
       - name: Copy IPA
         working-directory: fixture/iOS/App
         run: |
