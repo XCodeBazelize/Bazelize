@@ -76,7 +76,8 @@ extension Target {
         case .watch2AppContainer:
             generateStrings(builder, kit)
             generateWatchAppContainer(builder, kit)
-        case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension:
+        case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension,
+             .xcodeExtension:
             try generateBundleProduct(builder, kit)
         /// Xcode defines an Intents extension for watchOS only.
         case .intentsServiceExtension where platformSDK == .watchOS:

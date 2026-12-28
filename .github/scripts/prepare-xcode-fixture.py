@@ -18,6 +18,8 @@ RETYPED = {
                       'com.apple.product-type.application.messages'),
     'WatchContainer': ('com.apple.product-type.application',
                        'com.apple.product-type.application.watchapp2-container'),
+    'XcodeExtension': ('com.apple.product-type.app-extension',
+                       'com.apple.product-type.xcode-extension'),
 }
 
 

@@ -118,6 +118,23 @@ let project = Project(
             ],
             dependencies: [.sdk(name: "Foundation", type: .framework)],
             settings: settings(["CLANG_ENABLE_OBJC_ARC": "YES", "CLANG_ENABLE_MODULES": "YES"])),
+        /// `com.apple.product-type.xcode-extension`, a source editor extension
+        /// (#239). Tuist has no product for it, so `prepare-xcode-fixture.py`
+        /// retypes this app extension.
+        .target(
+            name: "XcodeExtension",
+            destinations: .macOS,
+            product: .appExtension,
+            bundleId: "com.bazel.XcodeExtension",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [
+                "NSExtension": [
+                    "NSExtensionPointIdentifier": "com.apple.dt.Xcode.extension.source-editor",
+                    "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).SourceEditorExtension",
+                ],
+            ]),
+            sources: ["XcodeExtension/**/*.swift"],
+            settings: settings()),
         /// Xcode reads a list setting as shell words, so a quoted value with a
         /// space in it is one argument. `main.m` does not compile, link, or
         /// exit zero unless every value below reached clang or the linker so.
