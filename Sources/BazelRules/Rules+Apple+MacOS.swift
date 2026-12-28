@@ -103,6 +103,7 @@ extension Rules.Apple.MacOS {
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
             entitlements: Starlark.Label? = nil,
+            extensionkit_extension: Bool? = nil,
             frameworks: [Starlark.Label]? = nil,
             families: [String]? = nil,
             infoplists: Starlark.Value? = nil,
@@ -119,6 +120,7 @@ extension Rules.Apple.MacOS {
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
                 Attr.entitlements(entitlements)
+                Attr.extensionkit_extension(extensionkit_extension)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.families(families)
                 Attr.infoplists(infoplists)

@@ -15,10 +15,19 @@ extension Target {
         case .iOS: buildIOS(builder, kit)
         case .macOS: buildMac(builder, kit)
         case .tvOS: buildTV(builder, kit)
+        case .watchOS where productType == .extensionKitExtension:
+            throw UnsupportedTarget.extensionKitPlatform(target: name, sdk: platformSDK?.rawValue)
         case .watchOS: buildWatch(builder, kit, applicationExtension: true)
         case .visionOS: throw UnsupportedTarget.visionOSExtension(target: name)
         default: break
         }
+    }
+
+    /// An ExtensionKit extension is the same rule as an app extension with
+    /// this set: rules_apple then requires `EXAppExtensionAttributes` in its
+    /// Info.plist and an application places it in `Extensions`, not `PlugIns`.
+    private var extensionKitExtension: Bool? {
+        productType == .extensionKitExtension ? true : nil
     }
 
     /// A watchOS 2 app's code: the WatchKit extension its watch app carries.
@@ -153,6 +162,7 @@ extension Target {
                     ":\(name)_library"
                 },
                 entitlements: entitlementsLabel(project: kit.project),
+                extensionkit_extension: extensionKitExtension,
                 frameworks: embeddedFrameworks(project: kit.project),
                 families: deviceFamilies,
                 infoplists: .build {
@@ -184,6 +194,7 @@ extension Target {
                     frameworks
                 },
                 entitlements: entitlementsLabel(project: kit.project),
+                extensionkit_extension: extensionKitExtension,
                 families: deviceFamilies,
                 frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
@@ -213,6 +224,7 @@ extension Target {
                     frameworks
                 },
                 entitlements: entitlementsLabel(project: kit.project),
+                extensionkit_extension: extensionKitExtension,
                 families: deviceFamilies,
                 frameworks: embeddedFrameworks(project: kit.project),
                 infoplists: .build {
