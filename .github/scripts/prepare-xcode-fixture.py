@@ -20,6 +20,8 @@ RETYPED = {
                        'com.apple.product-type.application.watchapp2-container'),
     'HostTool': ('com.apple.product-type.tool',
                  'com.apple.product-type.tool.host-build'),
+    'MetalShaders': ('com.apple.product-type.bundle',
+                     'com.apple.product-type.metal-library'),
 }
 
 
