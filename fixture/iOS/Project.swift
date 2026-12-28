@@ -118,6 +118,20 @@ let project = Project(
             ],
             dependencies: [.sdk(name: "Foundation", type: .framework)],
             settings: settings(["CLANG_ENABLE_OBJC_ARC": "YES", "CLANG_ENABLE_MODULES": "YES"])),
+        /// `com.apple.product-type.metal-library`, a `.metallib` of shaders alone
+        /// (#239). Tuist has no product for it, so `prepare-xcode-fixture.py`
+        /// retypes this bundle. The shader includes a header beside it that, as
+        /// Tuist writes a bundle, is in the project but not in the target.
+        .target(
+            name: "MetalShaders",
+            destinations: .macOS,
+            product: .bundle,
+            bundleId: "com.bazel.MetalShaders",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["MetalShaders/**/*.metal"],
+            headers: .headers(project: ["MetalShaders/**/*.h"]),
+            settings: settings()),
         /// Xcode reads a list setting as shell words, so a quoted value with a
         /// space in it is one argument. `main.m` does not compile, link, or
         /// exit zero unless every value below reached clang or the linker so.
