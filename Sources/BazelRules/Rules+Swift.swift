@@ -112,6 +112,8 @@ extension Rules.Swift {
         ///   The Bazel target name.
         /// - `alwayslink: Bool`
         ///   Forces the library to be linked even when the linker would otherwise discard it. Defaults to `true`.
+        /// - `aspect_hints: Starlark.Value?`
+        ///   Bazel's common attribute; rules_apple's App Intents hints are read from it.
         /// - `copts: Starlark.Value?`
         ///   C or Clang compilation flags forwarded through the target graph.
         /// - `module_name: String?`
@@ -144,6 +146,7 @@ extension Rules.Swift {
             name: String,
             alwayslink: Bool = true,
             always_include_developer_search_paths: Bool? = nil,
+            aspect_hints: Starlark.Value? = nil,
             copts: Starlark.Value? = nil,
             module_name: String? = nil,
             package_name: String? = nil,
@@ -167,6 +170,7 @@ extension Rules.Swift {
                 Attr.name(name)
                 Attr.alwayslink(alwayslink)
                 Attr.always_include_developer_search_paths(always_include_developer_search_paths)
+                Attr.aspect_hints(aspect_hints)
                 Attr.copts(copts)
                 Attr.module_name(module_name)
                 Attr.package_name(package_name)

@@ -80,6 +80,11 @@ extension SwiftPM {
         /// an alias belongs to the package being aliased.
         var moduleAliases: [String: [String: Set<String>]] = [:]
 
+        /// The App Intents hints of the whole workspace, decided before any
+        /// package is written: whether a library is hinted depends on the
+        /// project's bundles as much as on the package.
+        var appIntentHints = IntentDetection.Hints.none
+
         /// What a caller tells the user about: where the build differs from what
         /// the package asked for, and why.
         private(set) var notes: [String] = []

@@ -103,6 +103,10 @@ public final class Kit {
     /// their build tool plugins once the workspace is complete.
     private var packageGenerator: SwiftPM.Generator?
 
+    /// Which libraries carry an App Intents hint, decided once the package
+    /// graph is known and read by the rules of both packages and targets.
+    private(set) var appIntentHints = IntentDetection.Hints.none
+
     /// Whether a run ends by running the workspace's build tool plugins, which
     /// is what every real run does.
     ///
@@ -179,14 +183,19 @@ extension Kit {
             output: outputRoot,
             workspace: workspace,
             deployment: deployment)
+        pluginSPM.packageDirectoryByProduct = generator.workspace.packageDirectoryByProduct
+        /// Which packages this run writes rules for: a product traced to
+        /// anything else is a label nothing declares. Known before any rule
+        /// is written, which is when App Intents hints follow the products a
+        /// target links.
+        pluginSPM.generatedPackageDirectories = Set(generator.workspace.packages.map(\.directory))
+        appIntentHints = try await resolveAppIntentHints(packages: generator)
+        generator.appIntentHints = appIntentHints
+        appIntentHints.notes.forEach(note)
         try await generator.generate(locals: locals)
         packageGenerator = generator
         workspaceTips = generator.workspace.notes
         packageTips = workspaceTips + generator.notes
-        pluginSPM.packageDirectoryByProduct = generator.workspace.packageDirectoryByProduct
-        /// Which packages this run actually wrote rules for: a product traced
-        /// to anything else is a label nothing declares.
-        pluginSPM.generatedPackageDirectories = Set(generator.workspace.packages.map(\.directory))
         /// A project decides its own deployment target, and a package that asks
         /// for more than it provides is reported rather than allowed to raise
         /// everything else. A package handed in directly has no project targets

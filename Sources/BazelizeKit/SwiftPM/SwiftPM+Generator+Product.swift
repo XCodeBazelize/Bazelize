@@ -36,6 +36,9 @@ extension SwiftPM.Generator {
                     /// search paths, which is how a test-support library finds
                     /// XCTest.
                     always_include_developer_search_paths: true,
+                    /// The module under an alias is the same sources once more:
+                    /// one rule per module carries the hint.
+                    aspect_hints: isAlias ? nil : intentHint(of: target, in: package)?.aspectHints,
                     copts: copts(of: target, in: package),
                     module_name: Self.moduleName(module),
                     /// Which targets `package` visibility reaches: every target of
