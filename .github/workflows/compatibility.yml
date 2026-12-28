@@ -83,6 +83,8 @@ jobs:
             rev: b2db3033fbf67a97b54d25d6dac2df8a029b26b1
             project: IceCubesApp.xcodeproj
             target: //Targets/IceCubesApp
+            # Its own target declares App Intents (#240).
+            appintents: true
 
           # Measured against Xcode 27 locally: `19c3d828` adopted SwiftUI's
           # `.reorderable()` / `ReorderDifference`, which the macOS 26 SDK does
@@ -95,6 +97,7 @@ jobs:
             rev: 19c3d8282f50316779085964b5148b76d4bb88ce
             project: Maccy.xcodeproj
             target: //Targets/Maccy
+            appintents: true
 
           # NetNewsWire generates both macOS and iOS application rules. Its
           # RSDatabase relative-header imports now compile (#232); the pinned
@@ -214,6 +217,40 @@ jobs:
         run: |
           bazel build ${{ matrix.target }} \
             --build_event_json_file="$GITHUB_WORKSPACE/build-events.json"
+
+      # An app that declares App Intents ships the metadata the system reads
+      # them from: each application bundle the build produced carries a
+      # `Metadata.appintents` directory (#240).
+      - name: Check App Intents Metadata
+        if: matrix.appintents
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, zipfile
+
+          workspace = os.environ["GITHUB_WORKSPACE"]
+          archives = set()
+          with open(f"{workspace}/build-events.json") as events:
+              for line in events:
+                  for file in json.loads(line).get("namedSetOfFiles", {}).get("files", []):
+                      uri = file.get("uri", "")
+                      if uri.startswith("file://") and uri.endswith((".ipa", ".zip")) and "__internal__" not in uri:
+                          archives.add(uri[len("file://"):])
+
+          missing = []
+          checked = 0
+          for path in sorted(archives):
+              with zipfile.ZipFile(path) as archive:
+                  names = archive.namelist()
+              apps = {name.split(".app/")[0] for name in names if ".app/" in name and "/PlugIns/" not in name}
+              if not apps:
+                  continue
+              checked += 1
+              if not any("Metadata.appintents/" in name for name in names):
+                  missing.append(os.path.basename(path))
+          print(f"checked {checked} application archive(s)")
+          if not checked or missing:
+              sys.exit(f"no Metadata.appintents in: {missing or 'any application archive'}")
+          PY
 
       # What the lane built, kept: a bundle that can be downloaded and opened
       # is the only way to see what a generated build actually produces.

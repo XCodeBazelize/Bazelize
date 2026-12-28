@@ -327,6 +327,25 @@ wrapper materializes `.icon` files inside the consuming action, because a copy
 in a preceding action becomes symlinks again in the consumer's sandbox.
 actool generates the primary and alternate declarations in the final Info.plist.
 
+### App Intents
+
+An application, an app extension or a dynamic framework whose libraries declare
+App Intents carries `Metadata.appintents`, as the Xcode build does. A library
+declares them when one of its types or extensions conforms to `AppIntent`,
+`AppEntity`, `AppEnum`, `AppShortcutsProvider` or a protocol derived from them
+(through a protocol or a typealias, in any target of the workspace), or carries
+one of AppIntents' declaring macros; importing AppIntents is not enough.
+The bundle's own library gets rules_apple's `app_intents_hint`, each declaring
+dependency `shared_library_app_intents_hint`, and both link AppIntents.
+`LM_SKIP_METADATA_EXTRACTION = YES` leaves a target without hints.
+
+rules_apple 5.5.0 rejects some graphs: a bundle whose hinted libraries declare
+no intent, and an app whose only intents belong to a framework it embeds. Such
+a graph is generated without hints, so the app builds without the metadata,
+and the run ends by naming it. visionOS extensions and frameworks, App Clips,
+Messages bundles, static frameworks and test bundles collect no metadata in
+rules_apple.
+
 ### Integration corpus
 
 For changes matching the Swift workflow's path filters, PRs and pushes to
@@ -594,7 +613,11 @@ changes only when pins change; there is no separate copy step.
 A target whose product type — or, for an application, whose platform — has no
 rule here stops generation with an error naming it. A workspace that silently
 omits a target is a workspace that builds the wrong thing. A target that needs
-compiled sources but has none is reported as a note and skipped. Sticker packs,
+compiled sources but has none is reported as a note and skipped. Kernel
+extensions (`kernel-extension`, `kernel-extension.iokit`) are rejected because
+bazelize does not currently support them, and an Instruments package is rejected
+because rules_apple has no corresponding rule; both stop generation even without
+sources. Sticker packs,
 iMessage apps, watchOS 2 apps, and watch-only iOS containers can be generated
 without sources of their own because they bundle resources or embedded products.
 An iMessage app or watchOS 2 app must carry exactly one matching extension; a

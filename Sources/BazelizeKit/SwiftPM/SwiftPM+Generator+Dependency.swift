@@ -15,42 +15,40 @@ extension SwiftPM.Generator {
     /// What the target links. A SwiftPM dependency condition becomes a
     /// `select`, so the consuming build decides whether that label exists.
     func deps(of target: SwiftPM.PackageTarget, in package: SwiftPM.Package) -> Starlark.Value? {
-        let localTargets = Set(package.manifest.targets.map(\.name))
-        let localProducts = Dictionary(
-            package.manifest.products.map { ($0.name, $0) },
-            uniquingKeysWith: { first, _ in first })
-
-        func dependencyLabels(_ dependency: SwiftPM.TargetDependency) -> [String] {
-            switch dependency.kind {
-            case .target(let name):
-                guard localTargets.contains(name), !isMacro(name, in: package) else { return [] }
-                return [":\(ruleName(of: name, in: package))"]
-            case .byName(let name):
-                if localTargets.contains(name) {
-                    guard !isMacro(name, in: package) else { return [] }
-                    return [":\(ruleName(of: name, in: package))"]
-                }
-                if localProducts[name] != nil { return [":\(name)"] }
-                return label(product: name, package: nil, from: package).map { [$0] } ?? []
-            case .product(let name, let packageName):
-                /// An aliased module is compiled under the name this package
-                /// calls it, so what is linked is that rule rather than the
-                /// product the module is part of.
-                if !dependency.moduleAliases.isEmpty {
-                    return aliasLabels(
-                        of: dependency.moduleAliases,
-                        product: name,
-                        package: packageName,
-                        from: package)
-                }
-                return label(product: name, package: packageName, from: package).map { [$0] } ?? []
-            }
+        conditionalDependencies(of: target, in: package) { dependency in
+            dependencyLabels(dependency, in: package)
         }
+    }
 
-        return conditionalDependencies(
-            of: target,
-            in: package,
-            labels: dependencyLabels)
+    /// The labels one dependency of a target in `package` links, relative to
+    /// that package where they are its own.
+    func dependencyLabels(_ dependency: SwiftPM.TargetDependency, in package: SwiftPM.Package) -> [String] {
+        let isLocalTarget = { (name: String) in package.manifest.targets.contains { $0.name == name } }
+
+        switch dependency.kind {
+        case .target(let name):
+            guard isLocalTarget(name), !isMacro(name, in: package) else { return [] }
+            return [":\(ruleName(of: name, in: package))"]
+        case .byName(let name):
+            if isLocalTarget(name) {
+                guard !isMacro(name, in: package) else { return [] }
+                return [":\(ruleName(of: name, in: package))"]
+            }
+            if package.manifest.products.contains(where: { $0.name == name }) { return [":\(name)"] }
+            return label(product: name, package: nil, from: package).map { [$0] } ?? []
+        case .product(let name, let packageName):
+            /// An aliased module is compiled under the name this package
+            /// calls it, so what is linked is that rule rather than the
+            /// product the module is part of.
+            if !dependency.moduleAliases.isEmpty {
+                return aliasLabels(
+                    of: dependency.moduleAliases,
+                    product: name,
+                    package: packageName,
+                    from: package)
+            }
+            return label(product: name, package: packageName, from: package).map { [$0] } ?? []
+        }
     }
 
     /// Labels are unconditional only when their SwiftPM dependency is.
@@ -104,7 +102,8 @@ extension SwiftPM.Generator {
         of aliases: [String: String],
         product: String,
         package name: String?,
-        from package: SwiftPM.Package) -> [String]
+        from package: SwiftPM.Package)
+        -> [String]
     {
         guard let owner = self.package(ofProduct: product, package: name, from: package) else {
             Log.codeGenerate.warning("""
@@ -158,7 +157,8 @@ extension SwiftPM.Generator {
     func package(
         ofProduct product: String,
         package name: String?,
-        from consumer: SwiftPM.Package) -> SwiftPM.Package?
+        from consumer: SwiftPM.Package)
+        -> SwiftPM.Package?
     {
         if let name {
             let identities = [name] + consumer.manifest.dependencies

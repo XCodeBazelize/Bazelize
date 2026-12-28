@@ -9,7 +9,8 @@ lane 說明見 [Compatibility](docs/Compatibility_ZH.md)。
 依「使用者最先踩到什麼」排序。已完成、決定不做或交給使用者的項目會移除，紀錄在 git
 歷史與 issue。項目編號是其他文件與 issue 會引用的識別碼，所以不重新編號、也不重用，
 缺號是正常的。標示「待實驗」的項目是實驗：處理掉它的 pull request 會一併移除該項。
-標示「待決定」的項目還沒有共識的方向，因此還沒有 issue。
+標示「待決定」的項目還沒有共識的方向，因此還沒有 issue。標示「低優先度」的項目先記錄
+以免遺漏，其他項目處理完之後才會處理。
 
 ## A. 產生器行為
 
@@ -40,16 +41,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A15. 沒有產生 App Intents metadata — #240
-
-`Sources` 沒有任何地方傳入 rules_apple 的 `app_intents`，含 `AppIntent` 型別的 app
-出貨時沒有 `Metadata.appintents`；IceCubesApp 與 Maccy 都受影響。rules_apple 對沒有連結
-AppIntents 的 module 直接失敗，且只收一個 module，因此無法照搬 Xcode「每個 Swift
-target 都擷取」的規則。
-
-已決定：原始碼有 `import AppIntents` 的 target 才傳入它自己的 module，遵守
-`LM_SKIP_METADATA_EXTRACTION`，intent 位於依賴 library 的 target 列為已知限制並回報。
-
 ### A17. Linker flag 殘留 Xcode toolchain 變數 — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` 可能以 `-L$$(DT_TOOLCHAIN_DIR)/usr/lib/swift/macosx` 傳入產生的
@@ -63,6 +54,22 @@ rule。靜態預建 fixture 可建置並輸出 `42`，但 ld 會警告該字面�
 也沒有任何產生的 target 對 `//:Debug` 或 `//:Release` 做 select。`--mode`、`--config`、
 `--//:mode` 都會設定 `//:mode`，但都不會改變 compiler 或 linker 輸入。應將不同的值以對
 configuration setting 的 `select()` 輸出；可執行的驗收條件已記錄於 issue。
+
+### A19. 低優先度：不接受 `.xcworkspace` 作為輸入 — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
+
+`--input` 只接受一個 `.xcodeproj` 或一個 Swift package。`Sources` 唯一讀取的 workspace
+路徑是 `.xcodeproj` 內的 `Package.resolved`（`Plugin+SwiftPM.swift:191,201`），所以把多個
+專案放在同一個 workspace、且某專案的 target 依賴另一專案 target 的 app，無法一次轉換。
+應讀取 `contents.xcworkspacedata` 列出的專案並逐一載入，產生一個跨專案依賴能解析成
+label 的 workspace；可執行的驗收條件已記錄於 issue。
+
+### A20. 低優先度、待決定：從專案推導 root module 名稱
+
+#228 移除 `module(name = "example")` 後，root module 是 `<root>`。名稱可以取自
+`.xcodeproj` 名稱（A19 完成後為 `.xcworkspace` 名稱）或 `Package(name:)`，轉換成 Bazel
+module 名稱的規則（小寫、合法字元、字母開頭），與 `bazel_dep` 撞名時不寫，且不寫
+version；或由 `bazelize.yaml` 讓使用者指定。目前只有 `bazel mod graph` 會顯示這個名稱，
+沒有需求之前不做。
 
 ## D. 程式組織
 
@@ -81,4 +88,14 @@ pull request #233。
 Bazel 9.4.0rc1 新增：building without the bytes 時，file-write action 的輸出留在 remote
 或 disk cache。9.4 之前沒有這個旗標，寫了會讓每個指令失敗。等 9.4 正式發布並依 E1 的流程
 升級後再評估：有 remote cache 時自動寫入、提供成 cache 選項，或交給 `user.bazelrc`。
+
+### E7. 等 rules_apple：App Intents hint 依宣告而非 import 加上 — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
+
+rules_apple 5.5.0 在帶 hint 的圖內沒有任何 intent 宣告時讓 bundle 失敗：metadata
+processor 沒有輸出（`skipping writing output`），wrapper 接著排序不存在的
+`version.json`。app 的 intent 全都屬於它嵌入的 framework 時也會失敗。因此 Bazelize 只為
+語法上宣告了 intent 的 library 加 hint，rules_apple 會拒絕的圖則不加 hint，並在執行結束時
+列出。base protocol 只在其他 module 可見（預建 binary、SDK interface 以外的 module）時，
+其 conformance 沒有 metadata。rules_apple 之後的版本若接受沒有 intent 的圖，可放寬為
+「import AppIntents 的 library 即加 hint」。
 

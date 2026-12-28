@@ -19,6 +19,7 @@ extension Target {
         builder.call(
             Rules.Swift.Rule.swift_library(
                 name: "\(name)_swift",
+                aspect_hints: intentHint(kit)?.aspectHints,
                 copts: swiftCopts(project: kit.project)?.starlark,
                 module_name: codegenModuleName,
                 srcs: .build {
@@ -40,7 +41,7 @@ extension Target {
                     copiedResourceGroups(project: kit.project)
                 },
                 defines: defines(project: kit.project),
-                linkopts: sdkLinkopts?.starlark,
+                linkopts: linkopts(kit)?.starlark,
                 swiftc_inputs: .build {
                     bridgingHeader
                     definesHeader

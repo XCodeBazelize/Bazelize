@@ -12,7 +12,9 @@ or left to the user, are removed; their record is in git history and the issues.
 Item numbers are identifiers other documents and issues cite, so none is
 renumbered or reused, and gaps are expected. An item marked "to try" is an
 experiment: the pull request that settles it removes the item. An item marked
-"undecided" has no agreed direction yet, and therefore no issue.
+"undecided" has no agreed direction yet, and therefore no issue. An item marked
+"low priority" is recorded so it is not lost; it is picked up after the other
+items.
 
 ## A. Generator behaviour
 
@@ -46,17 +48,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A15. App Intents metadata is not generated — #240
-
-Nothing in `Sources` passes rules_apple's `app_intents`, so an app with
-`AppIntent` types ships without `Metadata.appintents`; IceCubesApp and Maccy are
-affected. rules_apple fails on a module that does not link AppIntents and accepts
-one module only, so Xcode's "every Swift target" rule cannot be copied.
-
-Decided: pass a target's own module when its sources `import AppIntents`, honour
-`LM_SKIP_METADATA_EXTRACTION`, and name targets whose intents live in a
-dependency library as a known limitation.
-
 ### A17. Xcode toolchain variables remain in linker flags — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` can reach the generated rule as
@@ -74,6 +65,26 @@ generated rule as a single value, and no generated target selects on
 `//:mode`, but none changes compiler or linker input. Emit differing values as
 `select()` over the configuration settings; the issue records the runnable
 acceptance criteria.
+
+### A19. Low priority: an `.xcworkspace` is not an accepted input — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
+
+`--input` takes one `.xcodeproj` or one Swift package. The only workspace path
+`Sources` reads is the `Package.resolved` inside an `.xcodeproj`
+(`Plugin+SwiftPM.swift:191,201`), so an app whose projects are grouped in a
+workspace, with targets in one project depending on targets in another, cannot
+be converted in one run. Read the projects `contents.xcworkspacedata` lists,
+load each, and generate one workspace where cross-project dependencies resolve
+to labels; the issue records the runnable acceptance criteria.
+
+### A20. Low priority, undecided: derive the root module name from the project
+
+Since #228 dropped `module(name = "example")`, the root module is `<root>`. A
+name could come from the `.xcodeproj` name (an `.xcworkspace` name once A19
+lands) or `Package(name:)`, converted to Bazel's module-name rules (lowercase,
+legal characters, starting with a letter), left out when it collides with a
+`bazel_dep`, and written without a version; or `bazelize.yaml` could let the
+user name it. Only `bazel mod graph` shows the name today, so nothing is done
+until something needs it.
 
 ## D. Code organisation
 
@@ -94,4 +105,17 @@ cache when building without the bytes. The flag does not exist before 9.4, where
 it fails every command. Revisit once 9.4 is released and adopted through E1's
 process: write it automatically with a remote cache, offer it as a cache option,
 or leave it to `user.bazelrc`.
+
+### E7. Waiting on rules_apple: App Intents hints follow declarations, not imports — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
+
+rules_apple 5.5.0 fails a bundle whose hinted graph declares no intent: the
+metadata processor writes nothing (`skipping writing output`) and the wrapper
+then sorts a `version.json` that does not exist. It also fails an app whose only
+intents belong to a framework it embeds. So Bazelize hints only libraries whose
+syntax declares an intent, and leaves a graph without hints where rules_apple
+would reject it, naming it at the end of the run. A base protocol visible only
+in another module (a prebuilt binary, a module outside the SDK interface) leaves
+its conformances without metadata. Once a rules_apple release accepts a graph
+without intents, relax this to "a library that imports AppIntents carries a
+hint".
 
