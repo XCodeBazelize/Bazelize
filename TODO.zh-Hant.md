@@ -9,7 +9,8 @@ lane 說明見 [Compatibility](docs/Compatibility_ZH.md)。
 依「使用者最先踩到什麼」排序。已完成、決定不做或交給使用者的項目會移除，紀錄在 git
 歷史與 issue。項目編號是其他文件與 issue 會引用的識別碼，所以不重新編號、也不重用，
 缺號是正常的。標示「待實驗」的項目是實驗：處理掉它的 pull request 會一併移除該項。
-標示「待決定」的項目還沒有共識的方向，因此還沒有 issue。
+標示「待決定」的項目還沒有共識的方向，因此還沒有 issue。標示「低優先度」的項目先記錄
+以免遺漏，其他項目處理完之後才會處理。
 
 ## A. 產生器行為
 
@@ -68,6 +69,22 @@ rule。靜態預建 fixture 可建置並輸出 `42`，但 ld 會警告該字面�
 也沒有任何產生的 target 對 `//:Debug` 或 `//:Release` 做 select。`--mode`、`--config`、
 `--//:mode` 都會設定 `//:mode`，但都不會改變 compiler 或 linker 輸入。應將不同的值以對
 configuration setting 的 `select()` 輸出；可執行的驗收條件已記錄於 issue。
+
+### A19. 低優先度：不接受 `.xcworkspace` 作為輸入 — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
+
+`--input` 只接受一個 `.xcodeproj` 或一個 Swift package。`Sources` 唯一讀取的 workspace
+路徑是 `.xcodeproj` 內的 `Package.resolved`（`Plugin+SwiftPM.swift:191,201`），所以把多個
+專案放在同一個 workspace、且某專案的 target 依賴另一專案 target 的 app，無法一次轉換。
+應讀取 `contents.xcworkspacedata` 列出的專案並逐一載入，產生一個跨專案依賴能解析成
+label 的 workspace；可執行的驗收條件已記錄於 issue。
+
+### A20. 低優先度、待決定：從專案推導 root module 名稱
+
+#228 移除 `module(name = "example")` 後，root module 是 `<root>`。名稱可以取自
+`.xcodeproj` 名稱（A19 完成後為 `.xcworkspace` 名稱）或 `Package(name:)`，轉換成 Bazel
+module 名稱的規則（小寫、合法字元、字母開頭），與 `bazel_dep` 撞名時不寫，且不寫
+version；或由 `bazelize.yaml` 讓使用者指定。目前只有 `bazel mod graph` 會顯示這個名稱，
+沒有需求之前不做。
 
 ## D. 程式組織
 
