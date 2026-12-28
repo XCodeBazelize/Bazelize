@@ -30,6 +30,7 @@ final class ProjectLoader {
     init(path: Path, preferConfig: String?) async throws {
         self.path = path
         self.preferConfig = preferConfig
+        try ProductTypePreflight.check(projectAt: path)
         xcodeProj = try XcodeProj(path: path)
         native = xcodeProj.pbxproj
         toolchain = await Toolchain.load()
