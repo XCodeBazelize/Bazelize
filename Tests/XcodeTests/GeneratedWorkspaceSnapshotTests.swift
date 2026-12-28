@@ -25,6 +25,7 @@ struct GeneratedWorkspaceSnapshotTests {
                 "Prebuilt/BUILD",
                 "Targets/Example/BUILD",
                 "Targets/MacBundle/BUILD",
+                "Targets/MacDylib/BUILD",
                 "Targets/Framework1/BUILD",
                 "Targets/StaticFramework1/BUILD",
                 "Packages/Local1/BUILD",

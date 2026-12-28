@@ -83,6 +83,8 @@ extension Target {
             try generateBundleProduct(builder, kit)
         case .commandLineTool:
             generateCommandLineApplicationCode(builder, kit)
+        case .dynamicLibrary:
+            try generateDynamicLibrary(builder, kit)
         case .framework, .staticFramework:
             try generateFrameworkProduct(builder, kit)
         case .staticLibrary:
@@ -111,6 +113,7 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
     case applicationPlatform(target: String, sdk: String?)
     case visionOSFramework(target: String)
     case visionOSExtension(target: String)
+    case dynamicLibraryPlatform(target: String, sdk: String?)
 
     var errorDescription: String? { description }
 
@@ -136,6 +139,11 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
             return """
             \(target): an application for \(sdk ?? "no SDK of its own") is a platform \
             bazelize has no application rule for.
+            """
+        case .dynamicLibraryPlatform(let target, let sdk):
+            return """
+            \(target): a dynamic library for \(sdk ?? "no SDK of its own") cannot be built: \
+            rules_apple has a dynamic library rule for macOS only (macos_dylib).
             """
         }
     }

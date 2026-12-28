@@ -147,6 +147,15 @@ jobs:
           test "$(unzip -p "$ipa" Payload/Watch2Companion.app/Watch/Watch2CompanionWatch.app/Info.plist | plutil -extract CFBundlePackageType raw -o - -)" = APPL
           test "$(unzip -p "$ipa" Payload/Watch2Companion.app/Watch/Watch2CompanionWatch.app/PlugIns/Watch2CompanionExtension.appex/Info.plist | plutil -extract CFBundlePackageType raw -o - -)" = 'XPC!'
 
+      # Standalone product kinds: each builds to the Mach-O file type Xcode
+      # produces for it (#239).
+      - name: Build Standalone Product Kinds
+        working-directory: fixture/iOS/App
+        run: |
+          bazel build //Targets/MacDylib
+          dylib=$(bazel cquery //Targets/MacDylib --output=files | grep '\.dylib$')
+          [[ "$(otool -hv "$dylib")" == *DYLIB* ]] || { echo "MacDylib is not a dynamic library" >&2; exit 1; }
+
       - name: Run Per-File Flag Probe
         working-directory: fixture/iOS/App
         run: bazel run //Targets/PerFileFlags --config=Debug
