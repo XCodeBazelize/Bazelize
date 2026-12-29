@@ -212,7 +212,7 @@ ios_application(
 │   ├── list-config.sh
 │   ├── list-trait.sh
 │   ├── list-language.sh
-│   └── *.bzl               # 產生的 target 會 load 的 rule(apple_simulator_test、asset_symbols、maccatalyst*)
+│   └── *.bzl               # 產生的 rule（apple_simulator_test、asset_symbols、dynamic_library、maccatalyst*）
 ├── Prebuilt                # .framework/.xcframework/靜態動態 library import
 │   └── BUILD
 ├── Targets                 # 只有在輸入是 xcodeproj 時才會有
@@ -227,7 +227,6 @@ ios_application(
 ├── Packages                # SwiftPM;每次執行都重建
 │   ├── BUILD
 │   ├── swiftpm_resource_bundle.bzl
-│   ├── swiftpm_dynamic_library.bzl
 │   ├── swiftpm_plugin_tools.bzl
 │   └── <Package>
 │       ├── BUILD

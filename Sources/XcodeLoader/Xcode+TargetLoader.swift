@@ -151,6 +151,9 @@ struct TargetLoader {
         let implicitDependencies = frameworkBuildFiles.compactMap { buildFile -> String? in
             guard let file = buildFile.file else { return nil }
             let wrapped = FileLoader(native: file, project: project)
+            if wrapped.sourceTree == .buildProductsDir, let owner = project.targetName(for: file), owner != name {
+                return owner
+            }
             guard let identity = wrapped.frameworkIdentity else { return nil }
             guard identity != name, project.targetNames.contains(identity) else { return nil }
             return identity
@@ -163,6 +166,12 @@ struct TargetLoader {
             guard let file = buildFile.file else { return nil }
             let wrapped = FileLoader(native: file, project: project)
             guard !wrapped.isSDKFramework, !wrapped.isSDKDylib else { return nil }
+            if
+                wrapped.sourceTree == .buildProductsDir,
+                let owner = project.targetName(for: file), targetDependencyIdentities.contains(owner)
+            {
+                return nil
+            }
 
             if let identity = wrapped.frameworkIdentity, targetDependencyIdentities.contains(identity) {
                 return nil

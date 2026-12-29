@@ -37,6 +37,10 @@ extension Xcode.BuildSettings {
 
         case bundleName = "BUNDLE_NAME"
         case executableName = "EXECUTABLE_NAME"
+        case executablePath = "EXECUTABLE_PATH"
+        case installPath = "INSTALL_PATH"
+        case dylibInstallNameBase = "DYLIB_INSTALL_NAME_BASE"
+        case dylibInstallName = "LD_DYLIB_INSTALL_NAME"
         case developmentLanguage = "DEVELOPMENT_LANGUAGE"
         case productBundlePackageType = "PRODUCT_BUNDLE_PACKAGE_TYPE"
 

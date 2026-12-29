@@ -39,6 +39,7 @@ $Output/ <- Bazel Root
         list-config.sh
         list-trait.sh
         list-language.sh
+        dynamic_library.bzl
 
     Targets/ <- only when the input is an Xcode project
         $Target1/
@@ -49,7 +50,6 @@ $Output/ <- Bazel Root
     Packages/
         BUILD
         swiftpm_resource_bundle.bzl
-        swiftpm_dynamic_library.bzl
         swiftpm_plugin_tools.bzl
         $Package1/
             BUILD

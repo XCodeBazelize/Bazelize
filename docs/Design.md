@@ -218,7 +218,7 @@ not survive.
 │   ├── list-config.sh
 │   ├── list-trait.sh
 │   ├── list-language.sh
-│   └── *.bzl               # rules the generated targets load (apple_simulator_test, asset_symbols, maccatalyst*)
+│   └── *.bzl               # generated rules (apple_simulator_test, asset_symbols, dynamic_library, maccatalyst*)
 ├── Prebuilt                # .framework/.xcframework/static and dynamic library imports
 │   └── BUILD
 ├── Targets                 # only when the input is an xcodeproj
@@ -233,7 +233,6 @@ not survive.
 ├── Packages                # SwiftPM; rebuilt on every run
 │   ├── BUILD
 │   ├── swiftpm_resource_bundle.bzl
-│   ├── swiftpm_dynamic_library.bzl
 │   ├── swiftpm_plugin_tools.bzl
 │   └── <Package>
 │       ├── BUILD
