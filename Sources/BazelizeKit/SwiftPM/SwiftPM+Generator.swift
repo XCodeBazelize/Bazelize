@@ -103,7 +103,7 @@ extension SwiftPM {
             packagesDirectory = Bazel.PackageDirectory(output + PluginSwiftPM.packagesDirectory)
             toolsDirectory = Bazel.PackageDirectory(output + "tools")
             resourceBundleRulePath = packagesDirectory.root + "swiftpm_resource_bundle.bzl"
-            dynamicLibraryRulePath = packagesDirectory.root + "swiftpm_dynamic_library.bzl"
+            dynamicLibraryRulePath = toolsDirectory.root + "dynamic_library.bzl"
             pluginToolsRulePath = packagesDirectory.root + "swiftpm_plugin_tools.bzl"
             packageManifestPath = output + "Package.swift"
             pluginHostPath = output + "plugin-host.swift"
@@ -256,8 +256,9 @@ extension SwiftPM {
         private func preparePackagesRoot() throws {
             try packagesDirectory.root.removeIfPresent()
             try packagesDirectory.root.mkpath()
+            try toolsDirectory.root.mkpath()
             try resourceBundleRulePath.write(Bundle.swiftpmResourceBundle)
-            try dynamicLibraryRulePath.write(Bundle.swiftpmDynamicLibrary)
+            try dynamicLibraryRulePath.write(Bundle.dynamicLibrary)
             try pluginToolsRulePath.write(Bundle.swiftpmPluginTools)
         }
 

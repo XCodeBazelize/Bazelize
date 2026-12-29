@@ -26,11 +26,11 @@ extension Bundle {
         String(decoding: PackageResources.swiftpm_resource_bundle_bzl, as: UTF8.self)
     }
 
-    /// The Starlark rule written to `Packages/swiftpm_dynamic_library.bzl`: the
+    /// The Starlark rule written to `tools/dynamic_library.bzl`: the
     /// facade a dynamic library product is, which compiles from its targets and
     /// links only the dylib.
-    static var swiftpmDynamicLibrary: String {
-        String(decoding: PackageResources.swiftpm_dynamic_library_bzl, as: UTF8.self)
+    static var dynamicLibrary: String {
+        String(decoding: PackageResources.dynamic_library_bzl, as: UTF8.self)
     }
 
     /// The Starlark rule written to `Packages/swiftpm_plugin_tools.bzl`: the

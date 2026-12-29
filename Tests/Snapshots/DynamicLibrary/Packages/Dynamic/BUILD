@@ -1,6 +1,6 @@
 load("@build_bazel_rules_swift//swift:swift_library.bzl", "swift_library")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_import")
-load("//Packages:swiftpm_dynamic_library.bzl", "swiftpm_dynamic_library")
+load("//tools:dynamic_library.bzl", "dynamic_library")
 
 swift_library(
     name = "Greeter",
@@ -58,7 +58,7 @@ cc_import(
     ],
 )
 
-swiftpm_dynamic_library(
+dynamic_library(
     name = "GreeterKit",
     dylib = ":GreeterKit_dylib",
     tags = [

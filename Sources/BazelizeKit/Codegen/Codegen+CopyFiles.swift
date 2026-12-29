@@ -120,21 +120,23 @@ extension Target {
         var seen = Set<String>()
 
         for phase in buildPhases where phase.type == "CopyFiles" {
-            guard let subdirectory = phase.contentsSubdirectory else { continue }
-
             for file in phase.files {
                 guard
                     let component = file.name ?? file.path,
                     products.contains(component),
                     let index = project.productIndex(named: component),
                     project.targets[index].hasSources,
+                    let subdirectory = project.targets[index].productType == .dynamicLibrary
+                    ? phase.dylibContentsSubdirectory
+                    : phase.contentsSubdirectory,
                     seen.insert(component).inserted
                 else {
                     continue
                 }
 
                 let name = project.targets[index].name
-                let product = "//Targets/\(name):\(name)"
+                let productRule = project.targets[index].productType == .dynamicLibrary ? "\(name)_dynamic" : name
+                let product = "//Targets/\(name):\(productRule)"
                 guard
                     component != name,
                     project.targets[index].productType == .commandLineTool
@@ -224,14 +226,39 @@ extension Project {
         let base = Path(component).lastComponentWithoutExtension
 
         return targets.indices.first { index in
-            let names = [targets[index].name, targets[index].productName, targets[index].prefer(\.metadata.productName)]
-                .compactMap { $0 }
+            if
+                targets[index].productType == .dynamicLibrary,
+                targets[index].dynamicLibraryFileName == Path(component).lastComponent
+            {
+                return true
+            }
+            let names = [
+                targets[index].name,
+                targets[index].productName,
+                targets[index].prefer(\.metadata.productName),
+            ]
+            .compactMap { $0 }
             return names.contains(component) || names.contains(base)
         }
     }
 }
 
 extension Xcode.BuildPhase {
+    /// Dylibs use Copy Files even when its destination is Frameworks; framework
+    /// bundles themselves continue through the bundle rule's `frameworks`.
+    var dylibContentsSubdirectory: String? {
+        destination?.subfolderSpec == .frameworks
+            ? join("Frameworks", contentsDestinationPath)
+            : contentsSubdirectory
+    }
+
+    private var contentsDestinationPath: String {
+        (destination?.path ?? "")
+            .replacingOccurrences(of: "$(CONTENTS_FOLDER_PATH)", with: "")
+            .replacingOccurrences(of: "${CONTENTS_FOLDER_PATH}", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    }
+
     /// Where a copy phase lands, relative to `Contents`.
     ///
     /// `nil` for a destination another rule attribute owns — a framework or an
@@ -239,10 +266,7 @@ extension Xcode.BuildPhase {
     var contentsSubdirectory: String? {
         guard let destination else { return nil }
 
-        let path = (destination.path ?? "")
-            .replacingOccurrences(of: "$(CONTENTS_FOLDER_PATH)", with: "")
-            .replacingOccurrences(of: "${CONTENTS_FOLDER_PATH}", with: "")
-            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let path = contentsDestinationPath
 
         /// `PBXCopyFilesBuildPhase.SubFolder`, as Xcode writes it.
         switch destination.subfolderSpec {

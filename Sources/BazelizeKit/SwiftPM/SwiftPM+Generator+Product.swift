@@ -151,7 +151,7 @@ extension SwiftPM.Generator {
                 visibility: .public))
 
         builder.call(
-            Rules.Workspace.Rule.swiftpm_dynamic_library(
+            Rules.Workspace.Rule.dynamic_library(
                 name: product.name,
                 deps: .build { labels },
                 dylib: .named(":\(imported)"),
