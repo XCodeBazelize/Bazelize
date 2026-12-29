@@ -35,9 +35,10 @@ extension Target {
                 visibility: .public))
     }
 
-    /// What Xcode names the product: `PRODUCT_NAME` plus `.metallib`.
+    /// What Xcode names the product: `PRODUCT_NAME` plus `.metallib`. A JSON
+    /// project (`project.xcproj`) states the name only as that setting.
     var metalLibraryFileName: String {
-        "\(productName ?? name).metallib"
+        "\(prefer(\.metadata.productName) ?? productName ?? name).metallib"
     }
 
     /// The metal libraries the target's Copy Bundle Resources phase lists.
