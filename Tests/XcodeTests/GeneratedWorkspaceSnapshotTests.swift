@@ -29,6 +29,7 @@ struct GeneratedWorkspaceSnapshotTests {
                 "Targets/MacDylibApp/BUILD",
                 "Targets/MacDylibBridge/BUILD",
                 "Targets/MacDylibLinkedOnly/BUILD",
+                "Targets/MetalShaders/BUILD",
                 "Targets/Framework1/BUILD",
                 "Targets/StaticFramework1/BUILD",
                 "Packages/Local1/BUILD",
