@@ -14,6 +14,17 @@ apple_metal_library(
         ],
         allow_empty = True,
     ),
+    copts = select({
+        "//:Debug": [
+            "-gline-tables-only",
+            "-fmetal-math-mode=fast",
+            "-fmetal-math-fp32-functions=fast",
+        ],
+        "//:Release": [
+            "-fmetal-math-mode=fast",
+            "-fmetal-math-fp32-functions=fast",
+        ],
+    }),
     visibility = [
         "//visibility:public",
     ],

@@ -68,6 +68,7 @@ extension Target {
             """)
             return builder.build()
         }
+        generateOwnMetalLibrary(builder, kit)
 
         switch productType {
         case .application:

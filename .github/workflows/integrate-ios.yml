@@ -176,6 +176,12 @@ jobs:
           library=$(bazel cquery //Targets/MetalShaders --output=files | grep '\.metallib$')
           test "$(head -c 4 "$library")" = MTLB
 
+      # MTL_* settings reach the Metal compiler as Xcode passes them, in both
+      # a metal library and an app's own shaders (#298).
+      - name: Verify Metal Compiler Settings
+        working-directory: fixture/iOS/App
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/check-metal-settings.py" . --xcode-project ../Example.xcodeproj
+
       - name: Copy IPA
         working-directory: fixture/iOS/App
         run: |

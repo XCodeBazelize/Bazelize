@@ -72,6 +72,17 @@ generated rule as a single value, and no generated target selects on
 `select()` over the configuration settings; the issue records the runnable
 acceptance criteria.
 
+### A21. A build setting's `$(inherited)` drops the values below it — [#301](https://github.com/XCodeBazelize/Bazelize/issues/301)
+
+Xcode replaces `$(inherited)` with the same setting's value one level down
+(target xcconfig, target, project xcconfig, project, defaults).
+`BuildSettings.merged(with:)` and `ConfigListLoader.resolvedSettings` replace the
+whole value instead, and `BuildSettings.words` then drops the marker, so a
+target that writes `HEADER_SEARCH_PATHS = $(inherited) Vendor` silently loses
+the project's entries. Every list setting is affected, `MTL_*` included. Merge
+the lower level's value in place of the marker; the issue records the runnable
+acceptance criteria.
+
 ### A19. Low priority: an `.xcworkspace` is not an accepted input — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
 
 `--input` takes one `.xcodeproj` or one Swift package. The only workspace path

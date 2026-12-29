@@ -60,6 +60,15 @@ rule。靜態預建 fixture 可建置並輸出 `42`，但 ld 會警告該字面�
 `--//:mode` 都會設定 `//:mode`，但都不會改變 compiler 或 linker 輸入。應將不同的值以對
 configuration setting 的 `select()` 輸出；可執行的驗收條件已記錄於 issue。
 
+### A21. Build setting 的 `$(inherited)` 丟掉下層的值 — [#301](https://github.com/XCodeBazelize/Bazelize/issues/301)
+
+Xcode 把 `$(inherited)` 換成下一層（target xcconfig、target、project xcconfig、project、
+預設值）同一個 setting 的值。`BuildSettings.merged(with:)` 與
+`ConfigListLoader.resolvedSettings` 卻是整個取代，`BuildSettings.words` 再刪掉這個標記，
+所以 target 寫 `HEADER_SEARCH_PATHS = $(inherited) Vendor` 會無聲丟掉 project 層的項目；
+所有 list setting 都受影響，包括 `MTL_*`。合併時應把標記換成下一層的值；可執行的驗收
+條件已記錄於 issue。
+
 ### A19. 低優先度：不接受 `.xcworkspace` 作為輸入 — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
 
 `--input` 只接受一個 `.xcodeproj` 或一個 Swift package。`Sources` 唯一讀取的 workspace

@@ -13,18 +13,20 @@ typealias DeviceFamily = Xcode.DeviceFamily
 
 extension Dictionary where Key == String, Value == BuildSettings {
     func select<T: Hashable>(_ keypath: KeyPath<Value, T>) -> Starlark.Select<T> {
-        let values = map { _, setting in
-            setting[keyPath: keypath]
-        }
+        select { $0[keyPath: keypath] }
+    }
 
-        if Set(values).count == 1, let first = first?.value[keyPath: keypath] {
+    func select<T: Hashable>(_ value: (Value) -> T) -> Starlark.Select<T> {
+        let values = mapValues(value)
+
+        if Set(values.values).count == 1, let first = values.first?.value {
             return .same(first)
         }
 
         /// Every configuration of the target is a key, and `//:mode` takes no
         /// value that is not one of them, so nothing falls through.
-        let result: [Starlark.Label: T] = reduce(into: [:]) { partialResult, entry in
-            partialResult[.config(entry.key)] = entry.value[keyPath: keypath]
+        let result: [Starlark.Label: T] = values.reduce(into: [:]) { partialResult, entry in
+            partialResult[.config(entry.key)] = entry.value
         }
         return .exhaustive(result)
     }
