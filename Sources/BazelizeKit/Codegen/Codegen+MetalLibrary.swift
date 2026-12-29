@@ -20,7 +20,9 @@ extension Target {
             kit.note("\(name) is not generated: a metal library with no Metal sources has nothing to compile.")
             return
         }
-        generateMetalRule(builder, kit, name: name, out: "\(productName ?? name).metallib", visibility: .public)
+        /// A JSON project (`project.xcproj`) states the name only as `PRODUCT_NAME`.
+        let product = prefer(\.metadata.productName) ?? productName ?? name
+        generateMetalRule(builder, kit, name: name, out: "\(product).metallib", visibility: .public)
     }
 
     /// Shaders a bundle compiles itself: Xcode links them into
