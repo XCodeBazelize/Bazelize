@@ -7,6 +7,7 @@
 
 import BazelRules
 import Foundation
+import PathKit
 import Starlark
 
 extension Target {
@@ -30,7 +31,37 @@ extension Target {
                 /// phase. The sandbox sees only declared files, so every header
                 /// of the target's tree is declared.
                 hdrs: Starlark.glob(["Sources/**/*.h"], allowEmpty: true),
-                out: "\(productName ?? name).metallib",
+                out: metalLibraryFileName,
                 visibility: .public))
+    }
+
+    /// What Xcode names the product: `PRODUCT_NAME` plus `.metallib`.
+    var metalLibraryFileName: String {
+        "\(productName ?? name).metallib"
+    }
+
+    /// The metal libraries the target's Copy Bundle Resources phase lists.
+    ///
+    /// Xcode lists another target's product there under `BUILT_PRODUCTS_DIR` and
+    /// copies it to the bundle's resource directory. A target dependency alone
+    /// orders the build and copies nothing.
+    func bundledMetalLibraries(project: borrowing Project) -> [Starlark.Label] {
+        let products = Set(files.resources.compactMap { file -> String? in
+            guard file.sourceTree == .buildProductsDir, let path = file.path ?? file.name else { return nil }
+            return Path(path).lastComponent
+        })
+        guard !products.isEmpty else { return [] }
+
+        return project.targets.indices.compactMap { index -> Starlark.Label? in
+            guard
+                project.targets[index].productType == .metalLibrary,
+                !project.targets[index].srcs_metal.isEmpty,
+                products.contains(project.targets[index].metalLibraryFileName)
+            else {
+                return nil
+            }
+            let name = project.targets[index].name
+            return .named("//Targets/\(name):\(name)")
+        }
     }
 }

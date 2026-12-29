@@ -169,11 +169,36 @@ let project = Project(
             name: "MetalShaders",
             destinations: .macOS,
             product: .bundle,
+            productName: "SceneShaders",
             bundleId: "com.bazel.MetalShaders",
             deploymentTargets: macOSDeploymentTargets,
             infoPlist: nil,
             sources: ["MetalShaders/**/*.metal"],
             headers: .headers(project: ["MetalShaders/**/*.h"]),
+            settings: settings()),
+        /// Copies the metal library into its resources, the way an Xcode app
+        /// carries one, and loads it from its own bundle (#297).
+        .target(
+            name: "MetalConsumer",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.MetalConsumer",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MetalConsumer/**/*.swift"],
+            dependencies: [.target(name: "MetalShaders")],
+            settings: settings()),
+        /// Depends on the metal library for build order only:
+        /// `prepare-xcode-fixture.py` removes it from the resources Tuist copies.
+        .target(
+            name: "MetalOrderOnly",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.MetalOrderOnly",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MetalOrderOnly/**/*.swift"],
+            dependencies: [.target(name: "MetalShaders")],
             settings: settings()),
         /// Xcode reads a list setting as shell words, so a quoted value with a
         /// space in it is one argument. `main.m` does not compile, link, or
