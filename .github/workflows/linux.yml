@@ -5,6 +5,11 @@ name: Linux (experiment)
 # it never waits behind the macOS validation queue.
 on:
   pull_request:
+  # An experiment branch runs here without a pull request, which would also
+  # queue the full macOS validation.
+  push:
+    branches:
+      - 'exp/**'
   workflow_dispatch:
 
 permissions:
