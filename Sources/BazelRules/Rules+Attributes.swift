@@ -263,6 +263,10 @@ enum Attr {
         value.map { "extensions" => $0 }
     }
 
+    static func extensionkit_extension(_ value: Bool?) -> Starlark.Statement.Argument? {
+        value.map { "extensionkit_extension" => $0 }
+    }
+
     static func fallback_profiles(_ value: Starlark.Label?) -> Starlark.Statement.Argument? {
         value.map { "fallback_profiles" => $0 }
     }

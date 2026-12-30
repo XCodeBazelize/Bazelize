@@ -82,7 +82,8 @@ extension Target {
         case .watch2AppContainer:
             generateStrings(builder, kit)
             generateWatchAppContainer(builder, kit)
-        case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension:
+        case .bundle, .xpcService, .appExtension, .tvExtension, .messagesExtension, .stickerPack, .watch2Extension,
+             .extensionKitExtension:
             try generateBundleProduct(builder, kit)
         /// Xcode defines an Intents extension for watchOS only.
         case .intentsServiceExtension where platformSDK == .watchOS:
@@ -118,6 +119,7 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
     case productType(target: String, productType: String?)
     case applicationPlatform(target: String, sdk: String?)
     case visionOSFramework(target: String)
+    case extensionKitPlatform(target: String, sdk: String?)
     case visionOSExtension(target: String)
     case dynamicLibraryPlatform(target: String, sdk: String?)
 
@@ -150,6 +152,11 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
             return """
             \(target): a dynamic library for \(sdk ?? "no SDK of its own") cannot be built: \
             rules_apple has a dynamic library rule for macOS only (macos_dylib).
+            """
+        case .extensionKitPlatform(let target, let sdk):
+            return """
+            \(target): an ExtensionKit extension for \(sdk ?? "no SDK of its own") cannot be built: \
+            rules_apple has an ExtensionKit rule for iOS, macOS, tvOS and visionOS only.
             """
         }
     }

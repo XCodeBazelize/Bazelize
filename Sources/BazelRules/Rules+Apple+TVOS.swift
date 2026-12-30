@@ -70,6 +70,7 @@ extension Rules.Apple.TVOS {
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
             entitlements: Starlark.Label? = nil,
+            extensionkit_extension: Bool? = nil,
             families: [String]? = nil,
             frameworks: [Starlark.Label]? = nil,
             infoplists: Starlark.Value? = nil,
@@ -85,6 +86,7 @@ extension Rules.Apple.TVOS {
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
                 Attr.entitlements(entitlements)
+                Attr.extensionkit_extension(extensionkit_extension)
                 Attr.families(families)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.infoplists(infoplists)
