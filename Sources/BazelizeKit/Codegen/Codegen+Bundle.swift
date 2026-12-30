@@ -10,7 +10,7 @@ extension Target {
         case .xpcService:
             generateXPCService(builder, kit)
         /// Xcode defines a source editor extension for macOS only.
-        case .appExtension, .tvExtension, .intentsServiceExtension, .xcodeExtension:
+        case .appExtension, .tvExtension, .intentsServiceExtension, .xcodeExtension, .extensionKitExtension:
             try generateExtension(builder, kit)
         case .watch2Extension:
             generateWatchKitExtension(builder, kit)

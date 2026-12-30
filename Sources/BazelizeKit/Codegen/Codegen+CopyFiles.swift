@@ -239,7 +239,14 @@ extension Xcode.BuildPhase {
     var contentsSubdirectory: String? {
         guard let destination else { return nil }
 
-        let path = (destination.path ?? "")
+        /// Xcode's "Embed ExtensionKit Extensions" phase: the application rule's
+        /// `extensions` places those in `Extensions`.
+        let raw = destination.path ?? ""
+        if raw.contains("$(EXTENSIONS_FOLDER_PATH)") || raw.contains("${EXTENSIONS_FOLDER_PATH}") {
+            return nil
+        }
+
+        let path = raw
             .replacingOccurrences(of: "$(CONTENTS_FOLDER_PATH)", with: "")
             .replacingOccurrences(of: "${CONTENTS_FOLDER_PATH}", with: "")
             .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
