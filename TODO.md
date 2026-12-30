@@ -48,12 +48,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A16. `MODULE.bazel` declares the module `example` — #226
-
-Draft pull request #228 drops the `module()` call. It stays a draft until
-rules_apple ships the visionOS constraint fix in A11 and the change is verified
-again on that release.
-
 ### A17. Xcode toolchain variables remain in linker flags — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` can reach the generated rule as

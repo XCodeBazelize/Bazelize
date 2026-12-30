@@ -41,11 +41,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A16. `MODULE.bazel` 的 module 名稱是 `example` — #226
-
-draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
-等的 visionOS constraint 修正，並在該版本上重新驗證。
-
 ### A17. Linker flag 殘留 Xcode toolchain 變數 — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` 可能以 `-L$$(DT_TOOLCHAIN_DIR)/usr/lib/swift/macosx` 傳入產生的
