@@ -104,6 +104,16 @@ let project = Project(
                 "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
                 "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
             ]),
+        /// `com.apple.product-type.library.dynamic`: a macOS `.dylib` (#239).
+        .target(
+            name: "MacDylib",
+            destinations: .macOS,
+            product: .dynamicLibrary,
+            bundleId: "com.bazel.MacDylib",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["MacDylib/**/*.swift"],
+            settings: settings()),
         .target(
             name: "PerFileFlags",
             destinations: .macOS,
@@ -134,6 +144,18 @@ let project = Project(
                 ],
             ]),
             sources: ["XcodeExtension/**/*.swift"],
+            settings: settings()),
+        /// `com.apple.product-type.tool.host-build`, a tool built for the
+        /// machine that runs the build (#239). Tuist has no product for it, so
+        /// `prepare-xcode-fixture.py` retypes this command line tool.
+        .target(
+            name: "HostTool",
+            destinations: .macOS,
+            product: .commandLineTool,
+            bundleId: "com.bazel.HostTool",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["HostTool/**/*.swift"],
             settings: settings()),
         /// `com.apple.product-type.metal-library`, a `.metallib` of shaders alone
         /// (#239). Tuist has no product for it, so `prepare-xcode-fixture.py`

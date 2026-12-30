@@ -88,8 +88,11 @@ extension Target {
         /// Xcode defines an Intents extension for watchOS only.
         case .intentsServiceExtension where platformSDK == .watchOS:
             try generateBundleProduct(builder, kit)
-        case .commandLineTool:
+        /// A host build tool runs on the machine that builds, which is a Mac.
+        case .commandLineTool, .hostBuildTool:
             generateCommandLineApplicationCode(builder, kit)
+        case .dynamicLibrary:
+            try generateDynamicLibrary(builder, kit)
         case .framework, .staticFramework:
             try generateFrameworkProduct(builder, kit)
         case .staticLibrary:
@@ -119,6 +122,7 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
     case visionOSFramework(target: String)
     case extensionKitPlatform(target: String, sdk: String?)
     case visionOSExtension(target: String)
+    case dynamicLibraryPlatform(target: String, sdk: String?)
 
     var errorDescription: String? { description }
 
@@ -144,6 +148,11 @@ enum UnsupportedTarget: LocalizedError, CustomStringConvertible {
             return """
             \(target): an application for \(sdk ?? "no SDK of its own") is a platform \
             bazelize has no application rule for.
+            """
+        case .dynamicLibraryPlatform(let target, let sdk):
+            return """
+            \(target): a dynamic library for \(sdk ?? "no SDK of its own") cannot be built: \
+            rules_apple has a dynamic library rule for macOS only (macos_dylib).
             """
         case .extensionKitPlatform(let target, let sdk):
             return """
