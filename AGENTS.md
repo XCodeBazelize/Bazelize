@@ -108,6 +108,23 @@ Each issue states what is observably wrong, the direction a fix would take, and
 the acceptance criteria that decide when it is done. An acceptance criterion
 names behavior that can be run, not the shape of the code that produces it.
 
+## Issue labels
+
+Every new issue carries exactly one planning label from the moment it is
+created:
+
+- `plan:next-release`: scheduled for the next release; its stated delivery and
+  acceptance are complete before that release.
+- `plan:backlog`: tracked and awaiting scheduling, outside the next release.
+
+An issue with neither planning label, or with both, does not meet this rule.
+Add `type:experiment` for an experiment or feasibility study whose deliverable
+is evidence and a conclusion. It may accompany either planning label and never
+replaces one. A next-release experiment commits to its experimental deliverable,
+not automatically to implementing the feature it investigates. Other
+descriptive labels, such as `bug` or `documentation`, may coexist. Set the
+labels in the issue creation request, not on an unlabeled issue afterwards.
+
 ## Pull request language
 
 Every pull request this repository opens carries both English and 中文 in its
