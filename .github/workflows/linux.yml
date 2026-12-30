@@ -1,0 +1,88 @@
+name: Linux (experiment)
+
+# What runs without an Apple toolchain (#299). It is not a required check and
+# replaces nothing in the Swift workflow; it has its own concurrency group, so
+# it never waits behind the macOS validation queue.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      # Two cases need plutil and codesign and skip themselves, saying so.
+      - name: Test bundle comparison
+        run: python3 .github/scripts/test_compare_bundles.py -v
+
+      - name: Test generated workspace comparison
+        run: python3 .github/scripts/test_compare_generated_workspaces.py -v
+
+      - name: Test release eligibility
+        run: python3 .github/scripts/test_release.py -v
+
+  swift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SWIFT_VERSION: 6.4.4
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Swift
+        run: |
+          curl -fsSLO "https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz"
+          tar zxf "swiftly-$(uname -m).tar.gz"
+          ./swiftly init --assume-yes --skip-install --quiet-shell-followup
+          . "${SWIFTLY_HOME_DIR:-$HOME/.local/share/swiftly}/env.sh"
+          swiftly install --use --assume-yes --post-install-file=post-install.sh "$SWIFT_VERSION"
+          if [ -s post-install.sh ]; then sudo bash post-install.sh; fi
+          echo "$SWIFTLY_BIN_DIR" >> "$GITHUB_PATH"
+          echo "SWIFTLY_HOME_DIR=$SWIFTLY_HOME_DIR" >> "$GITHUB_ENV"
+          echo "SWIFTLY_BIN_DIR=$SWIFTLY_BIN_DIR" >> "$GITHUB_ENV"
+
+      - name: Toolchain
+        run: |
+          uname -a
+          swift --version
+
+      - name: SPM Cache
+        uses: ./.github/actions/swift-cache
+        with:
+          group: linux-debug
+          path: .build
+          dependencies: ${{ hashFiles('Package.resolved') }}
+
+      - name: Build
+        run: swift build
+
+      - name: Build tests
+        run: swift build --build-tests
+
+      - name: Run tests
+        run: python3 .github/scripts/run-linux-swift-tests.py
+
+  # Three snapshot tests read the project Tuist generates. Whether Tuist runs
+  # here decides whether they can leave macOS.
+  tuist-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: jdx/mise-action@v4
+        with:
+          install_args: tuist
+
+      - name: Generate the iOS fixture
+        run: tuist generate --path fixture/iOS --no-open
