@@ -20,9 +20,7 @@ extension Target {
             kit.note("\(name) is not generated: a metal library with no Metal sources has nothing to compile.")
             return
         }
-        /// A JSON project (`project.xcproj`) states the name only as `PRODUCT_NAME`.
-        let product = prefer(\.metadata.productName) ?? productName ?? name
-        generateMetalRule(builder, kit, name: name, out: "\(product).metallib", visibility: .public)
+        generateMetalRule(builder, kit, name: name, out: metalLibraryFileName, visibility: .public)
     }
 
     /// Shaders a bundle compiles itself: Xcode links them into
@@ -136,5 +134,36 @@ extension Target {
                     "compiles \(file.path ?? "") with \(flags) in Xcode, which is left out: the Metal sources compile in one call")
         }
         return problems.sorted()
+    }
+
+    /// What Xcode names the product: `PRODUCT_NAME` plus `.metallib`. A JSON
+    /// project (`project.xcproj`) states the name only as that setting.
+    var metalLibraryFileName: String {
+        "\(prefer(\.metadata.productName) ?? productName ?? name).metallib"
+    }
+
+    /// The metal libraries the target's Copy Bundle Resources phase lists.
+    ///
+    /// Xcode lists another target's product there under `BUILT_PRODUCTS_DIR` and
+    /// copies it to the bundle's resource directory. A target dependency alone
+    /// orders the build and copies nothing.
+    func bundledMetalLibraries(project: borrowing Project) -> [Starlark.Label] {
+        let products = Set(files.resources.compactMap { file -> String? in
+            guard file.sourceTree == .buildProductsDir, let path = file.path ?? file.name else { return nil }
+            return Path(path).lastComponent
+        })
+        guard !products.isEmpty else { return [] }
+
+        return project.targets.indices.compactMap { index -> Starlark.Label? in
+            guard
+                project.targets[index].productType == .metalLibrary,
+                !project.targets[index].srcs_metal.isEmpty,
+                products.contains(project.targets[index].metalLibraryFileName)
+            else {
+                return nil
+            }
+            let name = project.targets[index].name
+            return .named("//Targets/\(name):\(name)")
+        }
     }
 }

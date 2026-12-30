@@ -7,7 +7,7 @@ apple_metal_library(
     srcs = [
         "Sources/MetalShaders/Scale.metal",
     ],
-    out = "MetalShaders.metallib",
+    out = "SceneShaders.metallib",
     hdrs = glob(
         [
             "Sources/**/*.h",
