@@ -51,7 +51,8 @@ jobs:
           ./swiftly init --assume-yes --skip-install --quiet-shell-followup
           . "${SWIFTLY_HOME_DIR:-$HOME/.local/share/swiftly}/env.sh"
           swiftly install --use --assume-yes --post-install-file=post-install.sh "$SWIFT_VERSION"
-          if [ -s post-install.sh ]; then sudo bash post-install.sh; fi
+          # The runner image's package index can name builds the mirror no longer has.
+          if [ -s post-install.sh ]; then sudo apt-get update -qq && sudo bash post-install.sh; fi
           echo "$SWIFTLY_BIN_DIR" >> "$GITHUB_PATH"
           echo "SWIFTLY_HOME_DIR=$SWIFTLY_HOME_DIR" >> "$GITHUB_ENV"
           echo "SWIFTLY_BIN_DIR=$SWIFTLY_BIN_DIR" >> "$GITHUB_ENV"
@@ -90,4 +91,7 @@ jobs:
           install_args: tuist
 
       - name: Generate the iOS fixture
-        run: tuist generate --path fixture/iOS --no-open
+        run: |
+          tuist version
+          tuist generate --help
+          cd fixture/iOS && tuist generate --no-open
