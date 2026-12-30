@@ -12,6 +12,9 @@ lane 說明見 [Compatibility](docs/Compatibility_ZH.md)。
 標示「待決定」的項目還沒有共識的方向，因此還沒有 issue。標示「低優先度」的項目先記錄
 以免遺漏，其他項目處理完之後才會處理。
 
+上游已宣布、尚未發生、會改變 Bazelize 比對基準的變化，記錄在 [Upstream](docs/Upstream_ZH.md)；
+發生之前它們不是待辦。
+
 ## A. 產生器行為
 
 ### A11. visionOS target 會讓產生中止 — #225
@@ -79,6 +82,15 @@ label 的 workspace；可執行的驗收條件已記錄於 issue。
 module 名稱的規則（小寫、合法字元、字母開頭），與 `bazel_dep` 撞名時不寫，且不寫
 version；或由 `bazelize.yaml` 讓使用者指定。目前只有 `bazel mod graph` 會顯示這個名稱，
 沒有需求之前不做。
+
+### A22. 低優先度：Xcode 27 要求 Clang module 名稱唯一 — [#288](https://github.com/XCodeBazelize/Bazelize/issues/288)
+
+同一次掃描看得到的兩份 module map 宣告同名 Clang module 時，Xcode 27 的 Swift dependency
+scanner 可能報錯；先前的 scanner 會容忍（[Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)，
+Swift Compiler，136303612）。目前沒有已知的 Bazelize 輸入碰到。可能碰到的地方有兩處：
+compatibility lane 與 CompareBundles 的 `xcodebuild` 端，以及 Bazelize 自己寫的 module map
+（SwiftPM Clang header 鏡像、`systemLibrary` target、`Prebuilt/`），rules_swift 是否經過
+同一個 scanner 尚未驗證。有輸入碰到時再處理；方向與可執行的驗收條件已記錄於 issue。
 
 ## D. 程式組織
 

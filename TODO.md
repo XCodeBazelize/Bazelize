@@ -16,6 +16,10 @@ experiment: the pull request that settles it removes the item. An item marked
 "low priority" is recorded so it is not lost; it is picked up after the other
 items.
 
+Changes upstream has announced but not made, which would move the baselines
+Bazelize is compared against, are in [Upstream](docs/Upstream.md); they are not
+work until they happen.
+
 ## A. Generator behaviour
 
 ### A11. visionOS targets stop generation — #225
@@ -96,6 +100,18 @@ legal characters, starting with a letter), left out when it collides with a
 `bazel_dep`, and written without a version; or `bazelize.yaml` could let the
 user name it. Only `bazel mod graph` shows the name today, so nothing is done
 until something needs it.
+
+### A22. Low priority: Clang module names must be unique under Xcode 27 — [#288](https://github.com/XCodeBazelize/Bazelize/issues/288)
+
+Xcode 27's Swift dependency scanner may fail when two module maps visible to one
+scan declare the same Clang module; earlier scanners tolerated it ([Xcode 27
+release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes),
+Swift Compiler, 136303612). No input Bazelize converts is known to hit it. Two
+places could: the `xcodebuild` side of the compatibility lane and CompareBundles,
+and the module maps Bazelize writes itself (the SwiftPM Clang header mirror,
+`systemLibrary` targets, `Prebuilt/`), where whether rules_swift goes through the
+same scanner is not verified. It is handled once an input hits it; the issue
+records the direction and the runnable acceptance criteria.
 
 ## D. Code organisation
 
