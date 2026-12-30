@@ -28,6 +28,7 @@ struct GeneratedWorkspaceSnapshotTests {
                 "Targets/ExtensionKitProbe/BUILD",
                 "Targets/HostTool/BUILD",
                 "Targets/MacBundle/BUILD",
+                "Targets/XcodeExtension/BUILD",
                 "Targets/MacDylib/BUILD",
                 "Targets/MetalShaders/BUILD",
                 "Targets/Framework1/BUILD",

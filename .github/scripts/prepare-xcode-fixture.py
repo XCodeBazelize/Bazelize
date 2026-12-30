@@ -18,6 +18,8 @@ RETYPED = {
                       'com.apple.product-type.application.messages'),
     'WatchContainer': ('com.apple.product-type.application',
                        'com.apple.product-type.application.watchapp2-container'),
+    'XcodeExtension': ('com.apple.product-type.app-extension',
+                       'com.apple.product-type.xcode-extension'),
     'HostTool': ('com.apple.product-type.tool',
                  'com.apple.product-type.tool.host-build'),
     'MetalShaders': ('com.apple.product-type.bundle',

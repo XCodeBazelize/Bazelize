@@ -9,7 +9,8 @@ extension Target {
             generateMacOSBundle(builder, kit)
         case .xpcService:
             generateXPCService(builder, kit)
-        case .appExtension, .tvExtension, .intentsServiceExtension, .extensionKitExtension:
+        /// Xcode defines a source editor extension for macOS only.
+        case .appExtension, .tvExtension, .intentsServiceExtension, .xcodeExtension, .extensionKitExtension:
             try generateExtension(builder, kit)
         case .watch2Extension:
             generateWatchKitExtension(builder, kit)

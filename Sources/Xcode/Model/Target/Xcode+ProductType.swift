@@ -37,12 +37,12 @@ extension Xcode {
         case systemExtension = "com.apple.product-type.system-extension"
 
         /// Every product type based on `app-extension`: the plain one, the
-        /// tvOS, Messages, sticker pack, and Intents variants, and an
-        /// ExtensionKit extension.
+        /// tvOS, Messages, sticker pack, and Intents variants, an Xcode source
+        /// editor extension, and an ExtensionKit extension.
         public var isAppExtension: Bool {
             switch self {
             case .appExtension, .tvExtension, .messagesExtension, .stickerPack, .intentsServiceExtension,
-                 .extensionKitExtension:
+                 .xcodeExtension, .extensionKitExtension:
                 true
             default:
                 false
