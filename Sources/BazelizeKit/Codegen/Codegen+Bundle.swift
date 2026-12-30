@@ -9,7 +9,7 @@ extension Target {
             generateMacOSBundle(builder, kit)
         case .xpcService:
             generateXPCService(builder, kit)
-        case .appExtension, .tvExtension, .intentsServiceExtension:
+        case .appExtension, .tvExtension, .intentsServiceExtension, .extensionKitExtension:
             try generateExtension(builder, kit)
         case .watch2Extension:
             generateWatchKitExtension(builder, kit)

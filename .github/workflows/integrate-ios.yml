@@ -155,6 +155,18 @@ jobs:
         working-directory: fixture/iOS/App
         run: bazel run //Targets/QuotedFlags --config=Debug
 
+      # `extensionkit-extension` lands in the host's `Contents/Extensions` (#239).
+      - name: Build ExtensionKit Extension
+        working-directory: fixture/iOS/App
+        run: |
+          bazel build //Targets/ExtensionKitHost
+          archive=$(bazel cquery //Targets/ExtensionKitHost --output=files | grep '\.zip$')
+          plist=$(mktemp)
+          unzip -p "$archive" ExtensionKitHost.app/Contents/Extensions/ExtensionKitProbe.appex/Contents/Info.plist > "$plist"
+          test "$(plutil -extract CFBundlePackageType raw -o - "$plist")" = 'XPC!'
+          test "$(plutil -extract EXAppExtensionAttributes.EXExtensionPointIdentifier raw -o - "$plist")" = com.bazel.ExtensionKitHost.probe
+          [[ "$(unzip -l "$archive")" != *'$('* ]] || { echo "ExtensionKitHost has an unexpanded build setting path" >&2; exit 1; }
+
       # `metal-library` compiles to a Metal library file (#239).
       - name: Build Metal Library
         working-directory: fixture/iOS/App

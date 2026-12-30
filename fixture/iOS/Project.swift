@@ -360,6 +360,31 @@ let project = Project(
                 .xcframework(path: "StaticPrebuilt/StaticPacked.xcframework"),
             ],
             settings: settings()),
+        /// `com.apple.product-type.extensionkit-extension` (#239): the host
+        /// embeds it, and Xcode places it in `Contents/Extensions`.
+        .target(
+            name: "ExtensionKitHost",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.ExtensionKitHost",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["ExtensionKitHost/**/*.swift"],
+            dependencies: [.target(name: "ExtensionKitProbe")],
+            settings: settings()),
+        .target(
+            name: "ExtensionKitProbe",
+            destinations: .macOS,
+            product: .extensionKitExtension,
+            bundleId: "com.bazel.ExtensionKitHost.Probe",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [
+                "EXAppExtensionAttributes": [
+                    "EXExtensionPointIdentifier": "com.bazel.ExtensionKitHost.probe",
+                ],
+            ]),
+            sources: ["ExtensionKitProbe/**/*.swift"],
+            settings: settings()),
         .target(
             name: "ResourceBundleApp",
             destinations: .macOS,
