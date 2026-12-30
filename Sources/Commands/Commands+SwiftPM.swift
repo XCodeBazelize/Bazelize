@@ -7,7 +7,11 @@
 import Foundation
 @preconcurrency import PathKit
 import Subprocess
+#if canImport(System)
 import System
+#else
+import SystemPackage
+#endif
 import Util
 
 extension Commands.swiftpm {
