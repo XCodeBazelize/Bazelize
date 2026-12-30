@@ -18,6 +18,12 @@ RETYPED = {
                       'com.apple.product-type.application.messages'),
     'WatchContainer': ('com.apple.product-type.application',
                        'com.apple.product-type.application.watchapp2-container'),
+    'MetalShaders': ('com.apple.product-type.bundle',
+                     'com.apple.product-type.metal-library'),
+    'MetalSettings': ('com.apple.product-type.bundle',
+                      'com.apple.product-type.metal-library'),
+    'MetalDefaults': ('com.apple.product-type.bundle',
+                      'com.apple.product-type.metal-library'),
 }
 
 

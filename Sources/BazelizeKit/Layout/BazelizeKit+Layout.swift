@@ -273,8 +273,8 @@ extension Xcode.Target {
 
     fileprivate func pathsForLayoutTree(project: borrowing Project) -> [String] {
         let allFiles = files.sources + files.headers + files.resources + files.copyFiles + files.others
-        let candidates = (allFiles
-            .compactMap(\.layoutRelativePath) + settingReferencedPaths + headerSearchPaths(project: project)).sorted {
+        let searched = headerSearchPaths(project: project) + metalHeaderSearchDirectories(project: project)
+        let candidates = (allFiles.compactMap(\.layoutRelativePath) + settingReferencedPaths + searched).sorted {
             let lhsDepth = $0.split(separator: "/").count
             let rhsDepth = $1.split(separator: "/").count
             if lhsDepth == rhsDepth {
