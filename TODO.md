@@ -48,12 +48,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A16. `MODULE.bazel` declares the module `example` — #226
-
-Draft pull request #228 drops the `module()` call. It stays a draft until
-rules_apple ships the visionOS constraint fix in A11 and the change is verified
-again on that release.
-
 ### A17. Xcode toolchain variables remain in linker flags — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` can reach the generated rule as
@@ -70,6 +64,17 @@ generated rule as a single value, and no generated target selects on
 `//:Debug` or `//:Release`. `--mode`, `--config` and `--//:mode` all set
 `//:mode`, but none changes compiler or linker input. Emit differing values as
 `select()` over the configuration settings; the issue records the runnable
+acceptance criteria.
+
+### A21. A build setting's `$(inherited)` drops the values below it — [#301](https://github.com/XCodeBazelize/Bazelize/issues/301)
+
+Xcode replaces `$(inherited)` with the same setting's value one level down
+(target xcconfig, target, project xcconfig, project, defaults).
+`BuildSettings.merged(with:)` and `ConfigListLoader.resolvedSettings` replace the
+whole value instead, and `BuildSettings.words` then drops the marker, so a
+target that writes `HEADER_SEARCH_PATHS = $(inherited) Vendor` silently loses
+the project's entries. Every list setting is affected, `MTL_*` included. Merge
+the lower level's value in place of the marker; the issue records the runnable
 acceptance criteria.
 
 ### A19. Low priority: an `.xcworkspace` is not an accepted input — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)

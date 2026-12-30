@@ -37,8 +37,8 @@ extension Target {
                 visibility: .private))
     }
 
-    /// The bundle rule's `resources`: the groups above, the asset catalog, and the
-    /// metal libraries the bundle copies.
+    /// The bundle rule's `resources`: the groups above, the asset catalog, the
+    /// `default.metallib` the bundle compiles, and the metal libraries it copies.
     func bundleResources(project: borrowing Project) -> [Starlark.Label] {
         var labels: [Starlark.Label] = []
         if !resourceFiles(project: project).isEmpty {
@@ -50,7 +50,7 @@ extension Target {
         if !assets.isEmpty {
             labels.append(.named(":Assets"))
         }
-        return labels + bundledMetalLibraries(project: project)
+        return labels + ownMetalLibraries + bundledMetalLibraries(project: project)
     }
 
     // MARK: Private

@@ -118,6 +118,7 @@ extension Rules.Apple.Resources {
             name: String,
             srcs: [String],
             hdrs: Starlark.Value? = nil,
+            copts: Starlark.Value? = nil,
             out: String? = nil,
             visibility: Starlark.Statement.Argument.Visibility? = nil)
             -> Starlark.Statement.Call
@@ -126,6 +127,7 @@ extension Rules.Apple.Resources {
                 Attr.name(name)
                 Attr.srcs(srcs)
                 Attr.hdrs(hdrs)
+                Attr.copts(copts)
                 Attr.out(out)
                 Attr.visibility(visibility)
             }

@@ -98,6 +98,22 @@ extension Xcode.BuildSettings {
         case userHeaderSearchPaths = "USER_HEADER_SEARCH_PATHS"
         case clangEnableModules = "CLANG_ENABLE_MODULES"
 
+        // MARK: Metal
+
+        case mtlEnableDebugInfo = "MTL_ENABLE_DEBUG_INFO"
+        case mtlHeaderSearchPaths = "MTL_HEADER_SEARCH_PATHS"
+        case mtlPreprocessorDefinitions = "MTL_PREPROCESSOR_DEFINITIONS"
+        case mtlTreatWarningsAsErrors = "MTL_TREAT_WARNINGS_AS_ERRORS"
+        case mtlIgnoreWarnings = "MTL_IGNORE_WARNINGS"
+        case mtlFastMath = "MTL_FAST_MATH"
+        case mtlMathMode = "MTL_MATH_MODE"
+        case mtlMathFP32Functions = "MTL_MATH_FP32_FUNCTIONS"
+        case mtlEnableModules = "MTL_ENABLE_MODULES"
+        case mtlLanguageRevision = "MTL_LANGUAGE_REVISION"
+        case mtlCompilerFlags = "MTL_COMPILER_FLAGS"
+        case mtlOptimizationLevel = "MTL_OPTIMIZATION_LEVEL"
+        case mtlLinkerFlags = "MTLLINKER_FLAGS"
+
         // MARK: Linking
 
         case otherLinkerFlags = "OTHER_LDFLAGS"
