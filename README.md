@@ -389,12 +389,28 @@ macOS `xctest` refuses a Catalyst bundle, so a test runs under
 `DYLD_FORCE_PLATFORM=6`, which is how Xcode runs one. Not yet carried over:
 the iOS frameworks and extensions an application embeds, and a hosted test.
 
+A pull request runs the Linux workflow (`linux.yml`) and nothing on macOS. On
+`ubuntu-latest` it runs the Python script tests and every Swift test that needs
+no Apple toolchain; the ones that need `xcrun`, an Apple SDK, or the Tuist
+fixture are listed with the reason in `.github/linux/skipped-swift-tests.tsv`,
+and a listed test that no longer exists fails the run. Nothing on Linux builds
+or compares an Apple product, so an integration failure first shows when the
+change lands on `master`, where the complete macOS validation runs, and is fixed
+forward. A branch that needs the macOS validation before merging runs it by hand:
+
+```sh
+gh workflow run swift.yml --ref YOUR_BRANCH
+```
+
+No branch protection or ruleset makes either workflow a required check.
+
 Swift and Compatibility share one workflow-level `macos-validation` queue.
-Only one complete validation runs at a time across PRs, branch pushes, version
-tags, and manual corpus runs; later validations wait instead of cancelling it.
+Only one complete validation runs at a time across `master` pushes, version
+tags, and manual runs; later validations wait instead of cancelling it.
 `queue: max` retains up to 100 pending runs. Setting only
 `cancel-in-progress: false` would still let a newer submission replace the one
-pending run. If that queue is full, GitHub cancels additional whole runs.
+pending run. If that queue is full, GitHub cancels additional whole runs. The
+Linux workflow has its own concurrency group, so it never waits in that queue.
 
 `swift.yml` holds only the triggers, that queue, and the job graph. Each stage
 is a reusable workflow in `.github/workflows/` that it calls: `build-bazelize.yml`
@@ -441,8 +457,8 @@ gh workflow run compatibility.yml --ref YOUR_BRANCH
 Run it before merging changes to project loading, SwiftPM resolution, plugins,
 code generation, or toolchain/rules pins. The PR checklist links to the workflow
 so this step is visible. Tag validation checks the tagged commit after the tag
-is pushed and does not replace pre-merge validation. Once both Swift and
-Compatibility succeed for that exact tag and commit, the Release workflow
+is pushed and does not replace pre-merge validation. Once Swift, Compatibility,
+and Linux succeed for that exact tag and commit, the Release workflow
 packages the validated arm64 binary together with x86_64 and universal builds.
 It verifies the downloadable assets before publication.
 Exact external revisions and measured exclusions live in
@@ -490,7 +506,7 @@ and merge it into `master`. Release fails if the binary's `--version` differs fr
 the tag. Push the tag only after the intended changes are merged. A tag must point
 to a commit in `master`.
 
-Pushing a version tag starts Swift, Compatibility, and one Release workflow.
+Pushing a version tag starts Swift, Compatibility, Linux, and one Release workflow.
 Ordinary branch pushes and CI completions do not trigger Release. Release waits
 on an Ubuntu runner for the latest push run of each required workflow for the
 exact tag and SHA to succeed, then starts macOS packaging. Missing or pending

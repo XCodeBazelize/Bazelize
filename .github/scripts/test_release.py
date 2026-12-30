@@ -24,6 +24,23 @@ def ci_runs(*runs):
     return json.dumps([{"workflow_runs": runs}])
 
 
+def tag_ci(**polls):
+    """`release.run` answering the tag lookup, then each workflow's runs poll by poll.
+
+    A workflow's last answer repeats, so each one is written only until it settles.
+    """
+    remaining = {f"{name}.yml": list(answers) for name, answers in polls.items()}
+
+    def answer(*args):
+        if args[0] == "git":
+            return "commit"
+        workflow = next(name for name in remaining if f"/workflows/{name}/" in args[-1])
+        answers = remaining[workflow]
+        return ci_runs(*(answers.pop(0) if len(answers) > 1 else answers[0]))
+
+    return answer
+
+
 class ReleaseTests(unittest.TestCase):
     def test_only_matching_tag_push_can_qualify(self):
         unrelated = [ci_run(head_sha="other"), ci_run(head_branch="master"),
@@ -41,18 +58,14 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(conclusion=conclusion), self.assertRaises(ValueError):
                 release.successful_run([ci_run(), ci_run(2, conclusion=conclusion)], "0.2.0", "commit")
 
-    def test_gate_waits_for_missing_and_pending_tag_ci_then_selects_swift_artifact(self):
+    def test_gate_waits_for_every_workflow_then_selects_swift_artifact(self):
         args = Namespace(tag="0.2.0", sha="commit", repository="owner/repo")
-        responses = [
-            "commit",
-            ci_runs(ci_run(head_branch="master")),
-            ci_runs(ci_run(status="queued", conclusion=None)),
-            ci_runs(ci_run(2)),
-            ci_runs(ci_run(status="in_progress", conclusion=None)),
-            ci_runs(ci_run(2)),
-            ci_runs(ci_run(3)),
-        ]
-        with patch.object(release, "run", side_effect=responses), \
+        answer = tag_ci(
+            swift=[[ci_run(head_branch="master")], [ci_run(2)]],
+            compatibility=[[ci_run(status="queued", conclusion=None)],
+                           [ci_run(status="in_progress", conclusion=None)], [ci_run(3)]],
+            linux=[[], [ci_run(9)]])
+        with patch.object(release, "run", side_effect=answer), \
                 patch.object(release.subprocess, "run"), \
                 patch.object(release.time, "sleep") as sleep:
             self.assertEqual(release.gate(args), {"run_id": "2"})
@@ -61,15 +74,42 @@ class ReleaseTests(unittest.TestCase):
     def test_gate_fails_if_compatibility_fails_while_swift_is_pending(self):
         args = Namespace(tag="0.2.0", sha="commit", repository="owner/repo")
         for conclusion in ["failure", "cancelled"]:
-            responses = ["commit", ci_runs(ci_run(status="in_progress", conclusion=None)),
-                         ci_runs(ci_run(conclusion=conclusion))]
+            answer = tag_ci(swift=[[ci_run(status="in_progress", conclusion=None)]],
+                            compatibility=[[ci_run(conclusion=conclusion)]],
+                            linux=[[ci_run()]])
             with self.subTest(conclusion=conclusion), \
-                    patch.object(release, "run", side_effect=responses), \
+                    patch.object(release, "run", side_effect=answer), \
                     patch.object(release.subprocess, "run"), \
                     patch.object(release.time, "sleep") as sleep:
                 with self.assertRaises(ValueError):
                     release.gate(args)
                 sleep.assert_not_called()
+
+    def test_gate_fails_if_linux_fails_although_the_macos_workflows_pass(self):
+        args = Namespace(tag="0.2.0", sha="commit", repository="owner/repo")
+        for conclusion in ["failure", "cancelled", "timed_out"]:
+            answer = tag_ci(swift=[[ci_run()]], compatibility=[[ci_run()]],
+                            linux=[[ci_run(conclusion=conclusion)]])
+            with self.subTest(conclusion=conclusion), \
+                    patch.object(release, "run", side_effect=answer), \
+                    patch.object(release.subprocess, "run"), \
+                    patch.object(release.time, "sleep"):
+                with self.assertRaises(ValueError):
+                    release.gate(args)
+
+    def test_gate_waits_while_linux_has_only_runs_that_cannot_qualify(self):
+        args = Namespace(tag="0.2.0", sha="commit", repository="owner/repo")
+        # A manual run, a pull request run, another commit and a pending run all
+        # leave the tag without its Linux result.
+        unqualified = [ci_run(5, event="workflow_dispatch"), ci_run(6, event="pull_request"),
+                       ci_run(7, head_sha="other"), ci_run(8, status="in_progress", conclusion=None)]
+        answer = tag_ci(swift=[[ci_run(2)]], compatibility=[[ci_run(3)]],
+                        linux=[unqualified, unqualified, unqualified + [ci_run(9)]])
+        with patch.object(release, "run", side_effect=answer), \
+                patch.object(release.subprocess, "run"), \
+                patch.object(release.time, "sleep") as sleep:
+            self.assertEqual(release.gate(args), {"run_id": "2"})
+        self.assertEqual(sleep.call_count, 2)
 
     def test_gate_rejects_nonstable_tags_before_waiting(self):
         for tag in ["master", "0.2.0-rc.1", "v01.2.3"]:
