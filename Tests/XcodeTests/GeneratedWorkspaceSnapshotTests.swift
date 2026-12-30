@@ -24,6 +24,8 @@ struct GeneratedWorkspaceSnapshotTests {
                 "config.bazelrc",
                 "Prebuilt/BUILD",
                 "Targets/Example/BUILD",
+                "Targets/ExtensionKitHost/BUILD",
+                "Targets/ExtensionKitProbe/BUILD",
                 "Targets/HostTool/BUILD",
                 "Targets/MacBundle/BUILD",
                 "Targets/MetalShaders/BUILD",

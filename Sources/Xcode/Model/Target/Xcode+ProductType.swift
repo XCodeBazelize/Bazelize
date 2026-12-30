@@ -36,11 +36,13 @@ extension Xcode {
         case driverExtension = "com.apple.product-type.driver-extension"
         case systemExtension = "com.apple.product-type.system-extension"
 
-        /// Every product type whose identifier is an `app-extension` one: the
-        /// plain one, and the tvOS, Messages, sticker pack, and Intents variants.
+        /// Every product type based on `app-extension`: the plain one, the
+        /// tvOS, Messages, sticker pack, and Intents variants, and an
+        /// ExtensionKit extension.
         public var isAppExtension: Bool {
             switch self {
-            case .appExtension, .tvExtension, .messagesExtension, .stickerPack, .intentsServiceExtension:
+            case .appExtension, .tvExtension, .messagesExtension, .stickerPack, .intentsServiceExtension,
+                 .extensionKitExtension:
                 true
             default:
                 false
