@@ -112,6 +112,27 @@ extension Rules.Apple.Resources {
             }
         }
 
+        /// Builds an `apple_metal_library` target: a `.metallib` compiled for the
+        /// platform of the configuration that builds it.
+        public static func apple_metal_library(
+            name: String,
+            srcs: [String],
+            hdrs: Starlark.Value? = nil,
+            copts: Starlark.Value? = nil,
+            out: String? = nil,
+            visibility: Starlark.Statement.Argument.Visibility? = nil)
+            -> Starlark.Statement.Call
+        {
+            Rules.Apple.Resources.apple_metal_library.call {
+                Attr.name(name)
+                Attr.srcs(srcs)
+                Attr.hdrs(hdrs)
+                Attr.copts(copts)
+                Attr.out(out)
+                Attr.visibility(visibility)
+            }
+        }
+
         /// Builds a `swift_apple_core_ml_library` target.
         public static func swift_apple_core_ml_library(
             name: String,

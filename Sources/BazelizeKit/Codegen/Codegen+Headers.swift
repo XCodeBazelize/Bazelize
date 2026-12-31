@@ -165,28 +165,31 @@ extension Target {
     }
 
     /// Workspace-relative `HEADER_SEARCH_PATHS` entries.
-    ///
-    /// Xcode resolves them against the project; anything outside the workspace
-    /// cannot be materialized into the target tree and is dropped.
     func headerSearchPaths(project: borrowing Project) -> [String] {
-        let workspace = Path(project.workspacePath).absolute().string
-
-        return (prefer(\.headerSearchPaths) ?? []).compactMap { path -> String? in
-            /// Xcode allows `$(SETTING:modifier)`; a path that still carries one
-            /// cannot be resolved to a directory here.
-            guard !path.contains("$") else { return nil }
-
-            let normalized = Path(path).normalize().string
-            guard normalized != "." else { return nil }
-
-            if !normalized.hasPrefix("/") {
-                return normalized
-            }
-
-            let prefix = workspace + "/"
-            guard normalized.hasPrefix(prefix) else { return nil }
-            return String(normalized.dropFirst(prefix.count))
+        let workspace = Path(project.workspacePath)
+        return (prefer(\.headerSearchPaths) ?? []).compactMap { path in
+            Self.workspaceRelativeSearchPath(path, workspace: workspace)
         }
+    }
+
+    /// A search path as a directory of the workspace.
+    ///
+    /// Xcode resolves search paths against the project; anything outside the
+    /// workspace cannot be materialized into the target tree, and neither can a
+    /// path that still carries a `$(SETTING:modifier)` no setting resolved.
+    static func workspaceRelativeSearchPath(_ path: String, workspace: Path) -> String? {
+        guard !path.contains("$") else { return nil }
+
+        let normalized = Path(path).normalize().string
+        guard normalized != "." else { return nil }
+
+        if !normalized.hasPrefix("/") {
+            return normalized
+        }
+
+        let prefix = workspace.absolute().string + "/"
+        guard normalized.hasPrefix(prefix) else { return nil }
+        return String(normalized.dropFirst(prefix.count))
     }
 
     /// Workspace-relative headers that sit next to the target's compiled sources.

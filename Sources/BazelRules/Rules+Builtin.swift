@@ -60,18 +60,6 @@ extension Rules.Builtin.Rule {
         }
     }
 
-    /// The `module(...)` directive every `MODULE.bazel` opens with.
-    public static func module(
-        name: String,
-        version: String)
-        -> Starlark.Statement.Call
-    {
-        .init("module") {
-            Attr.name(name)
-            Attr.version(version)
-        }
-    }
-
     /// A root module's command-line alias for a Starlark build setting.
     public static func flag_alias(
         name: String,

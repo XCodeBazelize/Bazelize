@@ -16,6 +16,10 @@ experiment: the pull request that settles it removes the item. An item marked
 "low priority" is recorded so it is not lost; it is picked up after the other
 items.
 
+Changes upstream has announced but not made, which would move the baselines
+Bazelize is compared against, are in [Upstream](docs/Upstream.md); they are not
+work until they happen.
+
 ## A. Generator behaviour
 
 ### A11. visionOS targets stop generation — #225
@@ -48,12 +52,6 @@ rules_apple (one child pull request per type), not supported by rules_apple yet,
 deprecated with Xcode's reason, or internal to Swift Build. `watchkit2-extension`
 stays supported with a deprecation note at the end of the run.
 
-### A16. `MODULE.bazel` declares the module `example` — #226
-
-Draft pull request #228 drops the `module()` call. It stays a draft until
-rules_apple ships the visionOS constraint fix in A11 and the change is verified
-again on that release.
-
 ### A17. Xcode toolchain variables remain in linker flags — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` can reach the generated rule as
@@ -70,6 +68,17 @@ generated rule as a single value, and no generated target selects on
 `//:Debug` or `//:Release`. `--mode`, `--config` and `--//:mode` all set
 `//:mode`, but none changes compiler or linker input. Emit differing values as
 `select()` over the configuration settings; the issue records the runnable
+acceptance criteria.
+
+### A21. A build setting's `$(inherited)` drops the values below it — [#301](https://github.com/XCodeBazelize/Bazelize/issues/301)
+
+Xcode replaces `$(inherited)` with the same setting's value one level down
+(target xcconfig, target, project xcconfig, project, defaults).
+`BuildSettings.merged(with:)` and `ConfigListLoader.resolvedSettings` replace the
+whole value instead, and `BuildSettings.words` then drops the marker, so a
+target that writes `HEADER_SEARCH_PATHS = $(inherited) Vendor` silently loses
+the project's entries. Every list setting is affected, `MTL_*` included. Merge
+the lower level's value in place of the marker; the issue records the runnable
 acceptance criteria.
 
 ### A19. Low priority: an `.xcworkspace` is not an accepted input — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
@@ -91,6 +100,18 @@ legal characters, starting with a letter), left out when it collides with a
 `bazel_dep`, and written without a version; or `bazelize.yaml` could let the
 user name it. Only `bazel mod graph` shows the name today, so nothing is done
 until something needs it.
+
+### A22. Low priority: Clang module names must be unique under Xcode 27 — [#288](https://github.com/XCodeBazelize/Bazelize/issues/288)
+
+Xcode 27's Swift dependency scanner may fail when two module maps visible to one
+scan declare the same Clang module; earlier scanners tolerated it ([Xcode 27
+release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes),
+Swift Compiler, 136303612). No input Bazelize converts is known to hit it. Two
+places could: the `xcodebuild` side of the compatibility lane and CompareBundles,
+and the module maps Bazelize writes itself (the SwiftPM Clang header mirror,
+`systemLibrary` targets, `Prebuilt/`), where whether rules_swift goes through the
+same scanner is not verified. It is handled once an input hits it; the issue
+records the direction and the runnable acceptance criteria.
 
 ## D. Code organisation
 

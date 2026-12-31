@@ -12,6 +12,9 @@ lane 說明見 [Compatibility](docs/Compatibility_ZH.md)。
 標示「待決定」的項目還沒有共識的方向，因此還沒有 issue。標示「低優先度」的項目先記錄
 以免遺漏，其他項目處理完之後才會處理。
 
+上游已宣布、尚未發生、會改變 Bazelize 比對基準的變化，記錄在 [Upstream](docs/Upstream_ZH.md)；
+發生之前它們不是待辦。
+
 ## A. 產生器行為
 
 ### A11. visionOS target 會讓產生中止 — #225
@@ -41,11 +44,6 @@ extension 是一般的 `app-extension`。
 child pull request）、rules_apple 目前不支援、已淘汰並附 Xcode 的原因，或 Swift Build
 內部用。`watchkit2-extension` 繼續支援，執行結束時提醒它已淘汰。
 
-### A16. `MODULE.bazel` 的 module 名稱是 `example` — #226
-
-draft pull request #228 拿掉 `module()` 呼叫。它維持 draft，直到 rules_apple 發布 A11 所
-等的 visionOS constraint 修正，並在該版本上重新驗證。
-
 ### A17. Linker flag 殘留 Xcode toolchain 變數 — [#273](https://github.com/XCodeBazelize/Bazelize/issues/273)
 
 `OTHER_LDFLAGS` 可能以 `-L$$(DT_TOOLCHAIN_DIR)/usr/lib/swift/macosx` 傳入產生的
@@ -59,6 +57,15 @@ rule。靜態預建 fixture 可建置並輸出 `42`，但 ld 會警告該字面�
 也沒有任何產生的 target 對 `//:Debug` 或 `//:Release` 做 select。`--mode`、`--config`、
 `--//:mode` 都會設定 `//:mode`，但都不會改變 compiler 或 linker 輸入。應將不同的值以對
 configuration setting 的 `select()` 輸出；可執行的驗收條件已記錄於 issue。
+
+### A21. Build setting 的 `$(inherited)` 丟掉下層的值 — [#301](https://github.com/XCodeBazelize/Bazelize/issues/301)
+
+Xcode 把 `$(inherited)` 換成下一層（target xcconfig、target、project xcconfig、project、
+預設值）同一個 setting 的值。`BuildSettings.merged(with:)` 與
+`ConfigListLoader.resolvedSettings` 卻是整個取代，`BuildSettings.words` 再刪掉這個標記，
+所以 target 寫 `HEADER_SEARCH_PATHS = $(inherited) Vendor` 會無聲丟掉 project 層的項目；
+所有 list setting 都受影響，包括 `MTL_*`。合併時應把標記換成下一層的值；可執行的驗收
+條件已記錄於 issue。
 
 ### A19. 低優先度：不接受 `.xcworkspace` 作為輸入 — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
 
@@ -75,6 +82,15 @@ label 的 workspace；可執行的驗收條件已記錄於 issue。
 module 名稱的規則（小寫、合法字元、字母開頭），與 `bazel_dep` 撞名時不寫，且不寫
 version；或由 `bazelize.yaml` 讓使用者指定。目前只有 `bazel mod graph` 會顯示這個名稱，
 沒有需求之前不做。
+
+### A22. 低優先度：Xcode 27 要求 Clang module 名稱唯一 — [#288](https://github.com/XCodeBazelize/Bazelize/issues/288)
+
+同一次掃描看得到的兩份 module map 宣告同名 Clang module 時，Xcode 27 的 Swift dependency
+scanner 可能報錯；先前的 scanner 會容忍（[Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)，
+Swift Compiler，136303612）。目前沒有已知的 Bazelize 輸入碰到。可能碰到的地方有兩處：
+compatibility lane 與 CompareBundles 的 `xcodebuild` 端，以及 Bazelize 自己寫的 module map
+（SwiftPM Clang header 鏡像、`systemLibrary` target、`Prebuilt/`），rules_swift 是否經過
+同一個 scanner 尚未驗證。有輸入碰到時再處理；方向與可執行的驗收條件已記錄於 issue。
 
 ## D. 程式組織
 

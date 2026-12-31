@@ -161,6 +161,90 @@ let project = Project(
             ],
             dependencies: [.sdk(name: "Foundation", type: .framework)],
             settings: settings(["CLANG_ENABLE_OBJC_ARC": "YES", "CLANG_ENABLE_MODULES": "YES"])),
+        /// `com.apple.product-type.metal-library`, a `.metallib` of shaders alone
+        /// (#239). Tuist has no product for it, so `prepare-xcode-fixture.py`
+        /// retypes this bundle. The shader includes a header beside it that, as
+        /// Tuist writes a bundle, is in the project but not in the target.
+        .target(
+            name: "MetalShaders",
+            destinations: .macOS,
+            product: .bundle,
+            productName: "SceneShaders",
+            bundleId: "com.bazel.MetalShaders",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["MetalShaders/**/*.metal"],
+            headers: .headers(project: ["MetalShaders/**/*.h"]),
+            settings: settings()),
+        /// Copies the metal library into its resources, the way an Xcode app
+        /// carries one, and loads it from its own bundle (#297).
+        .target(
+            name: "MetalConsumer",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.MetalConsumer",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MetalConsumer/**/*.swift"],
+            dependencies: [.target(name: "MetalShaders")],
+            settings: settings()),
+        /// Depends on the metal library for build order only:
+        /// `prepare-xcode-fixture.py` removes it from the resources Tuist copies.
+        .target(
+            name: "MetalOrderOnly",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.MetalOrderOnly",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MetalOrderOnly/**/*.swift"],
+            dependencies: [.target(name: "MetalShaders")],
+            settings: settings()),
+        /// Metal compiler settings (#298). The kernel's name records what the
+        /// compiler was given: math mode, language version, a constant from a
+        /// header only `MTL_HEADER_SEARCH_PATHS` reaches, and a definition that
+        /// references the configuration. `prepare-xcode-fixture.py` retypes it.
+        .target(
+            name: "MetalSettings",
+            destinations: .macOS,
+            product: .bundle,
+            bundleId: "com.bazel.MetalSettings",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["MetalSettings/**/*.metal"],
+            settings: .settings(
+                base: [
+                    "MTL_FAST_MATH": "NO",
+                    "MTL_LANGUAGE_REVISION": "Metal31",
+                    "MTL_HEADER_SEARCH_PATHS": "$(SRCROOT)/MetalShared/include",
+                    "MTL_PREPROCESSOR_DEFINITIONS": "PROBE_CONFIG=$(CONFIGURATION)",
+                ],
+                debug: ["MTL_ENABLE_DEBUG_INFO": "INCLUDE_SOURCE"],
+                release: ["MTL_ENABLE_DEBUG_INFO": "NO"])),
+        /// The same probe with no Metal setting at all: what Xcode's defaults and
+        /// the deployment target choose.
+        .target(
+            name: "MetalDefaults",
+            destinations: .macOS,
+            product: .bundle,
+            bundleId: "com.bazel.MetalDefaults",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["MetalDefaults/**/*.metal"],
+            settings: settings()),
+        /// An app that compiles shaders of its own into `default.metallib`.
+        .target(
+            name: "MetalApp",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.MetalApp",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["MetalApp/**/*.swift", "MetalApp/**/*.metal"],
+            settings: settings([
+                "MTL_LANGUAGE_REVISION": "Metal32",
+                "MTL_PREPROCESSOR_DEFINITIONS": "PROBE_CONFIG=app",
+            ])),
         /// Xcode reads a list setting as shell words, so a quoted value with a
         /// space in it is one argument. `main.m` does not compile, link, or
         /// exit zero unless every value below reached clang or the linker so.
