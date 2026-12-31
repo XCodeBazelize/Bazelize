@@ -42,7 +42,7 @@ public struct Logger: Sendable {
     }
 
     private func write(_ level: String, _ message: LogMessage) {
-        FileHandle.standardError.write(Data("[\(category)] \(level): \(message.text)\n".utf8))
+        FileHandle.standardError.write(Data(("[\(category)] \(level): \(message.text)" + "\n").utf8))
     }
 }
 

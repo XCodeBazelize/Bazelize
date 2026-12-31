@@ -40,6 +40,9 @@ jobs:
       - name: Test release eligibility
         run: python3 .github/scripts/test_release.py -v
 
+      - name: Test Linux Swift test runner
+        run: python3 .github/scripts/test_run_linux_swift_tests.py -v
+
   swift:
     runs-on: ubuntu-latest
     timeout-minutes: 45

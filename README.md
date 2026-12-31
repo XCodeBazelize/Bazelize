@@ -393,10 +393,13 @@ A pull request runs the Linux workflow (`linux.yml`) and nothing on macOS. On
 `ubuntu-latest` it runs the Python script tests and every Swift test that needs
 no Apple toolchain; the ones that need `xcrun`, an Apple SDK, or the Tuist
 fixture are listed with the reason in `.github/linux/skipped-swift-tests.tsv`,
-and a listed test that no longer exists fails the run. Nothing on Linux builds
-or compares an Apple product, so an integration failure first shows when the
-change lands on `master`, where the complete macOS validation runs, and is fixed
-forward. A branch that needs the macOS validation before merging runs it by hand:
+and a listed test that no longer exists fails the run. A test that skips itself
+at runtime, such as one whose corpus is not checked out, is reported with its
+reason and not counted as run, and a run in which no test runs fails. Nothing on
+Linux builds or compares an Apple product, so an integration failure first shows
+when the change lands on `master`, where the complete macOS validation runs, and
+is fixed forward. A branch that needs the macOS validation before merging runs it
+by hand:
 
 ```sh
 gh workflow run swift.yml --ref YOUR_BRANCH
