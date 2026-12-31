@@ -1,0 +1,5 @@
+// The Inherits target's base configuration: above the project, below the target.
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) TARGET_XCCONFIG=1
+PROBE_CHAIN = $(inherited) TARGET_XCCONFIG
+PROBE_TARGET_LEVEL = TARGET_XCCONFIG
+PROBE_TARGET_XCCONFIG_ONLY = $(inherited) TARGET_XCCONFIG

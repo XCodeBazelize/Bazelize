@@ -214,6 +214,20 @@ jobs:
         working-directory: fixture/iOS/App
         run: python3 "$GITHUB_WORKSPACE/.github/scripts/check-metal-settings.py" . --xcode-project ../Example.xcodeproj
 
+      # `$(inherited)` keeps what the levels below a setting give it (#301):
+      # the probe compiles only when every level's definitions, both header
+      # search paths and the project's Metal header path reach the compiler,
+      # and `Replaces` only when its own definitions replace the project's.
+      - name: Build Inherited Settings Probe
+        if: matrix.format == 'pbxproj'
+        working-directory: fixture/Inherited
+        run: |
+          ../../bazelize --input Inherited.xcodeproj --output App
+          cd App
+          bazel build //Targets/Inherits //Targets/Replaces
+          unzip -q -o "$(bazel cquery //Targets/Inherits --output=files | grep '\.zip$')" -d probe
+          test "$(probe/Inherits.app/Contents/MacOS/Inherits)" = "two words"
+
       - name: Copy IPA
         working-directory: fixture/iOS/App
         run: |

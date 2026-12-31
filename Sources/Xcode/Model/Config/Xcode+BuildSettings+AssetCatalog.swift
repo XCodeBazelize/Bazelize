@@ -41,7 +41,7 @@ extension Xcode.BuildSettings {
             settings.bool(.includeAllAppIconAssets)
         }
 
-        /// Whitespace-separated, quote-aware, without Xcode's `$(inherited)` marker.
+        /// Whitespace-separated and quote-aware.
         private static func tokens(_ value: String) -> [String] {
             var result: [String] = []
             var current = ""
@@ -63,7 +63,7 @@ extension Xcode.BuildSettings {
                 }
             }
             if started { result.append(current) }
-            return result.filter { !$0.isEmpty && $0 != "$(inherited)" }
+            return result.filter { !$0.isEmpty }
         }
     }
 }

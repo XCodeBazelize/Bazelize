@@ -20,6 +20,7 @@ on:
       - 'Plugins/**'
       - '.github/actions/**'
       - 'fixture/iOS/**'
+      - 'fixture/Inherited/**'
       - 'mise.toml'
   pull_request:
     paths:
@@ -34,6 +35,7 @@ on:
       - 'Plugins/**'
       - '.github/actions/**'
       - 'fixture/iOS/**'
+      - 'fixture/Inherited/**'
       - 'mise.toml'
 
 permissions:
