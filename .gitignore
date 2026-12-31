@@ -197,6 +197,9 @@ Generated/
 fixture/iOS/App/
 fixture/iOS/StaticPrebuilt/
 
+# bazelize output inside the inherited-settings fixture
+fixture/Inherited/App/
+
 # running a local package's build tool plugins resolves that package
 fixture/iOS/Local1/Package.resolved
 

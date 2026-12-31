@@ -14,15 +14,17 @@ extension Xcode {
             self.setting = setting
         }
 
-        package func merged(with defaults: BuildSettings?) -> BuildSettings {
-            guard let defaults else {
+        /// These settings placed over `lower`, the level below them: Xcode's
+        /// target over its project.
+        package func merged(with lower: BuildSettings?) -> BuildSettings {
+            guard let lower else {
                 return self
             }
 
             return .init(
                 name: name,
-                setting: setting.merging(defaults.setting) { current, _ in
-                    current
+                setting: setting.merging(lower.setting) { current, below in
+                    Self.inherit(current, over: below)
                 })
         }
 
@@ -34,17 +36,45 @@ extension Xcode {
                 })
         }
 
-        /// Values for the settings this configuration does not state itself.
+        /// Values for the settings this configuration does not state itself,
+        /// and for the `$(inherited)` of those it does: these are the level
+        /// below the project.
         package func with(defaults: [Key: String]) -> BuildSettings {
             .init(
                 name: name,
-                setting: setting.merging(defaults.lazy.map { ($0.key.rawValue, $0.value) }) { current, _ in
-                    current
+                setting: setting.merging(defaults.lazy.map { ($0.key.rawValue, $0.value) }) { current, below in
+                    Self.inherit(current, over: below)
                 })
         }
 
+        /// `value` written over `lower`, the value the level below gives the
+        /// same setting, as Xcode reads it: every `$(inherited)` or
+        /// `${inherited}` stands for `lower`, wherever and however often it
+        /// appears, and a value without one replaces `lower`. A level with no
+        /// value for the setting passes `nil`, which leaves the marker for the
+        /// level below that one.
+        ///
+        /// The levels, from the bottom: Xcode's defaults, the project's base
+        /// `.xcconfig`, the project, the target's base `.xcconfig`, the target.
+        /// In an `.xcconfig`, an assignment is also over the one before it.
+        package static func inherit(_ value: String, over lower: String?) -> String {
+            guard let lower else { return value }
+            return value.replacing(inheritedMarker, with: lower)
+        }
+
+        private static var inheritedMarker: Regex<Substring> {
+            /\$(?:\(inherited\)|\{inherited\})/
+        }
+
         public subscript(key: String) -> String? {
-            resolved(setting[key], visited: [key])
+            resolved(stated(key), visited: [key])
+        }
+
+        /// The setting as its levels state it. A `$(inherited)` none of them
+        /// filled in is Xcode's own default, which Bazelize knows only as far
+        /// as `with(defaults:)` placed it: otherwise nothing.
+        private func stated(_ key: String) -> String? {
+            setting[key].map { Self.inherit($0, over: "") }
         }
 
         var keys: [String] {
@@ -153,7 +183,8 @@ extension Xcode.BuildSettings {
     }
 
     /// A list setting — or a file's `COMPILER_FLAGS` — as Xcode reads it: shell
-    /// words, without Xcode's `$(inherited)` marker.
+    /// words. A value read through the settings has no `$(inherited)` left;
+    /// one in a file's flags, which have no level below, is dropped.
     ///
     /// Whitespace separates words. Single quotes keep what they enclose as it
     /// is; double quotes do too, except that a backslash in them escapes `"`
@@ -204,7 +235,7 @@ extension Xcode.BuildSettings {
             words.append(word)
         }
 
-        return words.filter { !$0.isEmpty && $0 != "$(inherited)" }
+        return words.filter { !$0.isEmpty && $0 != "$(inherited)" && $0 != "${inherited}" }
     }
 
     public var bridgingHeader: String? { self[.swiftObjCBridgingHeader] }
@@ -262,7 +293,7 @@ extension Xcode.BuildSettings {
         var result = value
         for match in matches.reversed() {
             let key = String(match.output.1)
-            guard !visited.contains(key), let replacement = resolved(setting[key], visited: visited.union([key])) else {
+            guard !visited.contains(key), let replacement = resolved(stated(key), visited: visited.union([key])) else {
                 continue
             }
 

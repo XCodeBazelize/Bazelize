@@ -1,0 +1,13 @@
+// The project's base configuration: the level above Xcode's defaults.
+#include "Base.xcconfig"
+GCC_PREPROCESSOR_DEFINITIONS = PROJECT_XCCONFIG=1
+HEADER_SEARCH_PATHS = "$(SRCROOT)/Inherits/Project Headers"
+MTL_HEADER_SEARCH_PATHS = "$(SRCROOT)/Inherits/Metal Headers"
+PROBE_CHAIN = PROJECT_XCCONFIG
+PROBE_INCLUDED = $(inherited) PROJECT_XCCONFIG
+PROBE_REASSIGNED = ONE
+PROBE_REASSIGNED = $(inherited) TWO
+PROBE_PROJECT_REPLACE = PROJECT_XCCONFIG
+PROBE_LATE_INCLUDE = FIRST
+PROBE_INCLUDE_INHERITS = FIRST
+#include "Late.xcconfig"

@@ -1,0 +1,323 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		693C6248BE9D30288D8B7B3E /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = EACA219C634018FD1DFD0ECA /* main.c */; };
+		7E045E0DC36D58F99B5EDF05 /* Scale.metal in Sources */ = {isa = PBXBuildFile; fileRef = DA0C6048849E5A49ECC8A76A /* Scale.metal */; };
+		A18CCEDB61289FD0FD22916B /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = E8D98C1BD01C15579B138C41 /* main.c */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		20F2BA1EE1E4DC15503A72F6 /* Target.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Target.xcconfig; sourceTree = "<group>"; };
+		33E2612F85446134B727C603 /* Replaces */ = {isa = PBXFileReference; includeInIndex = 0; path = Replaces; sourceTree = BUILT_PRODUCTS_DIR; };
+		6126B9914469C081BF49DA84 /* Inherits.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Inherits.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7BB50B46835231252E470903 /* target_header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = target_header.h; sourceTree = "<group>"; };
+		93F60D8E12E6717FBE392F7A /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+		9A3FBEDBE8AEEBEF2389C639 /* scale_factor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scale_factor.h; sourceTree = "<group>"; };
+		ABF3AC0B734DA10EA172A8E6 /* project_header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = project_header.h; sourceTree = "<group>"; };
+		DA0C6048849E5A49ECC8A76A /* Scale.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Scale.metal; sourceTree = "<group>"; };
+		E8D98C1BD01C15579B138C41 /* main.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = main.c; sourceTree = "<group>"; };
+		EACA219C634018FD1DFD0ECA /* main.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = main.c; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		19522EEC20CAF862E4AC73B6 = {
+			isa = PBXGroup;
+			children = (
+				CC1C283BE82E8D699B64E7C8 /* Config */,
+				1EE2742BC24306ADA00D0EA6 /* Inherits */,
+				A1D2948EBAE7283C88DBE8D2 /* Replaces */,
+				8C894CA4512AEF8D81BC4243 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1EE2742BC24306ADA00D0EA6 /* Inherits */ = {
+			isa = PBXGroup;
+			children = (
+				EACA219C634018FD1DFD0ECA /* main.c */,
+				DA0C6048849E5A49ECC8A76A /* Scale.metal */,
+				E8B3609A83DDA574BDF4B885 /* Metal Headers */,
+				6B9B383C4DC68ACD25845C0F /* Project Headers */,
+				E3C055B9B067AD88FBA5AECC /* Target Headers */,
+			);
+			path = Inherits;
+			sourceTree = "<group>";
+		};
+		6B9B383C4DC68ACD25845C0F /* Project Headers */ = {
+			isa = PBXGroup;
+			children = (
+				ABF3AC0B734DA10EA172A8E6 /* project_header.h */,
+			);
+			path = "Project Headers";
+			sourceTree = "<group>";
+		};
+		8C894CA4512AEF8D81BC4243 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6126B9914469C081BF49DA84 /* Inherits.app */,
+				33E2612F85446134B727C603 /* Replaces */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1D2948EBAE7283C88DBE8D2 /* Replaces */ = {
+			isa = PBXGroup;
+			children = (
+				E8D98C1BD01C15579B138C41 /* main.c */,
+			);
+			path = Replaces;
+			sourceTree = "<group>";
+		};
+		CC1C283BE82E8D699B64E7C8 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				93F60D8E12E6717FBE392F7A /* Project.xcconfig */,
+				20F2BA1EE1E4DC15503A72F6 /* Target.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		E3C055B9B067AD88FBA5AECC /* Target Headers */ = {
+			isa = PBXGroup;
+			children = (
+				7BB50B46835231252E470903 /* target_header.h */,
+			);
+			path = "Target Headers";
+			sourceTree = "<group>";
+		};
+		E8B3609A83DDA574BDF4B885 /* Metal Headers */ = {
+			isa = PBXGroup;
+			children = (
+				9A3FBEDBE8AEEBEF2389C639 /* scale_factor.h */,
+			);
+			path = "Metal Headers";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D5714E829E7DAAA6FA9742D4 /* Inherits */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 12334D8844A1F889324244BF /* Build configuration list for PBXNativeTarget "Inherits" */;
+			buildPhases = (
+				FC4923AE05159D983CDE6CB7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Inherits;
+			packageProductDependencies = (
+			);
+			productName = Inherits;
+			productReference = 6126B9914469C081BF49DA84 /* Inherits.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FFEFBFC9D44D91EB3C852BAC /* Replaces */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6DDB16C462CBA02542C5FFE8 /* Build configuration list for PBXNativeTarget "Replaces" */;
+			buildPhases = (
+				139D3741ABC61C338999FF07 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Replaces;
+			packageProductDependencies = (
+			);
+			productName = Replaces;
+			productReference = 33E2612F85446134B727C603 /* Replaces */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		50791666FE04BE68D6FF373D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 26553A75A19DBA4109C4E905 /* Build configuration list for PBXProject "Inherited" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 19522EEC20CAF862E4AC73B6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8C894CA4512AEF8D81BC4243 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D5714E829E7DAAA6FA9742D4 /* Inherits */,
+				FFEFBFC9D44D91EB3C852BAC /* Replaces */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		139D3741ABC61C338999FF07 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A18CCEDB61289FD0FD22916B /* main.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FC4923AE05159D983CDE6CB7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E045E0DC36D58F99B5EDF05 /* Scale.metal in Sources */,
+				693C6248BE9D30288D8B7B3E /* main.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		35D642CD83E702E4E3340D4B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 93F60D8E12E6717FBE392F7A /* Project.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) PROJECT=1";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PROBE_BRACE = PROJECT;
+				PROBE_CHAIN = "$(inherited) PROJECT";
+				PROBE_EMPTY = PROJECT;
+				PROBE_ORDER = PROJECT;
+				PROBE_PROJECT_REPLACE = PROJECT;
+				PROBE_REPLACE = PROJECT;
+				PROBE_TARGET_SKIPS_XCCONFIG = PROJECT;
+				PROBE_TARGET_XCCONFIG_ONLY = PROJECT;
+				PROBE_UNSET = PROJECT;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		4282C43B6DCAD7B093D33BB7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_PREPROCESSOR_DEFINITIONS = "TARGET_ONLY=1";
+			};
+			name = Debug;
+		};
+		460CB37E061E921CB79EA19E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_PREPROCESSOR_DEFINITIONS = "TARGET_ONLY=1";
+			};
+			name = Release;
+		};
+		5D172441E775AB69A5DB1CDC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 20F2BA1EE1E4DC15503A72F6 /* Target.xcconfig */;
+			buildSettings = {
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) TARGET=1 QUOTED='\"two words\"'";
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/Inherits/Target Headers\"";
+				MTL_HEADER_SEARCH_PATHS = "$(inherited)";
+				PROBE_BRACE = "${inherited} TARGET";
+				PROBE_CHAIN = "$(inherited) TARGET";
+				PROBE_EMPTY = "";
+				PROBE_EMPTY_SEEN = "[$(PROBE_EMPTY)]";
+				PROBE_NOTHING_BELOW = "$(inherited) TARGET";
+				PROBE_ORDER = "A $(inherited) B $(inherited)";
+				PROBE_REPLACE = TARGET;
+				PROBE_TARGET_LEVEL = "$(inherited) TARGET";
+				PROBE_TARGET_SKIPS_XCCONFIG = "$(inherited) TARGET";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bazel.Inherits;
+			};
+			name = Debug;
+		};
+		71E866C3C2FDFFF7C444815F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 93F60D8E12E6717FBE392F7A /* Project.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) PROJECT=1";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PROBE_BRACE = PROJECT;
+				PROBE_CHAIN = "$(inherited) PROJECT";
+				PROBE_EMPTY = PROJECT;
+				PROBE_ORDER = PROJECT;
+				PROBE_PROJECT_REPLACE = PROJECT;
+				PROBE_REPLACE = PROJECT;
+				PROBE_TARGET_SKIPS_XCCONFIG = PROJECT;
+				PROBE_TARGET_XCCONFIG_ONLY = PROJECT;
+				PROBE_UNSET = PROJECT;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		91311C11AFC050F68662FA0C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 20F2BA1EE1E4DC15503A72F6 /* Target.xcconfig */;
+			buildSettings = {
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) TARGET=1 QUOTED='\"two words\"'";
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/Inherits/Target Headers\"";
+				MTL_HEADER_SEARCH_PATHS = "$(inherited)";
+				PROBE_BRACE = "${inherited} TARGET";
+				PROBE_CHAIN = "$(inherited) TARGET";
+				PROBE_EMPTY = "";
+				PROBE_EMPTY_SEEN = "[$(PROBE_EMPTY)]";
+				PROBE_NOTHING_BELOW = "$(inherited) TARGET";
+				PROBE_ORDER = "A $(inherited) B $(inherited)";
+				PROBE_REPLACE = TARGET;
+				PROBE_TARGET_LEVEL = "$(inherited) TARGET";
+				PROBE_TARGET_SKIPS_XCCONFIG = "$(inherited) TARGET";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bazel.Inherits;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		12334D8844A1F889324244BF /* Build configuration list for PBXNativeTarget "Inherits" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5D172441E775AB69A5DB1CDC /* Debug */,
+				91311C11AFC050F68662FA0C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		26553A75A19DBA4109C4E905 /* Build configuration list for PBXProject "Inherited" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				71E866C3C2FDFFF7C444815F /* Debug */,
+				35D642CD83E702E4E3340D4B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6DDB16C462CBA02542C5FFE8 /* Build configuration list for PBXNativeTarget "Replaces" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4282C43B6DCAD7B093D33BB7 /* Debug */,
+				460CB37E061E921CB79EA19E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 50791666FE04BE68D6FF373D /* Project object */;
+}

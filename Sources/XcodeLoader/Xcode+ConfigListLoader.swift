@@ -42,10 +42,14 @@ struct ConfigListLoader: Hashable {
         hasher.combine(native?.uuid)
     }
 
+    /// The configuration's own settings over its base `.xcconfig`: the level
+    /// a target or project gives, before it is placed over the one below.
     private func resolvedSettings(for config: XCBuildConfiguration) -> [String: String] {
         let fileSettings = resolvedXCConfigSettings(of: config)
         let inlineSettings = config.buildSettings.mapValues(\.value)
-        return fileSettings.merging(inlineSettings) { _, current in current }
+        return fileSettings.merging(inlineSettings) { file, inline in
+            Xcode.BuildSettings.inherit(inline, over: file)
+        }
     }
 
     /// Where the configuration's base `.xcconfig` is.
@@ -78,13 +82,18 @@ struct ConfigListLoader: Hashable {
         guard let path = baseConfiguration(of: config) else { return [:] }
 
         var visited: Set<String> = [path.string]
-        return resolvedXCConfigSettings(at: path, visited: &visited)
+        var result: [String: String] = [:]
+        readXCConfig(at: path, into: &result, visited: &visited)
+        return result
     }
 
-    private func resolvedXCConfigSettings(at path: Path, visited: inout Set<String>) -> [String: String] {
-        guard let content = try? String(contentsOfFile: path.string, encoding: .utf8) else { return [:] }
+    /// Reads the file's assignments into `result` in the order Xcode does: an
+    /// `#include` where it is written, and every assignment over the one
+    /// before it, so a later one wins and its `$(inherited)` is the earlier
+    /// value.
+    private func readXCConfig(at path: Path, into result: inout [String: String], visited: inout Set<String>) {
+        guard let content = try? String(contentsOfFile: path.string, encoding: .utf8) else { return }
 
-        var result: [String: String] = [:]
         for rawLine in content.components(separatedBy: .newlines) {
             let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !line.isEmpty, !line.hasPrefix("//") else { continue }
@@ -97,18 +106,15 @@ struct ConfigListLoader: Hashable {
                 let includePath = String(line[line.index(after: start)..<end])
                 let includeFile = path.parent() + includePath
                 if visited.insert(includeFile.string).inserted {
-                    let included = resolvedXCConfigSettings(at: includeFile, visited: &visited)
-                    result.merge(included) { current, _ in current }
+                    readXCConfig(at: includeFile, into: &result, visited: &visited)
                 }
                 continue
             }
 
             guard let separator = line.firstIndex(of: "=") else { continue }
             let key = line[..<separator].trimmingCharacters(in: .whitespacesAndNewlines)
-            result[key] = Self.value(of: line[line.index(after: separator)...])
+            result[key] = Xcode.BuildSettings.inherit(Self.value(of: line[line.index(after: separator)...]), over: result[key])
         }
-
-        return result
     }
 
     /// What the assignment is worth once the file's own punctuation is gone.
