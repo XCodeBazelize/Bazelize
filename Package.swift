@@ -24,6 +24,9 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-collections", from: "1.7.5"),
 
         .package(url: "https://github.com/swiftlang/swift-subprocess", from: "1.0.0"),
+        /// Already in the graph through swift-subprocess: `FilePath` comes from
+        /// Apple's `System` on Darwin and from `SystemPackage` elsewhere.
+        .package(url: "https://github.com/apple/swift-system", from: "1.8.1"),
 
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
 
@@ -110,6 +113,7 @@ let package = Package(
                 "PathKit",
                 "Util",
                 .product(name: "Subprocess", package: "swift-subprocess"),
+                .product(name: "SystemPackage", package: "swift-system", condition: .when(platforms: [.linux])),
             ]),
         .target(
             name: "RepoEnumCore",

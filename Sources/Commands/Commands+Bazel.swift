@@ -7,7 +7,11 @@
 import Foundation
 @preconcurrency import PathKit
 import Subprocess
+#if canImport(System)
 import System
+#else
+import SystemPackage
+#endif
 
 extension Commands.bazel {
     /// Bazel builds the host, plugins, and tools using the workspace's own plan.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare releases only from a numeric tag whose exact commit passed both CI workflows."""
+"""Prepare releases only from a numeric tag whose exact commit passed every required CI workflow."""
 
 import argparse
 import hashlib
@@ -13,7 +13,9 @@ import time
 
 
 VERSION = re.compile(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-WORKFLOWS = ("swift.yml", "compatibility.yml")
+# The release binary comes from the Swift run; Linux and Compatibility only have
+# to pass for the same tag and commit.
+WORKFLOWS = ("swift.yml", "compatibility.yml", "linux.yml")
 # Each asset is named for the architectures its binary must contain, no more and no fewer.
 ASSETS = {
     "arm64": {"arm64"},
@@ -76,7 +78,7 @@ def gate(args):
             else:
                 verified[workflow] = result
         if len(verified) == len(WORKFLOWS):
-            print("Both required tag workflows passed")
+            print("Every required tag workflow passed")
             return {"run_id": str(verified["swift.yml"]["id"])}
         time.sleep(30)
 

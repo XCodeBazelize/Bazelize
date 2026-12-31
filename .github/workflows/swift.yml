@@ -1,6 +1,9 @@
 name: Swift
 
-on: 
+# The complete macOS validation. A PR runs the Linux workflow only (#299); this
+# runs when a change lands on master, for a version tag, and by hand
+# (`gh workflow run swift.yml --ref BRANCH`) for a branch that needs it first.
+on:
   push:
     branches: 
       - master
@@ -21,26 +24,13 @@ on:
       - '.github/actions/**'
       - 'fixture/iOS/**'
       - 'mise.toml'
-  pull_request:
-    paths:
-      - 'Sources/**'
-      - 'Tests/**'
-      - 'spm/**'
-      - '.github/workflows/**'
-      - '.github/scripts/**'
-      - 'Package.swift'
-      - 'Package.resolved'
-      - 'Makefile'
-      - 'Plugins/**'
-      - '.github/actions/**'
-      - 'fixture/iOS/**'
-      - 'mise.toml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 # Share hosted macOS capacity with Compatibility, one complete validation at a
-# time. Keep pending runs rather than replacing another PR's queued checks.
+# time. Keep pending runs rather than replacing another queued validation.
 concurrency:
   group: macos-validation
   cancel-in-progress: false

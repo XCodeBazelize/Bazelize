@@ -1,0 +1,35 @@
+# Swift tests the Linux lane (#299) skips, one per line: <test id><TAB><why it needs macOS>.
+# Every entry needs an Apple toolchain the Linux runner does not have; macOS CI still runs them all.
+BazelizeKitTests.IntentDetectionTests/installedSDKDeclaresTheIntentProtocolsAndMacros()	needs xcrun and an installed Apple SDK
+BazelizeKitTests.SDKFrameworksTests/anInstalledSDKListsItsFrameworks()	needs xcrun and an installed Apple SDK
+BazelizeKitTests.SDKFrameworksTests/anSDKXcrunCannotFindStopsTheRunNamingIt()	asserts the message xcrun prints
+XcodeTests.AppIntentsGenerationTests/appDeclaringItsOwnIntentIsTheMainLibrary()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/appWhoseOnlyIntentsAreAnEmbeddedFrameworksIsLeftWithoutHints()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/conformanceToAProtocolDeclaredInAnotherTargetIsDetected()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/embeddedFrameworkAndAppDeclaringIntentsAreBothMain()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/importWithoutADeclarationAddsNoHint()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/intentInALocalPackageIsShared()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/intentInAStaticLibraryIsSharedAndTheAppIsMain()	needs xcrun and an installed Apple SDK
+XcodeTests.AppIntentsGenerationTests/skippedMetadataExtractionAddsNoHint()	needs xcrun and an installed Apple SDK
+XcodeTests.DeploymentResolutionTests/missingAndExplicitTargetVersionsReachBundlesAndAssets(sdk:)	needs xcrun and an installed Apple SDK
+XcodeTests.DeploymentResolutionTests/missingAndExplicitTargetVersionsReachFrameworks(sdk:rule:)	needs xcrun and an installed Apple SDK
+XcodeTests.DeploymentResolutionTests/sdkDefaultParticipatesInLowestPackageAndHighestRCSelection()	needs xcrun and an installed Apple SDK
+XcodeTests.GeneratedWorkspaceSnapshotTests/configuredBuildifierReleaseIsWrittenToLintCommand()	needs the Tuist-generated fixture project (make fixture)
+XcodeTests.GeneratedWorkspaceSnapshotTests/swiftPackageBuildToolPlugin()	needs xcrun and an installed Apple SDK
+XcodeTests.GeneratedWorkspaceSnapshotTests/swiftPackageCommandPlugin()	needs xcrun and an installed Apple SDK
+XcodeTests.GeneratedWorkspaceSnapshotTests/swiftPackageDynamicLibrary()	needs xcrun and an installed Apple SDK
+XcodeTests.GeneratedWorkspaceSnapshotTests/swiftPackagePrebuildPlugin()	needs xcrun and an installed Apple SDK
+XcodeTests.GeneratedWorkspaceSnapshotTests/swiftPackageResources()	needs xcrun and an installed Apple SDK
+XcodeTests.GeneratedWorkspaceSnapshotTests/xcodeProjectWorkspace()	needs the Tuist-generated fixture project (make fixture)
+XcodeTests.LayoutTreeBuilderTests/buildCreatesTargetTreeAndSymlinks()	needs the Tuist-generated fixture project (make fixture)
+XcodeTests.PerFileCompilerFlagsTests/unsupportedSwiftFlagsNameTheirFileAndStillGenerateWorkspace()	needs xcrun and an installed Apple SDK
+XcodeTests.PlatformBundleAttributesTests/bundlesKeepEntitlementsFamiliesAndEmbeddedFrameworks(sdk:product:families:rule:)	needs xcrun and an installed Apple SDK
+XcodeTests.PlatformBundleAttributesTests/frameworkExtensionSafetyFollowsItsBuildSetting(setting:)	needs xcrun and an installed Apple SDK
+XcodeTests.PlatformBundleAttributesTests/frameworksKeepLocalizedStringsOnTheirOwnPlatform(sdk:families:rule:)	needs xcrun and an installed Apple SDK
+XcodeTests.RegistryPackageTests/aDependencyNamedByRegistryIdentityIsGenerated()	needs xcrun and an installed Apple SDK
+XcodeTests.RemovedLinkerTests/packageUnsafeLinkerFlagIsNamedAndKept()	needs xcrun and an installed Apple SDK
+XcodeTests.RemovedLinkerTests/projectLinkerFlagIsNamedAndKept(otherLinkerFlags:reported:)	needs xcrun and an installed Apple SDK
+XcodeTests.RunScriptPhaseTests/omittedPhasesAreNamedAndNeverExecuted(hasScripts:)	needs xcrun and an installed Apple SDK
+XcodeTests.WorkspaceRegenerationTests/aDependencyThatLeavesTheGraphTakesItsRulesWithIt()	needs xcrun and an installed Apple SDK
+XcodeTests.WorkspaceRegenerationTests/projectBazelignoreSurvivesRepeatedGeneration(existing:expected:)	needs xcrun and an installed Apple SDK
+XcodeTests.WorkspaceRegenerationTests/projectBazelrcSurvivesAndGeneratedImportsRemainSingular()	needs xcrun and an installed Apple SDK

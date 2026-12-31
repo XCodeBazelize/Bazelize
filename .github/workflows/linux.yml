@@ -1,0 +1,86 @@
+name: Linux
+
+# Everything that runs without an Apple toolchain (#299): the checks of every
+# pull request, and a required workflow of a version tag before Release
+# publishes it. Its own concurrency group keeps it out of the macOS queue.
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+      - main
+    tags:
+      - '[0-9]*.[0-9]*.[0-9]*'
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer commit of the same pull request replaces its run; a push to master
+# or a tag always finishes, since Release reads the tag's result.
+concurrency:
+  group: linux-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      # Two cases need plutil and codesign and skip themselves, saying so.
+      - name: Test bundle comparison
+        run: python3 .github/scripts/test_compare_bundles.py -v
+
+      - name: Test generated workspace comparison
+        run: python3 .github/scripts/test_compare_generated_workspaces.py -v
+
+      - name: Test release eligibility
+        run: python3 .github/scripts/test_release.py -v
+
+      - name: Test Linux Swift test runner
+        run: python3 .github/scripts/test_run_linux_swift_tests.py -v
+
+  swift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SWIFT_VERSION: 6.4.4
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Swift
+        run: |
+          curl -fsSLO "https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz"
+          tar zxf "swiftly-$(uname -m).tar.gz"
+          ./swiftly init --assume-yes --skip-install --quiet-shell-followup
+          . "${SWIFTLY_HOME_DIR:-$HOME/.local/share/swiftly}/env.sh"
+          swiftly install --use --assume-yes --post-install-file=post-install.sh "$SWIFT_VERSION"
+          # The runner image's package index can name builds the mirror no longer has.
+          if [ -s post-install.sh ]; then sudo apt-get update -qq && sudo bash post-install.sh; fi
+          echo "$SWIFTLY_BIN_DIR" >> "$GITHUB_PATH"
+          echo "SWIFTLY_HOME_DIR=$SWIFTLY_HOME_DIR" >> "$GITHUB_ENV"
+          echo "SWIFTLY_BIN_DIR=$SWIFTLY_BIN_DIR" >> "$GITHUB_ENV"
+
+      - name: Toolchain
+        run: |
+          uname -a
+          swift --version
+
+      - name: SPM Cache
+        uses: ./.github/actions/swift-cache
+        with:
+          group: linux-debug
+          path: .build
+          dependencies: ${{ hashFiles('Package.resolved') }}
+
+      - name: Build
+        run: swift build
+
+      - name: Build tests
+        run: swift build --build-tests
+
+      - name: Run tests
+        run: python3 .github/scripts/run-linux-swift-tests.py

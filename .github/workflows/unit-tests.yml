@@ -41,6 +41,9 @@ jobs:
     - name: Test release eligibility
       run: python3 .github/scripts/test_release.py
 
+    - name: Test Linux Swift test runner
+      run: python3 .github/scripts/test_run_linux_swift_tests.py
+
     - name: Build debug products
       run: make build
 

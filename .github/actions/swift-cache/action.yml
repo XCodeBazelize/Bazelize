@@ -17,7 +17,8 @@ runs:
       id: identity
       shell: bash
       run: |
-        toolchain=$( { xcodebuild -version; swift --version; } | shasum -a 256 | cut -d ' ' -f 1)
+        # Linux has no xcodebuild; on macOS the output, and so the key, is unchanged.
+        toolchain=$( { xcodebuild -version 2>/dev/null || true; swift --version; } | shasum -a 256 | cut -d ' ' -f 1)
         echo "toolchain=$toolchain" >> "$GITHUB_OUTPUT"
 
     - name: Restore mainline SwiftPM state

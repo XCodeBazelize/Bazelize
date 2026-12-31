@@ -6,7 +6,13 @@
 
 import Foundation
 import Subprocess
+#if canImport(System)
 import System
+#else
+import SystemPackage
+#endif
+
+// MARK: - Commands
 
 /// External operations; callers supply intent rather than process configuration.
 public enum Commands {
