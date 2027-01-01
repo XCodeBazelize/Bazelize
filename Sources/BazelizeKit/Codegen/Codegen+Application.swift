@@ -33,6 +33,7 @@ extension Target {
                 deps: .build {
                     ":\(name)_library"
                 },
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -63,6 +64,7 @@ extension Target {
                 extensions: ruleName == name ? embeddedExtensions(project: kit.project) : nil,
                 frameworks: ruleName == name ? embeddedFrameworks(project: kit.project) : nil,
                 families: prefer(\.platform.deviceFamily)?.filter { $0 == .applevision }.map(\.code),
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -94,6 +96,7 @@ extension Target {
                 extensions: embeddedExtensions(project: kit.project),
                 families: deviceFamilies,
                 frameworks: embeddedFrameworks(project: kit.project),
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -129,6 +132,7 @@ extension Target {
                 extensions: embeddedExtensions(project: kit.project),
                 frameworks: embeddedFrameworks(project: kit.project),
                 families: deviceFamilies,
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -163,6 +167,7 @@ extension Target {
                 extensions: embeddedExtensions(project: kit.project),
                 frameworks: embeddedFrameworks(project: kit.project),
                 families: deviceFamilies,
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -196,6 +201,7 @@ extension Target {
                 extensions: embeddedExtensions(project: kit.project),
                 families: deviceFamilies,
                 frameworks: embeddedFrameworks(project: kit.project),
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -227,6 +233,7 @@ extension Target {
                 entitlements: entitlementsLabel(project: kit.project),
                 families: deviceFamilies,
                 frameworks: embeddedFrameworks(project: kit.project),
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto

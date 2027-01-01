@@ -146,3 +146,12 @@ its conformances without metadata. Once a rules_apple release accepts a graph
 without intents, relax this to "a library that imports AppIntents carries a
 hint".
 
+### E8. Waiting on rules_apple: test rules take no per-target link map — [#312](https://github.com/XCodeBazelize/Bazelize/issues/312)
+
+rules_apple 5.5.0's public test macros (`macro_factory.bzl`,
+`apple_test_assembler.bzl`) neither expose nor forward `generate_linkmap`, so a
+unit or UI test target whose configuration sets `LD_GENERATE_MAP_FILE = YES`
+gets no link map of its own; the end of the run names it, and
+`--objc_generate_linkmap` still maps every linked binary. Once a rules_apple
+release forwards the attribute, pass it to the generated test rules as the
+other linked products do and drop the note.

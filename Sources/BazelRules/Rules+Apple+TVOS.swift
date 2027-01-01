@@ -38,6 +38,7 @@ extension Rules.Apple.TVOS {
             extensions: [Starlark.Label]? = nil,
             families: [String]? = nil,
             frameworks: [Starlark.Label]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -56,6 +57,7 @@ extension Rules.Apple.TVOS {
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
                 Attr.families(families)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -72,6 +74,7 @@ extension Rules.Apple.TVOS {
             entitlements: Starlark.Label? = nil,
             families: [String]? = nil,
             frameworks: [Starlark.Label]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -87,6 +90,7 @@ extension Rules.Apple.TVOS {
                 Attr.entitlements(entitlements)
                 Attr.families(families)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -126,6 +130,7 @@ extension Rules.Apple.TVOS {
             extension_safe: Bool? = nil,
             families: [String]? = nil,
             hdrs: Starlark.Value? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -139,6 +144,7 @@ extension Rules.Apple.TVOS {
                 if let extension_safe { Attr.extension_safe(extension_safe) }
                 Attr.families(families)
                 Attr.hdrs(hdrs)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)

@@ -37,6 +37,7 @@ extension Rules.Apple.VisionOS {
             extensions: [Starlark.Label]? = nil,
             frameworks: [Starlark.Label]? = nil,
             families: [String]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -56,6 +57,7 @@ extension Rules.Apple.VisionOS {
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.families(families)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)

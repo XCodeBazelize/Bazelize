@@ -32,6 +32,7 @@ extension Target {
                 extension_safe: selectedSettings[.applicationExtensionAPIOnly].map { $0 == "YES" },
                 families: deviceFamilies,
                 hdrs: .build { exportedHeaders },
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -56,6 +57,7 @@ extension Target {
                 extension_safe: selectedSettings[.applicationExtensionAPIOnly].map { $0 == "YES" },
                 families: deviceFamilies,
                 hdrs: .build { exportedHeaders },
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -78,6 +80,7 @@ extension Target {
                 extension_safe: selectedSettings[.applicationExtensionAPIOnly].map { $0 == "YES" },
                 families: deviceFamilies,
                 hdrs: .build { exportedHeaders },
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
@@ -101,6 +104,7 @@ extension Target {
                 extension_safe: true,
                 families: deviceFamilies,
                 hdrs: .build { exportedHeaders },
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto

@@ -120,6 +120,8 @@ extension Xcode.BuildSettings {
         case machOType = "MACH_O_TYPE"
         case bundleLoader = "BUNDLE_LOADER"
         case applicationExtensionAPIOnly = "APPLICATION_EXTENSION_API_ONLY"
+        case generateMapFile = "LD_GENERATE_MAP_FILE"
+        case mapFilePath = "LD_MAP_FILE_PATH"
 
         // MARK: Testing
 
