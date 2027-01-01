@@ -1,0 +1,27 @@
+load(":writes.bzl", "file_writes")
+
+# Intermediate outputs: written by `ctx.actions.write` and
+# `ctx.actions.expand_template`, consumed only by `digest`.
+file_writes(
+    name = "writes",
+    count = 1000,
+    size = 16384,
+    template = "template.txt",
+)
+
+# The top-level output a build downloads: one hash over every written file.
+genrule(
+    name = "digest",
+    srcs = [":writes"],
+    outs = ["digest.sha256"],
+    cmd = "cat $(SRCS) | shasum -a 256 > $@",
+)
+
+# File-write outputs requested directly, to see whether a top-level request
+# makes the remote strategy fall back to writing them locally.
+file_writes(
+    name = "direct",
+    count = 20,
+    size = 16384,
+    template = "template.txt",
+)

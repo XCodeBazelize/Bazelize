@@ -104,11 +104,13 @@ pull request #233。
 
 ## E. Bazel 版本跟進
 
-### E5. 待實驗：`--file_write_strategy=remote`
+### E5. 已實驗、待決定：`--file_write_strategy=remote` — [#309](https://github.com/XCodeBazelize/Bazelize/issues/309)
 
-Bazel 9.4.0rc1 新增：building without the bytes 時，file-write action 的輸出留在 remote
-或 disk cache。9.4 之前沒有這個旗標，寫了會讓每個指令失敗。等 9.4 正式發布並依 E1 的流程
-升級後再評估：有 remote cache 時自動寫入、提供成 cache 選項，或交給 `user.bazelrc`。
+Bazel 9.4.0 在 building without the bytes 時，讓 file-write 輸出留在 disk 或 remote cache。
+[實驗](experiments/file-write-cache/README_ZH.md)確認輸出一致，cache 已有內容時每個 written
+file 約省 30 µs；但沒有任何 cache 時 build 失敗，cache 是 cold 或 miss 時 build 慢 10% 到
+16 倍，read-only HTTP cache 完全不受益。建議只提供手動說明：不做生成預設、不加 cache 選項。
+是否為 `user.bazelrc` 撰寫說明，在 #309 決定。
 
 ### E7. 等 rules_apple：App Intents hint 依宣告而非 import 加上 — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
 
