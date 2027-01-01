@@ -287,6 +287,10 @@ enum Attr {
         value.map { "frameworks" => $0 }
     }
 
+    static func generate_linkmap(_ value: Bool?) -> Starlark.Statement.Argument? {
+        value.map { "generate_linkmap" => $0 }
+    }
+
     static func generated_header_name(_ value: String?) -> Starlark.Statement.Argument? {
         value.map { "generated_header_name" => $0 }
     }

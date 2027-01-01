@@ -120,3 +120,10 @@ processor 沒有輸出（`skipping writing output`），wrapper 接著排序不�
 其 conformance 沒有 metadata。rules_apple 之後的版本若接受沒有 intent 的圖，可放寬為
 「import AppIntents 的 library 即加 hint」。
 
+### E8. 等 rules_apple：測試 rule 沒有逐 target link map — [#312](https://github.com/XCodeBazelize/Bazelize/issues/312)
+
+rules_apple 5.5.0 的公開測試 macro（`macro_factory.bzl`、`apple_test_assembler.bzl`）
+既不公開也不轉送 `generate_linkmap`，所以 configuration 設定
+`LD_GENERATE_MAP_FILE = YES` 的 unit 或 UI 測試 target 得不到自己的 link map；執行結束時會
+點名該 target，`--objc_generate_linkmap` 仍會為每個有連結的 binary 產生 link map。等
+rules_apple 發行版轉送此屬性後，比照其他有連結的產物傳給生成的測試 rule，並移除該說明。

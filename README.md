@@ -248,6 +248,24 @@ cannot be represented without changing the module. Generation names each file
 and omitted flag and still produces the workspace. Compiler flags containing
 unresolved build-setting references are also reported.
 
+### Link maps
+
+`LD_GENERATE_MAP_FILE = YES` in the configuration a run generates from (`-c`,
+`Release` by default) becomes `generate_linkmap = True` on the rule that links
+the target's binary: applications, App Clips, extensions, frameworks, macOS
+command-line tools, dylibs, bundles and XPC services, and the Mac Catalyst and
+visionOS variants of an iOS application. `NO` or no setting writes nothing, so
+`--objc_generate_linkmap` still turns link maps on for every binary. Bazel
+writes the map beside the binary in `bazel-bin`; ask for it with
+`bazel build //Targets/App --output_groups=linkmaps`.
+
+The generation notes name what differs from Xcode: a custom `LD_MAP_FILE_PATH`,
+which Bazel does not write to, and a target whose product has no linked binary
+of its own to map, such as a static library or framework, an iMessage app, or a
+watchOS 2 app. Unit and UI test targets are named too: rules_apple's test rules
+do not take the attribute (TODO E8, #312). A value that differs between
+configurations follows the configuration of the run, not `--config` (#275).
+
 ### Run Script build phases
 
 Bazelize does not execute or translate Xcode Run Script build phases. Generation

@@ -256,6 +256,27 @@ jobs:
         working-directory: fixture/iOS/App
         run: bazel test --test_output=errors //Targets/CatalystKitTests:CatalystKitTests_maccatalyst
 
+      # Link maps (#311): a target whose configuration asks for one carries its
+      # binary's map in the `linkmaps` output group, Catalyst included; one that
+      # asks for none has none unless `--objc_generate_linkmap` asks for every
+      # binary's. What is not translated is named at the end of the run.
+      - name: Verify Link Maps
+        working-directory: fixture/iOS/App
+        run: |
+          grep -qF 'LinkMapApp sets LD_MAP_FILE_PATH = $(SRCROOT)/LinkMaps/$(PRODUCT_NAME).txt' ../bazelize.log
+          grep -qF 'LinkMapTests sets LD_GENERATE_MAP_FILE = YES, which is not translated' ../bazelize.log
+          linkmaps() { bazel cquery "$@" --output=files --output_groups=linkmaps | grep '\.linkmap$' || true; }
+          bazel build //Targets/LinkMapApp //Targets/LinkMapTool //Targets/CatalystApp:CatalystApp_maccatalyst --output_groups=linkmaps
+          app=$(linkmaps //Targets/LinkMapApp)
+          grep -q '(main.swift.o)$' "$app"
+          grep -q '_bazelize_linkmap_probe$' "$app"
+          catalyst=$(linkmaps //Targets/CatalystApp:CatalystApp_maccatalyst)
+          grep -q '(CatalystKit.swift.o)$' "$catalyst"
+          test -z "$(linkmaps //Targets/LinkMapTool)"
+          bazel build //Targets/LinkMapTool --output_groups=linkmaps --objc_generate_linkmap
+          tool=$(linkmaps //Targets/LinkMapTool --objc_generate_linkmap)
+          grep -q '(main.swift.o)$' "$tool"
+
       - name: Upload iOS Artifact
         uses: actions/upload-artifact@v7
         with:

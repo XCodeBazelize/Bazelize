@@ -42,6 +42,7 @@ extension Rules.Apple.WatchOS {
             extensions: [Starlark.Label]? = nil,
             families: [String]? = nil,
             frameworks: [Starlark.Label]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -60,6 +61,7 @@ extension Rules.Apple.WatchOS {
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
                 Attr.families(families)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -80,6 +82,7 @@ extension Rules.Apple.WatchOS {
             extensions: [Starlark.Label]? = nil,
             families: [String]? = nil,
             frameworks: [Starlark.Label]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -97,6 +100,7 @@ extension Rules.Apple.WatchOS {
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
                 Attr.families(families)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -136,6 +140,7 @@ extension Rules.Apple.WatchOS {
             extension_safe: Bool? = nil,
             families: [String]? = nil,
             hdrs: Starlark.Value? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -149,6 +154,7 @@ extension Rules.Apple.WatchOS {
                 if let extension_safe { Attr.extension_safe(extension_safe) }
                 Attr.families(families)
                 Attr.hdrs(hdrs)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)

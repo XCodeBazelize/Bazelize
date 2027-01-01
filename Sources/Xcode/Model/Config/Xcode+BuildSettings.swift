@@ -227,6 +227,26 @@ extension Xcode.BuildSettings {
         Self.words(self[.otherLinkerFlags])
     }
 
+    /// `LD_GENERATE_MAP_FILE`: whether the linker writes a link map of the
+    /// target's binary.
+    public var generatesLinkMap: Bool {
+        bool(.generateMapFile) == true
+    }
+
+    /// `LD_MAP_FILE_PATH` when the project moves the link map away from where
+    /// Xcode writes it by default, as the project states it.
+    public var customLinkMapPath: String? {
+        guard
+            let path = setting[Key.mapFilePath.rawValue],
+            !path.isEmpty,
+            path != Self.defaultLinkMapPath
+        else { return nil }
+        return path
+    }
+
+    /// Where Xcode writes the link map unless `LD_MAP_FILE_PATH` says otherwise.
+    private static let defaultLinkMapPath = "$(TARGET_TEMP_DIR)/$(PRODUCT_NAME)-LinkMap-$(CURRENT_VARIANT)-$(CURRENT_ARCH).txt"
+
     /// `GCC_PREPROCESSOR_DEFINITIONS`.
     ///
     /// Xcode passes each entry through a shell, so a value is often quoted

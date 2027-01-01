@@ -3,12 +3,19 @@ import ProjectDescription
 let deploymentTargets = DeploymentTargets.iOS("16.2")
 let macOSDeploymentTargets = DeploymentTargets.macOS("13.0")
 
-func settings(_ values: SettingsDictionary = [:]) -> Settings {
+func settings(
+    _ values: SettingsDictionary = [:],
+    debug: SettingsDictionary = [:],
+    release: SettingsDictionary = [:])
+    -> Settings
+{
     .settings(
         base: [
             "IPHONEOS_DEPLOYMENT_TARGET": "16.2",
             "SWIFT_VERSION": "5.0",
-        ].merging(values) { _, value in value })
+        ].merging(values) { _, value in value },
+        debug: debug,
+        release: release)
 }
 
 /// `Static2.h` refuses to compile unless `BAZELIZE_OTHER_FLAGS` is defined, and
@@ -502,6 +509,40 @@ let project = Project(
             infoPlist: .extendingDefault(with: [:]),
             sources: ["MacBundleTests/**/*.swift"],
             settings: settings()),
+        /// Link maps (#311): the app asks for one in Release only — the
+        /// configuration `bazelize` generates from by default — and moves Xcode's
+        /// file, the program asks for none, and the test bundle asks for one that
+        /// rules_apple's test rules cannot write. CI builds their `linkmaps`.
+        .target(
+            name: "LinkMapApp",
+            destinations: .macOS,
+            product: .app,
+            bundleId: "com.bazel.LinkMapApp",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["LinkMapApp/**/*.swift"],
+            settings: settings(
+                ["LD_MAP_FILE_PATH": "$(SRCROOT)/LinkMaps/$(PRODUCT_NAME).txt"],
+                debug: ["LD_GENERATE_MAP_FILE": "NO"],
+                release: ["LD_GENERATE_MAP_FILE": "YES"])),
+        .target(
+            name: "LinkMapTool",
+            destinations: .macOS,
+            product: .commandLineTool,
+            bundleId: "com.bazel.LinkMapTool",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: nil,
+            sources: ["LinkMapTool/**/*.swift"],
+            settings: settings(["LD_GENERATE_MAP_FILE": "NO"])),
+        .target(
+            name: "LinkMapTests",
+            destinations: .macOS,
+            product: .unitTests,
+            bundleId: "com.bazel.LinkMapTests",
+            deploymentTargets: macOSDeploymentTargets,
+            infoPlist: .extendingDefault(with: [:]),
+            sources: ["LinkMapTests/**/*.swift"],
+            settings: settings(["LD_GENERATE_MAP_FILE": "YES"])),
         /// Mac Catalyst: an application, the library it links, and a test of
         /// that library. `SUPPORTS_MACCATALYST` is what makes the generator write
         /// the `_maccatalyst` rules beside the iOS ones.
@@ -522,7 +563,9 @@ let project = Project(
             infoPlist: .extendingDefault(with: [:]),
             sources: ["CatalystApp/**/*.swift"],
             dependencies: [.target(name: "CatalystKit")],
-            settings: settings()),
+            /// Its Catalyst build writes the link map the `linkmaps` output group
+            /// of `CatalystApp_maccatalyst` carries.
+            settings: settings(["LD_GENERATE_MAP_FILE": "YES"])),
         .target(
             name: "CatalystKitTests",
             destinations: [.macCatalyst],

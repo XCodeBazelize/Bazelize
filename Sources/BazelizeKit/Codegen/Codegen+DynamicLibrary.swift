@@ -29,6 +29,7 @@ extension Target {
                 },
                 /// rules_apple prefixes every `linkopts` token with `-Wl,`, so these
                 /// are the linker's own arguments.
+                generate_linkmap: generateLinkmap,
                 linkopts: ["-install_name", dynamicLibraryInstallName].starlark,
                 minimum_os_version: kit.minimumOS(for: self, platform: .macOS),
                 visibility: .public))

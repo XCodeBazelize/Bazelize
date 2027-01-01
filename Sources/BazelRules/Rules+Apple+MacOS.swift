@@ -38,6 +38,7 @@ extension Rules.Apple.MacOS {
             extensions: [Starlark.Label]? = nil,
             frameworks: [Starlark.Label]? = nil,
             families: [String]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -57,6 +58,7 @@ extension Rules.Apple.MacOS {
                 if let extensions, !extensions.isEmpty { Attr.extensions(extensions) }
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.families(families)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -75,6 +77,7 @@ extension Rules.Apple.MacOS {
             extension_safe: Bool? = nil,
             families: [String]? = nil,
             hdrs: Starlark.Value? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -89,6 +92,7 @@ extension Rules.Apple.MacOS {
                 if let extension_safe { Attr.extension_safe(extension_safe) }
                 Attr.families(families)
                 Attr.hdrs(hdrs)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -105,6 +109,7 @@ extension Rules.Apple.MacOS {
             entitlements: Starlark.Label? = nil,
             frameworks: [Starlark.Label]? = nil,
             families: [String]? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -121,6 +126,7 @@ extension Rules.Apple.MacOS {
                 Attr.entitlements(entitlements)
                 if let frameworks, !frameworks.isEmpty { Attr.frameworks(frameworks) }
                 Attr.families(families)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -137,6 +143,7 @@ extension Rules.Apple.MacOS {
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
             entitlements: Starlark.Label? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             resources: Starlark.Value? = nil,
@@ -151,6 +158,7 @@ extension Rules.Apple.MacOS {
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
                 Attr.entitlements(entitlements)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.resources(resources)
@@ -172,6 +180,7 @@ extension Rules.Apple.MacOS {
             bundle_name: String? = nil,
             deps: Starlark.Value? = nil,
             entitlements: Starlark.Label? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             linkopts: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
@@ -190,6 +199,7 @@ extension Rules.Apple.MacOS {
                 Attr.bundle_name(bundle_name)
                 Attr.deps(deps)
                 Attr.entitlements(entitlements)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.linkopts(linkopts)
                 Attr.minimum_os_version(minimum_os_version)
@@ -298,6 +308,7 @@ extension Rules.Apple.MacOS {
             name: String,
             bundle_id: String? = nil,
             deps: Starlark.Value? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             linkopts: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
@@ -308,6 +319,7 @@ extension Rules.Apple.MacOS {
                 Attr.name(name)
                 Attr.bundle_id(bundle_id)
                 Attr.deps(deps)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.linkopts(linkopts)
                 Attr.minimum_os_version(minimum_os_version)
@@ -378,6 +390,7 @@ extension Rules.Apple.MacOS {
             name: String,
             bundle_id: String? = nil,
             deps: Starlark.Value? = nil,
+            generate_linkmap: Bool? = nil,
             infoplists: Starlark.Value? = nil,
             minimum_os_version: String? = nil,
             tags: [String]? = nil,
@@ -388,6 +401,7 @@ extension Rules.Apple.MacOS {
                 Attr.name(name)
                 Attr.bundle_id(bundle_id)
                 Attr.deps(deps)
+                Attr.generate_linkmap(generate_linkmap)
                 Attr.infoplists(infoplists)
                 Attr.minimum_os_version(minimum_os_version)
                 Attr.tags(tags)

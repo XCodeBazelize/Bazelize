@@ -47,6 +47,7 @@ extension Target {
                     linkedFrameworks(project: kit.project)
                 },
                 entitlements: entitlementsLabel(project: kit.project),
+                generate_linkmap: generateLinkmap,
                 infoplists: .build {
                     plistFile(kit)
                     plist_auto
