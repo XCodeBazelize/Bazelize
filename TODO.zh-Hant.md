@@ -67,6 +67,17 @@ Xcode 把 `$(inherited)` 換成下一層（target xcconfig、target、project xc
 所有 list setting 都受影響，包括 `MTL_*`。合併時應把標記換成下一層的值；可執行的驗收
 條件已記錄於 issue。
 
+### A23. 帶 `Skills.skillsbundle` 的 app 無法 `bazel build` — [#310](https://github.com/XCodeBazelize/Bazelize/issues/310)
+
+Bazelize 把 Xcode 的 skills bundle 當成 folder reference 放進 `structured_resources`，
+而 rules_apple 5.5.0 在 analysis 階段拒絕任何原始 `.skillsbundle` 資源；產生時不會輸出
+任何訊息。[App Skills 實驗](experiments/app-skills/README_ZH.md)顯示，以 bundle 的
+`Skills/*/SKILL.md` 建立 `apple_skills_bundle`，放進 app 的 App Intents library 的
+`aspect_hints`，對一個 iOS Simulator app 可得到與 Xcode 27.3 相同的已編譯
+`Skills.skillsc`。支援它需要：把 bundle 移出 resources、掛到帶 App Intents hint 的
+library（依 E7 得不到 hint 的 target 在執行結束時點名），並限制在 Xcode 27.3 以上的 iOS、
+macOS、visionOS。是否支援尚未決定。
+
 ### A19. 低優先度：不接受 `.xcworkspace` 作為輸入 — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
 
 `--input` 只接受一個 `.xcodeproj` 或一個 Swift package。`Sources` 唯一讀取的 workspace
