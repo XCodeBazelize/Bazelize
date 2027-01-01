@@ -81,6 +81,20 @@ the project's entries. Every list setting is affected, `MTL_*` included. Merge
 the lower level's value in place of the marker; the issue records the runnable
 acceptance criteria.
 
+### A23. An app with a `Skills.skillsbundle` fails `bazel build` — [#310](https://github.com/XCodeBazelize/Bazelize/issues/310)
+
+Bazelize emits an Xcode skills bundle as a folder reference in
+`structured_resources`, and rules_apple 5.5.0 rejects any raw `.skillsbundle`
+resource during analysis; generation itself prints nothing. The
+[App Skills experiment](experiments/app-skills/README.md) shows that
+`apple_skills_bundle` over the bundle's `Skills/*/SKILL.md`, in the
+`aspect_hints` of the app's App Intents library, gives the same compiled
+`Skills.skillsc` as Xcode 27.3 for one iOS Simulator app. Support means taking
+the bundle out of the resources, attaching it to a library that carries an App
+Intents hint (naming at the end of the run a target whose library gets none
+under E7), and gating it to Xcode 27.3 or later on iOS, macOS and visionOS.
+Whether to support it is not decided.
+
 ### A19. Low priority: an `.xcworkspace` is not an accepted input — [#282](https://github.com/XCodeBazelize/Bazelize/issues/282)
 
 `--input` takes one `.xcodeproj` or one Swift package. The only workspace path
