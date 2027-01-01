@@ -125,13 +125,16 @@ Pull request #233.
 
 ## E. Bazel currency
 
-### E5. To try: `--file_write_strategy=remote`
+### E5. Experimented, awaiting decision: `--file_write_strategy=remote` — [#309](https://github.com/XCodeBazelize/Bazelize/issues/309)
 
-New in Bazel 9.4.0rc1: file-write action outputs stay in the remote or disk
-cache when building without the bytes. The flag does not exist before 9.4, where
-it fails every command. Revisit once 9.4 is released and adopted through E1's
-process: write it automatically with a remote cache, offer it as a cache option,
-or leave it to `user.bazelrc`.
+Bazel 9.4.0 keeps file-write outputs in the disk or remote cache when building
+without the bytes. [The experiment](experiments/file-write-cache/README.md)
+found identical outputs and about 30 µs saved per written file when the cache
+already holds it, but a failed build without any cache, builds from 10% slower
+to 16 times as long on a cold or missing cache, and no benefit from a read-only
+HTTP cache.
+It recommends manual guidance only: no generated default and no cache option.
+Whether to document it for `user.bazelrc` is decided on #309.
 
 ### E7. Waiting on rules_apple: App Intents hints follow declarations, not imports — [#240](https://github.com/XCodeBazelize/Bazelize/issues/240)
 
